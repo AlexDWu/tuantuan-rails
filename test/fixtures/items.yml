@@ -1,11 +1,9 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+bok_choy:
+  name: Bok choy
+  max_quantity: 5
+  haul: produce
 
-one:
-  name: MyString
-  max_quantity: 1
-  run: one
-
-two:
-  name: MyString
-  max_quantity: 1
-  run: two
+eggs:
+  name: Eggs (dozen)
+  max_quantity: 3
+  haul: produce
