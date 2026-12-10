@@ -6,7 +6,7 @@ Built with Rails 8.1, SQLite, Hotwire, Tailwind CSS v4, Devise and Active Storag
 
 ## Requirements
 
-- Ruby 3.4.7 (see `.ruby-version`; `mise install` works)
+- Ruby 3.4.13 (see `.ruby-version`; `mise install` works)
 - [libvips](https://www.libvips.org/) for image variants: `brew install vips` on macOS, `apt-get install libvips` on Debian/Ubuntu
 - Google Chrome, for system tests
 
