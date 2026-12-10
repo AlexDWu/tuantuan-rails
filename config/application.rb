@@ -11,7 +11,7 @@ Bundler.require(*Rails.groups)
 module TuantuanRails
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
-    config.load_defaults 7.1
+    config.load_defaults 8.1
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
     # not contain `.rb` files, or that should not be reloaded or eager loaded.
@@ -25,13 +25,5 @@ module TuantuanRails
     #
     # config.time_zone = "Central Time (US & Canada)"
     # config.eager_load_paths << Rails.root.join("extras")
-
-    # run rubocop auto correct on generated files
-    config.generators.after_generate do |files|
-      parsable_files = files.filter { |file| File.exist?(file) && file.end_with?('.rb') }
-      unless parsable_files.empty?
-        system("bundle exec rubocop -A --fail-level=E #{parsable_files.shelljoin}", exception: true)
-      end
-    end
   end
 end
