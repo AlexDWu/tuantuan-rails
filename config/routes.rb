@@ -4,19 +4,23 @@ Rails.application.routes.draw do
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
   devise_for :users
 
-  resources :runs do
+  resources :hauls do
     resources :items
     resources :orders, only: [:index]
   end
 
   resources :orders
 
+  # Hauls used to be called Runs; keep old bookmarks working.
+  get 'runs', to: redirect('/hauls')
+  get 'runs/*path', to: redirect { |params, _request| "/hauls/#{params[:path]}" }
+
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get 'up' => 'rails/health#show', as: :rails_health_check
 
   # Defines the root path route ("/")
-  root 'runs#index'
+  root 'hauls#index'
 
   get '/:hash_id', to: 'hash#show'
 end

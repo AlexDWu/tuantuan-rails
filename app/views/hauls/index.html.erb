@@ -1,0 +1,14 @@
+<h1>Hauls</h1>
+<p>hello <%= @user.email %></p>
+<div class="card p-2">
+<ul>
+  <% @hauls.each do |haul| %>
+    <li>
+      <%= link_to haul.name, haul %>
+    </li>
+  <% end %>
+</ul>
+</div>
+
+
+<%= link_to "New Haul", new_haul_path %>
