@@ -4,7 +4,7 @@ class ItemsController < ApplicationController
   before_action :authenticate_user!
 
   def create
-    @run = Run.find(params[:run_id])
+    @run = Run.find(params.expect(:run_id))
     raise ActionController::RoutingError, 'Not Found' if @run.user != current_user
 
     @item = @run.items.create(item_params)
@@ -12,10 +12,10 @@ class ItemsController < ApplicationController
   end
 
   def destroy
-    @run = Run.find(params[:run_id])
+    @run = Run.find(params.expect(:run_id))
     raise ActionController::RoutingError, 'Not Found' if @run.user != current_user
 
-    @item = @run.items.find(params[:id])
+    @item = @run.items.find(params.expect(:id))
     @item.destroy
     redirect_to run_path(@run), status: :see_other
   end
@@ -23,6 +23,6 @@ class ItemsController < ApplicationController
   private
 
   def item_params
-    params.require(:item).permit(:name, :max_quantity, images: [])
+    params.expect(item: [:name, :max_quantity, { images: [] }])
   end
 end

@@ -9,12 +9,17 @@ class RunsController < ApplicationController
   end
 
   def show
-    @run = Run.find(params[:id])
+    @run = Run.find(params.expect(:id))
     raise ActionController::RoutingError, 'Not Found' if @run.user != current_user
   end
 
   def new
     @run = Run.new
+  end
+
+  def edit
+    @run = Run.find(params.expect(:id))
+    raise ActionController::RoutingError, 'Not Found' if @run.user != current_user
   end
 
   def create
@@ -24,28 +29,23 @@ class RunsController < ApplicationController
     if @run.save
       redirect_to @run
     else
-      render :new, status: :unprocessable_entity
+      render :new, status: :unprocessable_content
     end
   end
 
-  def edit
-    @run = Run.find(params[:id])
-    raise ActionController::RoutingError, 'Not Found' if @run.user != current_user
-  end
-
   def update
-    @run = Run.find(params[:id])
+    @run = Run.find(params.expect(:id))
     raise ActionController::RoutingError, 'Not Found' if @run.user != current_user
 
     if @run.update(run_params)
       redirect_to @run
     else
-      render :edit, status: :unprocessable_entity
+      render :edit, status: :unprocessable_content
     end
   end
 
   def destroy
-    @run = Run.find(params[:id])
+    @run = Run.find(params.expect(:id))
     raise ActionController::RoutingError, 'Not Found' if @run.user != current_user
 
     @run.destroy
@@ -55,6 +55,6 @@ class RunsController < ApplicationController
   private
 
   def run_params
-    params.require(:run).permit(:name, :close_time)
+    params.expect(run: %i[name close_time])
   end
 end
