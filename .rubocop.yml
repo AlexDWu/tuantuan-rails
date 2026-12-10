@@ -41,3 +41,7 @@ Metrics/BlockLength:
   Exclude:
     - 'config/**/*'
     - 'test/**/*'
+
+Metrics/ClassLength:
+  Exclude:
+    - 'test/**/*'

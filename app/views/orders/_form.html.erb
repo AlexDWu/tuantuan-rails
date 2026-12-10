@@ -1,5 +1,19 @@
-<%= form_with model: [ @order ] do |form| %>
-  <%= form.hidden_field :haul_id %>
+<%= form_with model: @order do |form| %>
+  <% if @order.errors.any? %>
+    <div class="card p-2 mb-2 text-red-700">
+      <p>Your order couldn't be saved:</p>
+      <ul class="list-disc pl-6">
+        <% @order.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <% if @order.new_record? %>
+    <%= form.hidden_field :haul_id %>
+  <% end %>
+
   <div class="flex flex-col gap-2">
   <%= form.fields_for :item_orders do |item_order_form| %>
     <%= render "item_orders/form", item_order_form: item_order_form %>
