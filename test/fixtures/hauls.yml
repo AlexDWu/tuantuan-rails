@@ -1,5 +1,17 @@
 produce:
   name: Farm produce
   close_time: <%= 3.days.from_now.to_fs(:db) %>
+  status: open
+  user: jenny
+
+upcoming:
+  name: Next week's market
+  close_time: <%= 10.days.from_now.to_fs(:db) %>
   status: draft
+  user: jenny
+
+closed:
+  name: Last week's market
+  close_time: <%= 1.day.ago.to_fs(:db) %>
+  status: open
   user: jenny

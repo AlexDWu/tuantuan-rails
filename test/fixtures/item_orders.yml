@@ -7,3 +7,13 @@ alice_eggs:
   order: alice_produce
   item: eggs
   quantity: 1
+
+bob_bok_choy:
+  order: bob_produce
+  item: bok_choy
+  quantity: 4
+
+alice_melon:
+  order: alice_closed
+  item: melon
+  quantity: 1
