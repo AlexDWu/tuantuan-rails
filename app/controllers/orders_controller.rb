@@ -18,7 +18,7 @@ class OrdersController < ApplicationController
   end
 
   def edit
-    @order = Order.find(params[:id])
+    @order = Order.find(params.expect(:id))
     raise ActionController::RoutingError, 'Not Found' if @order.user != current_user
   end
 
@@ -29,7 +29,7 @@ class OrdersController < ApplicationController
   end
 
   def update
-    @order = current_user.orders.find(params[:id])
+    @order = current_user.orders.find(params.expect(:id))
     @order.update!(order_params)
     flash[:notice] = 'Order Sucessfully Updated'
     redirect_to edit_order_path @order
@@ -38,6 +38,6 @@ class OrdersController < ApplicationController
   private
 
   def order_params
-    params.require(:order).permit(:run_id, item_orders_attributes: %i[id quantity item_id])
+    params.expect(order: [:run_id, { item_orders_attributes: [%i[id quantity item_id]] }])
   end
 end
