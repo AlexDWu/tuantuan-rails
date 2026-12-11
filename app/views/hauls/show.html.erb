@@ -1,0 +1,21 @@
+<h1 class="text-3xl font-bold"><%= @haul.name %></h1>
+
+<p> close time: <%= @haul.close_time %>
+
+<ul>
+  <li><%= link_to "Edit", edit_haul_path(@haul) %></li>
+  <li><%= link_to "Delete", haul_path(@haul), data: {
+    turbo_method: :delete,
+    turbo_confirm: "Are you sure?"
+  } %></li>
+  <li><a href="/<%= @haul.sqid %>">Order Form</a></li>
+  <li><%= link_to "Orders", haul_orders_path(@haul) %></li>
+</ul>
+
+<h2 class="text-xl font-bold mt-4">Items</h2>
+<div class="flex flex-col gap-2">
+  <%= render @haul.items%>
+</div>
+
+<h2 class="text-xl font-bold mt-4">Add an item:</h2>
+<%= render 'items/form' %>

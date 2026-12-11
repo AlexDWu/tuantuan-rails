@@ -6,14 +6,14 @@ class OrdersController < ApplicationController
   def index
     @user = current_user
 
-    if params[:run_id]
-      # this is for merchants to see the orders for their run
-      @run = Run.find_by(id: params[:run_id], user: current_user)
-      @items = @run.items.order(id: :asc)
-      @orders = @run.orders.includes(:item_orders)
-      render('run_orders')
+    if params[:haul_id]
+      # A Hauler viewing the orders for one of their hauls
+      @haul = Haul.find_by(id: params[:haul_id], user: current_user)
+      @items = @haul.items.order(id: :asc)
+      @orders = @haul.orders.includes(:item_orders)
+      render('haul_orders')
     else
-      @orders = Order.where(user: @user).includes(run: { items: { images_attachments: :blob } })
+      @orders = Order.where(user: @user).includes(haul: { items: { images_attachments: :blob } })
     end
   end
 
@@ -38,6 +38,6 @@ class OrdersController < ApplicationController
   private
 
   def order_params
-    params.expect(order: [:run_id, { item_orders_attributes: [%i[id quantity item_id]] }])
+    params.expect(order: [:haul_id, { item_orders_attributes: [%i[id quantity item_id]] }])
   end
 end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 class Item < ApplicationRecord
-  belongs_to :run
+  belongs_to :haul
 
   has_many_attached :images, dependent: :destroy do |attachable|
     attachable.variant :thumb, resize_to_limit: [100, 100], preprocessed: true

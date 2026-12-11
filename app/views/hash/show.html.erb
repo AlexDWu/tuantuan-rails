@@ -1,6 +1,6 @@
-<h1 class="text-3xl font-bold underline"><%= @run.name %></h1>
+<h1 class="text-3xl font-bold underline"><%= @haul.name %></h1>
 
-<p>You have until <%=@order.run.close_time%> to put in your order</p>
+<p>You have until <%=@order.haul.close_time%> to put in your order</p>
 
 <h2 class="text-xl" >Items</h2>
 <%= render 'orders/form' %>

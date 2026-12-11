@@ -1,11 +1,9 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+alice_bok_choy:
+  order: alice_produce
+  item: bok_choy
+  quantity: 2
 
-one:
-  order: one
-  item: one
-  quantity: 1
-
-two:
-  order: two
-  item: two
+alice_eggs:
+  order: alice_produce
+  item: eggs
   quantity: 1

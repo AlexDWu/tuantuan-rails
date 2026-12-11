@@ -1,0 +1,5 @@
+produce:
+  name: Farm produce
+  close_time: <%= 3.days.from_now.to_fs(:db) %>
+  status: draft
+  user: jenny
