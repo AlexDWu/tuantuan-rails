@@ -1,6 +1,10 @@
 <h1 class="text-3xl font-bold underline"><%= @haul.name %></h1>
 
-<p>You have until <%=@order.haul.close_time%> to put in your order</p>
+<% if @haul.accepting_orders? %>
+  <p>You have until <%= @haul.close_time %> to put in your order</p>
 
-<h2 class="text-xl" >Items</h2>
-<%= render 'orders/form' %>
+  <h2 class="text-xl">Items</h2>
+  <%= render 'orders/form' %>
+<% else %>
+  <%= render 'orders/not_accepting', haul: @haul %>
+<% end %>

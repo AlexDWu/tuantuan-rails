@@ -1,6 +1,10 @@
 <h1 class="text-3xl font-bold"><%= @haul.name %></h1>
 
-<p> close time: <%= @haul.close_time %>
+<p>close time: <%= @haul.close_time %></p>
+<p>status: <%= @haul.status %></p>
+<% if @haul.draft? %>
+  <p class="p-2"><%= button_to "Open for orders", open_haul_path(@haul), method: :patch, class: "btn-primary" %></p>
+<% end %>
 
 <ul>
   <li><%= link_to "Edit", edit_haul_path(@haul) %></li>

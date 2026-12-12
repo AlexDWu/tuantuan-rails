@@ -5,6 +5,7 @@ Rails.application.routes.draw do
   devise_for :users
 
   resources :hauls do
+    patch :open, on: :member
     resources :items
     resources :orders, only: [:index]
   end

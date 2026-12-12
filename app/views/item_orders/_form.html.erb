@@ -7,7 +7,10 @@
     </div>
     <div>
       <%= item_order_form.label :quantity %><br>
-      <%= item_order_form.number_field :quantity, class: "w-24" %>
+      <%= item_order_form.number_field :quantity, class: "w-24", min: 0, max: item_order_form.object.item.max_quantity %>
+      <% if item_order_form.object.item.max_quantity %>
+        <span class="text-sm">max <%= item_order_form.object.item.max_quantity %></span>
+      <% end %>
 
       <%= item_order_form.hidden_field :item_id %>
     </div>

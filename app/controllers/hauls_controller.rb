@@ -23,7 +23,6 @@ class HaulsController < ApplicationController
   end
 
   def create
-    # @haul = Haul.new(name: '...', close_time: 1.week.from_now, user: current_user, status: 'draft')
     @haul = Haul.new(haul_params.merge(user: current_user, status: 'draft'))
 
     if @haul.save
@@ -42,6 +41,13 @@ class HaulsController < ApplicationController
     else
       render :edit, status: :unprocessable_content
     end
+  end
+
+  # Moves a draft haul to open so Customers can order from it.
+  def open
+    @haul = current_user.hauls.find(params.expect(:id))
+    @haul.open!
+    redirect_to @haul, notice: 'Haul is open for orders'
   end
 
   def destroy

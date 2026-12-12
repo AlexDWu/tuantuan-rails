@@ -47,4 +47,24 @@ class HaulsControllerTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to "/hauls/#{@haul.id}"
   end
+
+  test 'opens a draft haul for orders' do
+    sign_in users(:jenny)
+    haul = hauls(:upcoming)
+
+    patch open_haul_path(haul)
+
+    assert_redirected_to haul_path(haul)
+    assert_predicate haul.reload, :open?
+  end
+
+  test 'cannot open someone else’s haul' do
+    sign_in users(:alice)
+    haul = hauls(:upcoming)
+
+    patch open_haul_path(haul)
+
+    assert_response :not_found
+    assert_predicate haul.reload, :draft?
+  end
 end

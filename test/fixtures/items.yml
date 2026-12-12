@@ -3,7 +3,18 @@ bok_choy:
   max_quantity: 5
   haul: produce
 
+# Added to the haul after Bob placed his order, so Bob has no line for it.
 eggs:
   name: Eggs (dozen)
   max_quantity: 3
   haul: produce
+
+honey:
+  name: Honey
+  max_quantity:
+  haul: upcoming
+
+melon:
+  name: Melon
+  max_quantity: 2
+  haul: closed

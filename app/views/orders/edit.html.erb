@@ -1,3 +1,8 @@
-<h1>Your order has been recieved</h1>
-<p>You have until <%=@order.haul.close_time%> to make changes to your order</p>
-<%= render "form" %>
+<h1>Your order has been received</h1>
+
+<% if @order.haul.accepting_orders? %>
+  <p>You have until <%= @order.haul.close_time %> to make changes to your order</p>
+  <%= render 'form' %>
+<% else %>
+  <%= render 'not_accepting', haul: @order.haul %>
+<% end %>

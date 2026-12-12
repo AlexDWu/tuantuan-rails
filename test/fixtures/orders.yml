@@ -1,3 +1,11 @@
 alice_produce:
   user: alice
   haul: produce
+
+bob_produce:
+  user: bob
+  haul: produce
+
+alice_closed:
+  user: alice
+  haul: closed

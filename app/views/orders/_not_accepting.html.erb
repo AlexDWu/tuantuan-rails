@@ -1,0 +1,5 @@
+<% if haul.draft? %>
+  <p>This haul is not open for orders yet.</p>
+<% else %>
+  <p>This haul closed for orders at <%= haul.close_time %>.</p>
+<% end %>

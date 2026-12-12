@@ -9,12 +9,13 @@
   </thead>
   <tbody>
     <% @orders.each do |order| %>
+      <% lines_by_item_id = order.item_orders.index_by(&:item_id) %>
       <tr>
         <td class="sticky print:static left-0 px-1 border bg-white">
           <%= order.user.email %>
         </td>
         <% @items.each do |item| %>
-          <td class="border px-1"><%= order.item_orders.find_by(item: item).quantity %></td>
+          <td class="border px-1"><%= lines_by_item_id[item.id]&.quantity || 0 %></td>
         <% end %>
       </tr>
     <% end %>
