@@ -1,4 +1,8 @@
 <%= form_with model: @haul.new_record? ? [@haul.hauler, @haul] : @haul, class: "space-y-4" do |form| %>
+  <% if @haul.new_record? %>
+    <%= render "hauls/copy_from", form: %>
+  <% end %>
+
   <div>
     <%= form.label :name, class: "block font-medium mb-1" %>
     <%= form.text_field :name, class: "w-full rounded border-gray-300 text-lg" %>

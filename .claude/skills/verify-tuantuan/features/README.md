@@ -45,5 +45,6 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Sign in](./sign-in.md): phone number and texted code (fixed code `123456` here), a bad number, a wrong code, Log Out, and a first sign-in that asks for a name.
 - [Hauler setup](./hauler-setup.md): a person starts a Hauler (taken and reserved link names refused), becomes its Owner, and creates a Haul under it; someone not on the Crew gets a 404.
 - [Haul setup](./haul-setup.md): a Hauler creates a Haul, adds Products with Sizes and prices (with a limit and a photo), and opens it for orders.
+- [Copy a Haul and add from history](./copy-haul.md): spec journey 1. Copy last week's Haul (Products, Sizes, prices, the same photos), adjust a price, bring a Product back from history, and open it.
 - [Ordering through a shared link](./ordering.md): a new Customer opens a Haul's link, signs in with a code, orders a full box and a half box with a live total, changes the order, and is refused on draft and closed Hauls.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table (a column per Size, plus totals), and a Customer's My Orders list.

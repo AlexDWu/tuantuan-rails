@@ -31,6 +31,18 @@ class Hauler < ApplicationRecord
     new(**).tap { |hauler| hauler.crew_memberships.build(user: owner, role: :owner) }
   end
 
+  # "Add from history" (ADR 0008): the newest Product for each name this
+  # Hauler has offered outside `excluding_haul`, optionally only names
+  # containing `search`. Newest means from the Haul with the latest Cutoff.
+  def past_products(search = nil, excluding_haul: nil, limit: 50)
+    products = Product.joins(:haul).where(hauls: { hauler_id: id })
+                      .includes(:sizes, images_attachments: :blob)
+                      .order('hauls.close_time DESC, products.id DESC')
+    products = products.where.not(haul_id: excluding_haul.id) if excluding_haul
+    products = products.named_like(search) if search.present?
+    products.uniq { |product| product.name.strip.downcase }.first(limit)
+  end
+
   def owner
     crew_memberships.find(&:owner?)&.user
   end

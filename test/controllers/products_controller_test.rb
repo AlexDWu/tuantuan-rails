@@ -75,6 +75,22 @@ class ProductsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 5000, sizes(:lychees_full_box).reload.price_cents
   end
 
+  test 'editing a Product keeps its photos, and new photos are added to them' do
+    sign_in_as users(:jenny)
+    product = products(:lychees)
+    product.images.attach(io: file_fixture('persimmons.png').open, filename: 'lychees.png')
+    get edit_haul_product_path(product.haul, product)
+    kept = css_select('input[type=hidden][name="product[images][]"]').pluck('value')
+
+    patch haul_product_path(product.haul, product), params: { product: {
+      images: ['', *kept, fixture_file_upload('persimmons.png', 'image/png')],
+      sizes_attributes: { '0' => { id: sizes(:lychees_full_box).id, price: '50' } }
+    } }
+
+    assert_redirected_to haul_path(product.haul)
+    assert_equal(%w[lychees.png persimmons.png], product.reload.images.map { |image| image.filename.to_s })
+  end
+
   test 'cannot add Products to someone else’s Haul' do
     sign_in_as users(:alice)
 
