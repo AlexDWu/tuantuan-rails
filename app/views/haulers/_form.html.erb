@@ -1,0 +1,30 @@
+<% @hauler.errors.full_messages_for(:base).each do |message| %>
+  <p class="mb-4 rounded bg-red-50 p-3 text-red-800" role="alert"><%= message %></p>
+<% end %>
+
+<%= form_with model: @hauler, class: "space-y-4" do |form| %>
+  <div>
+    <%= form.label :name, "Name", class: "block font-medium mb-1" %>
+    <%= form.text_field :name, required: true, autofocus: true, placeholder: "Jenny’s Gilroy Haul",
+          class: "w-full rounded border-gray-300 text-lg" %>
+    <% @hauler.errors.full_messages_for(:name).each do |message| %>
+      <p class="mt-1 text-red-800"><%= message %></p>
+    <% end %>
+  </div>
+  <div>
+    <%= form.label :link_name, "Link name", class: "block font-medium mb-1" %>
+    <div class="flex items-center rounded border border-gray-300 focus-within:ring-2 focus-within:ring-blue-500">
+      <span class="pl-3 text-lg text-gray-500" aria-hidden="true">tuantuan.app/</span>
+      <%= form.text_field :link_name, required: true, autocapitalize: "none", autocorrect: "off",
+            spellcheck: false, placeholder: "jenny", aria: { describedby: "link-name-hint" },
+            class: "min-w-0 flex-1 border-0 pl-0 text-lg focus:ring-0" %>
+    </div>
+    <p id="link-name-hint" class="mt-1 text-sm text-gray-600">
+      Letters, numbers and hyphens.<%= " Old links keep working if you change it." if @hauler.persisted? %>
+    </p>
+    <% @hauler.errors.full_messages_for(:link_name).each do |message| %>
+      <p class="mt-1 text-red-800"><%= message %></p>
+    <% end %>
+  </div>
+  <%= form.submit @hauler.new_record? ? "Create Hauler" : "Save", class: "btn-primary w-full text-lg" %>
+<% end %>

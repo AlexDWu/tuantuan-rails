@@ -20,7 +20,7 @@ class OrdersController < ApplicationController
     else
       @haul = @order.haul
       @order.build_missing_order_lines if @haul
-      render 'hash/show', status: :unprocessable_content
+      render 'links/haul', status: :unprocessable_content
     end
   end
 

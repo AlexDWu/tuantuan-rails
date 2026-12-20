@@ -50,6 +50,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_200100) do
     t.index ["user_id"], name: "index_crew_memberships_on_user_id"
   end
 
+  create_table "haul_former_link_names", force: :cascade do |t|
+    t.integer "haul_id", null: false
+    t.string "link_name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["haul_id", "link_name"], name: "index_haul_former_link_names_on_haul_id_and_link_name", unique: true
+  end
+
+  create_table "hauler_former_link_names", force: :cascade do |t|
+    t.integer "hauler_id", null: false
+    t.string "link_name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hauler_id"], name: "index_hauler_former_link_names_on_hauler_id"
+    t.index ["link_name"], name: "index_hauler_former_link_names_on_link_name", unique: true
+  end
+
   create_table "haulers", force: :cascade do |t|
     t.string "name", null: false
     t.string "link_name", null: false
@@ -66,7 +83,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_200100) do
     t.datetime "updated_at", null: false
     t.integer "hauler_id", null: false
     t.integer "copied_from_id"
+    t.string "link_name", null: false
     t.index ["copied_from_id"], name: "index_hauls_on_copied_from_id"
+    t.index ["hauler_id", "link_name"], name: "index_hauls_on_hauler_id_and_link_name", unique: true
     t.index ["hauler_id"], name: "index_hauls_on_hauler_id"
   end
 
@@ -145,6 +164,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_200100) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "crew_memberships", "haulers"
   add_foreign_key "crew_memberships", "users"
+  add_foreign_key "haul_former_link_names", "hauls"
+  add_foreign_key "hauler_former_link_names", "haulers"
   add_foreign_key "hauls", "haulers"
   add_foreign_key "hauls", "hauls", column: "copied_from_id", on_delete: :nullify
   add_foreign_key "identities", "users"

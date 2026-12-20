@@ -1,0 +1,37 @@
+<div class="mx-auto max-w-sm">
+  <p class="text-sm text-gray-600"><%= link_to @haul.hauler.name, hauler_link_path(@haul.hauler) %></p>
+  <h1 class="text-2xl font-bold mb-2"><%= @haul.name %></h1>
+
+  <% if @haul.accepting_orders? %>
+    <p class="mb-3">Order by <%= l @haul.close_time, format: :long %>.</p>
+
+    <h2 class="text-xl font-bold mb-2">Products</h2>
+    <%= render 'orders/form' %>
+  <% elsif @haul.draft? %>
+    <p>This Haul is not open for orders yet.</p>
+  <% else %>
+    <p class="mb-4 rounded bg-amber-50 p-3 text-amber-900">
+      This Haul is closed. Orders ended <%= l @haul.close_time, format: :long %>.
+    </p>
+
+    <% if @order.persisted? %>
+      <h2 class="text-xl font-bold mb-2">Your Order</h2>
+      <ul class="card mb-4 divide-y">
+        <% @order.order_lines.select { |line| line.quantity.positive? }.each do |line| %>
+          <li class="flex justify-between gap-2 p-3">
+            <span><%= line.product.name %><%= ", #{line.size.name}" if line.size %> × <%= units(line.quantity) %></span>
+            <span><%= money(line.total_cents) %></span>
+          </li>
+        <% end %>
+        <li class="flex justify-between gap-2 p-3 font-bold">
+          <span>Total</span><span><%= money(@order.total_cents) %></span>
+        </li>
+      </ul>
+    <% else %>
+      <p class="mb-4 text-gray-700">You didn’t order from this Haul.</p>
+    <% end %>
+
+    <%= link_to "See #{@haul.hauler.name}’s open Hauls", hauler_link_path(@haul.hauler),
+          class: "btn-primary block text-center text-lg no-underline visited:text-white hover:text-white" %>
+  <% end %>
+</div>

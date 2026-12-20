@@ -10,8 +10,14 @@ Rails.application.routes.draw do
 
   # A Hauler's page lists its Hauls, and new Hauls are made under it. Each
   # Haul's own pages are at /hauls/:id.
-  resources :haulers, only: %i[index show new create] do
+  resources :haulers, only: %i[index show new create edit update] do
     resources :hauls, only: %i[new create]
+  end
+
+  # The Crew page lists who runs a Hauler. Only the Owner adds or removes Crew
+  # and deletes the Hauler (ADR 0005).
+  resources :haulers, only: :destroy do
+    resources :crew_memberships, only: %i[index create destroy], path: 'crew'
   end
 
   resources :hauls, except: %i[index new create] do
@@ -20,6 +26,7 @@ Rails.application.routes.draw do
     # "Add from history": search the Hauler's past Products, bring one back.
     resources :past_products, only: %i[index create]
     resources :orders, only: [:index]
+    resource :shopping_list, only: :show
   end
 
   resources :orders
@@ -35,5 +42,11 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   root 'haulers#index'
 
-  get '/:hash_id', to: 'hash#show'
+  # Readable links (ADR 0002), last so app routes win. /<hauler> is a Hauler's
+  # page, and also catches old /<sqid> short links. Hauler::RESERVED_LINK_NAMES
+  # keeps Haulers off the routes above.
+  get ':hauler_link_name', to: 'links#hauler', as: :hauler_page
+  get ':hauler_link_name/:haul_link_name', to: 'links#haul', as: :haul_page
+  direct(:hauler_link) { |hauler| route_for(:hauler_page, hauler.link_name) }
+  direct(:haul_link) { |haul| route_for(:haul_page, haul.hauler.link_name, haul.link_name) }
 end

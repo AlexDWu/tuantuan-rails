@@ -1,0 +1,12 @@
+<p class="text-sm text-gray-600"><%= link_to @haul.name, @haul %></p>
+<h1 class="text-xl font-bold mb-1">Shopping list</h1>
+<p class="text-sm text-gray-600 mb-4">Totals across all Orders, in each Product's full units.</p>
+
+<ul class="divide-y rounded border bg-white">
+  <% @shopping_list.each do |product, total| %>
+    <li class="product flex items-center justify-between gap-4 px-4 py-3 text-lg">
+      <span><%= product.name %></span>
+      <span class="font-semibold tabular-nums"><%= units(total) %></span>
+    </li>
+  <% end %>
+</ul>

@@ -14,7 +14,7 @@ A Crew member creates a Haul under their Hauler with a name and a cutoff (`Close
 ## How to get to it (user POV)
 
 - `My Haulers` in the footer → the Hauler → `New Haul`.
-- `My Haulers` → the Hauler → a Haul's name → its page, which has the `Add from history` search (see [copy-haul.md](./copy-haul.md)), the `Add a Product` form, `Open for orders`, `Edit`, `Delete`, `Order Form` and `Orders`.
+- `My Haulers` → the Hauler → a Haul's name → its page, which has the `Add from history` search (see [copy-haul.md](./copy-haul.md)), the `Add a Product` form, `Open for orders`, `Edit`, `Delete`, `Haul link` and `Orders`.
 
 ## Driving it with verify-tuantuan
 
