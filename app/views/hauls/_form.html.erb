@@ -1,21 +1,19 @@
-<%= form_with model: @haul do |form| %>
+<%= form_with model: @haul.new_record? ? [@haul.hauler, @haul] : @haul, class: "space-y-4" do |form| %>
   <div>
-    <%= form.label :name %><br>
-    <%= form.text_field :name %>
+    <%= form.label :name, class: "block font-medium mb-1" %>
+    <%= form.text_field :name, class: "w-full rounded border-gray-300 text-lg" %>
     <% @haul.errors.full_messages_for(:name).each do |message| %>
-      <div><%= message %></div>
+      <p class="mt-1 text-red-800"><%= message %></p>
     <% end %>
   </div>
 
   <div>
-    <%= form.label :close_time %><br>
-    <%= form.datetime_field :close_time %>
+    <%= form.label :close_time, class: "block font-medium mb-1" %>
+    <%= form.datetime_field :close_time, class: "w-full rounded border-gray-300 text-lg" %>
     <% @haul.errors.full_messages_for(:close_time).each do |message| %>
-      <div><%= message %></div>
+      <p class="mt-1 text-red-800"><%= message %></p>
     <% end %>
   </div>
 
-  <div>
-    <%= form.submit %>
-  </div>
+  <%= form.submit class: "btn-primary w-full text-lg" %>
 <% end %>

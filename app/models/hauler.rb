@@ -1,0 +1,45 @@
+# frozen_string_literal: true
+
+# A person or small team that hauls produce and sells it to their own
+# Customers. Run by its Crew, one of whom is the Owner (ADR 0005). Its link
+# name becomes its page, /<link_name> (ADR 0002).
+class Hauler < ApplicationRecord
+  # First path segments the app uses or may use, so a Hauler's page can't
+  # shadow them. test/models/hauler_test.rb checks every top-level route is here.
+  RESERVED_LINK_NAMES = %w[
+    about account admin api app assets cable haulers hauls help join login logout
+    new orders profile rails recede_historical_location refresh_historical_location
+    resume_historical_location runs search session settings signin signup up
+  ].freeze
+
+  has_many :crew_memberships, dependent: :destroy
+  has_many :crew, through: :crew_memberships, source: :user
+  has_many :hauls, dependent: :destroy
+
+  normalizes :link_name, with: ->(link_name) { link_name.strip.downcase }
+
+  validates :name, presence: true, length: { maximum: 60 }
+  validates :link_name, presence: true, length: { in: 2..30 }, uniqueness: true,
+                        format: { with: /\A[a-z0-9]+(-[a-z0-9]+)*\z/,
+                                  message: 'can only use letters, numbers and single hyphens' },
+                        exclusion: { in: RESERVED_LINK_NAMES, message: 'is reserved' }
+  validate :exactly_one_owner
+
+  # Starts a Hauler with `owner` as its Owner. Unsaved, so the caller can
+  # check `save` and show errors.
+  def self.start(owner:, **)
+    new(**).tap { |hauler| hauler.crew_memberships.build(user: owner, role: :owner) }
+  end
+
+  def owner
+    crew_memberships.find(&:owner?)&.user
+  end
+
+  def to_s = name
+
+  private
+
+  def exactly_one_owner
+    errors.add(:base, 'must have exactly one Owner') unless crew_memberships.one?(&:owner?)
+  end
+end

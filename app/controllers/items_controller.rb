@@ -3,7 +3,7 @@
 class ItemsController < ApplicationController
   def create
     @haul = Haul.find(params.expect(:haul_id))
-    raise ActionController::RoutingError, 'Not Found' if @haul.user != current_user
+    authorize! :manage_hauls?, @haul.hauler
 
     @item = @haul.items.create(item_params)
     redirect_to haul_path(@haul)
@@ -11,7 +11,7 @@ class ItemsController < ApplicationController
 
   def destroy
     @haul = Haul.find(params.expect(:haul_id))
-    raise ActionController::RoutingError, 'Not Found' if @haul.user != current_user
+    authorize! :manage_hauls?, @haul.hauler
 
     @item = @haul.items.find(params.expect(:id))
     @item.destroy

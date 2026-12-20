@@ -4,7 +4,7 @@
 # A fresh fictional number per run, so the first-sign-in name step always shows.
 new_phone = format('+1415%07d', Time.now.to_i % 10_000_000)
 
-visit '/hauls'
+visit '/haulers'
 expect_text 'Enter your phone number and we’ll text you a code', 'signed-out visitor is sent to the sign-in page'
 snap 'signed-out-redirect'
 
@@ -22,14 +22,14 @@ nav 'Sign in', text: 'That code didn’t work'
 snap 'wrong-code'
 
 fill_in 'Code', with: FIXED_CODE
-nav 'Sign in', heading: 'Hauls'
-expect_text 'Signed in as Jenny', 'the fixed code signs Jenny in and returns her to /hauls'
-check(URI(page.current_url).path == '/hauls', 'back on the page she first asked for')
+nav 'Sign in', heading: 'My Haulers'
+expect_text 'Signed in as Jenny', 'the fixed code signs Jenny in and returns her to /haulers'
+check(URI(page.current_url).path == '/haulers', 'back on the page she first asked for')
 snap 'signed-in'
 
 accept_confirm { click_on 'Log Out' }
 expect_text 'Enter your phone number', 'Log Out signs the person out'
-visit '/hauls'
+visit '/haulers'
 expect_text 'Enter your phone number', 'after Log Out, pages ask for sign-in again'
 snap 'logged-out'
 
@@ -37,7 +37,7 @@ sign_in_as 'alice'
 expect_text 'Signed in as Alice', 'sign_in_as works for a seed person'
 snap 'helper-signed-in'
 
-# First sign-in with a new number asks for a name, then lands on My Hauls.
+# First sign-in with a new number asks for a name, then lands on My Haulers.
 Capybara.reset_sessions!
 visit '/session/new'
 fill_in 'Phone number', with: new_phone

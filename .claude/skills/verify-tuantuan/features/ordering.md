@@ -21,10 +21,10 @@ A Hauler shares each Haul's link, `/<sqid>`. A Customer who opens it signs in wi
 
 Preconditions:
 
-- Seed Hauls `Farm produce` (open), `Next week's market` (draft) and `Last week's market` (closed), all owned by jenny.
+- Seed Hauls `Farm produce` (open), `Next week's market` (draft) and `Last week's market` (closed), all belonging to Jenny’s Hauler.
 - A new Customer phone number (the journey derives one from the time).
 
-- **Collect the links as the Hauler.** `sign_in_as 'jenny'`. For each Haul, `nav 'My Hauls', heading: 'Hauls'`, then `nav haul, heading: haul`, then read `find_link('Order Form')[:href]`.
+- **Collect the links as the Hauler.** `sign_in_as 'jenny'`. For each Haul, `nav 'My Haulers', heading: 'My Haulers'`, then `nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"`, then `nav haul, heading: haul`, then read `find_link('Order Form')[:href]`.
 - **Open the link signed out and sign in.** `Capybara.reset_sessions!` and `visit` the Farm produce link. The sign-in page shows. Fill `Phone number`, `nav 'Text me a code', heading: 'Enter your code'`, fill `Code` with `FIXED_CODE`, `nav 'Sign in', heading: 'Your name'`, fill `Name`, then `nav 'Save', text: 'You have until'`. The page shows `Farm produce`. Don't use `sign_in_as` here: it starts a fresh session, which forgets the link the Customer opened.
 - **Place the order.** `within('.card', text: 'Bok choy') { fill_in 'Quantity', with: 2 }`, and the same with `Eggs (dozen)` and `1`. Then `nav 'Create Order', text: 'Order successfully created'`.
 - **Change it.** Set Bok choy to `3`, then `nav 'Update Order', text: 'Order successfully updated'`.

@@ -10,7 +10,7 @@ class HaulTest < ActiveSupport::TestCase
   end
 
   test 'requires a name and close time' do
-    haul = Haul.new(user: users(:jenny))
+    haul = Haul.new(hauler: haulers(:jenny))
 
     assert_not haul.valid?
     assert_includes haul.errors.attribute_names, :name

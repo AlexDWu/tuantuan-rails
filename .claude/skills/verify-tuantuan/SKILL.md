@@ -1,6 +1,6 @@
 ---
 name: verify-tuantuan
-description: Drive the Tuantuan Rails web app in a real browser against an isolated, seeded dev server and capture proof (screenshots, page text, database state) that a user-facing change works. Use to verify or reproduce behaviour of sign-in, Hauls, Items, ordering through a shared link, or the Hauler's orders table, or whenever a PR needs evidence that it works in the running app.
+description: Drive the Tuantuan Rails web app in a real browser against an isolated, seeded dev server and capture proof (screenshots, page text, database state) that a user-facing change works. Use to verify or reproduce behaviour of sign-in, Haulers and their Crew, Hauls, Items, ordering through a shared link, or the Hauler's orders table, or whenever a PR needs evidence that it works in the running app.
 ---
 
 # Verify Tuantuan
@@ -23,7 +23,7 @@ eval "$($V launch)"          # or: eval "$($V launch my-run-name)"
 
 This creates `tmp/verify/runs/$VERIFY_RUN/` with its own SQLite database (`db.sqlite3`), upload folder (`storage/`) and pid file. It loads `db/schema.rb`, loads `test/fixtures` as seed data, builds Tailwind once, and starts `bin/rails server` in development on the first free port in 3101-3199. It's ready when it prints `export VERIFY_RUN=...`, which means the sign-in page rendered from the new database. Setup output goes to `setup.log` and the server log to `server.log` in the run folder.
 
-People sign in with a phone number and a texted code. The dev server uses the fake code sender, which texts nothing and accepts only the fixed code `123456` for any number. Seed people are Jenny `+14155550101` (the Hauler, owns every Haul), Alice `+14155550102` and Bob `+14155550103` (Customers). Any other number signs in as a new person, who is asked for a name first. The seeded Hauls and orders are listed in [features/README.md](features/README.md).
+People sign in with a phone number and a texted code. The dev server uses the fake code sender, which texts nothing and accepts only the fixed code `123456` for any number. Seed people are Jenny `+14155550101` (Owner of the seed Hauler “Jenny’s Gilroy Haul”, which has every Haul), Alice `+14155550102` and Bob `+14155550103` (Customers). Any other number signs in as a new person, who is asked for a name first. The seeded Hauls and orders are listed in [features/README.md](features/README.md).
 
 Runs are isolated, so several can run side by side and none touches your own `bin/dev` server on port 3000, `storage/development.sqlite3`, or `storage/`. Each command acts on the run named by `$VERIFY_RUN`, so export it in every shell that drives.
 

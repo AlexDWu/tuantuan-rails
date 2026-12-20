@@ -3,8 +3,9 @@
 class OrdersController < ApplicationController
   def index
     if params[:haul_id]
-      # A Hauler viewing the orders for one of their hauls
-      @haul = current_user.hauls.find(params.expect(:haul_id))
+      # The Crew viewing the orders for one of their Hauler's hauls
+      @haul = Haul.find(params.expect(:haul_id))
+      authorize! :manage_hauls?, @haul.hauler
       @items = @haul.items.order(:id)
       @orders = @haul.orders.includes(:user, :item_orders)
       render :haul_orders

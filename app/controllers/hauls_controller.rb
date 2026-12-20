@@ -1,27 +1,21 @@
 # frozen_string_literal: true
 
+# The Crew's pages for setting up a Haul. Hauls are made under a Hauler
+# (/haulers/:hauler_id/hauls/new); everything else is at /hauls/:id.
 class HaulsController < ApplicationController
-  def index
-    @user = current_user
-    @hauls = Haul.where(user: @user)
-  end
+  before_action :set_hauler, only: %i[new create]
+  before_action :set_haul, except: %i[new create]
 
-  def show
-    @haul = Haul.find(params.expect(:id))
-    raise ActionController::RoutingError, 'Not Found' if @haul.user != current_user
-  end
+  def show; end
 
   def new
-    @haul = Haul.new
+    @haul = @hauler.hauls.build
   end
 
-  def edit
-    @haul = Haul.find(params.expect(:id))
-    raise ActionController::RoutingError, 'Not Found' if @haul.user != current_user
-  end
+  def edit; end
 
   def create
-    @haul = Haul.new(haul_params.merge(user: current_user, status: 'draft'))
+    @haul = @hauler.hauls.build(haul_params.merge(status: 'draft'))
 
     if @haul.save
       redirect_to @haul
@@ -31,9 +25,6 @@ class HaulsController < ApplicationController
   end
 
   def update
-    @haul = Haul.find(params.expect(:id))
-    raise ActionController::RoutingError, 'Not Found' if @haul.user != current_user
-
     if @haul.update(haul_params)
       redirect_to @haul
     else
@@ -43,20 +34,26 @@ class HaulsController < ApplicationController
 
   # Moves a draft haul to open so Customers can order from it.
   def open
-    @haul = current_user.hauls.find(params.expect(:id))
     @haul.open!
     redirect_to @haul, notice: 'Haul is open for orders'
   end
 
   def destroy
-    @haul = Haul.find(params.expect(:id))
-    raise ActionController::RoutingError, 'Not Found' if @haul.user != current_user
-
     @haul.destroy
-    redirect_to hauls_path, status: :see_other
+    redirect_to hauler_path(@haul.hauler), status: :see_other
   end
 
   private
+
+  def set_hauler
+    @hauler = Hauler.find(params.expect(:hauler_id))
+    authorize! :manage_hauls?, @hauler
+  end
+
+  def set_haul
+    @haul = Haul.find(params.expect(:id))
+    authorize! :manage_hauls?, @haul.hauler
+  end
 
   def haul_params
     params.expect(haul: %i[name close_time])

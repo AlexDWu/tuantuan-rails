@@ -1,10 +1,10 @@
 # Haul setup
 
-A Hauler creates a Haul with a name and a cutoff (`Close time`), adds Items (each with an optional maximum quantity and images), then opens it so Customers can order. New Hauls start as drafts.
+A Crew member creates a Haul under their Hauler with a name and a cutoff (`Close time`), adds Items (each with an optional maximum quantity and images), then opens it so Customers can order. New Hauls start as drafts.
 
 ## Sub-features
 
-- `haul-create`: `New Haul` → name and close time → the Haul page shows `status: draft`.
+- `haul-create`: the Hauler's page → `New Haul` → name and close time → the Haul page shows `status: draft`.
 - `haul-validate`: names under 3 characters are refused with "Name is too short".
 - `item-add`: the `Add an item:` form adds an Item card with its name, `max quantity`, and images.
 - `item-image`: uploaded images show as thumbnails, and the file is stored.
@@ -13,14 +13,14 @@ A Hauler creates a Haul with a name and a cutoff (`Close time`), adds Items (eac
 
 ## How to get to it (user POV)
 
-- `My Hauls` in the footer → `New Haul`.
-- `My Hauls` → a Haul's name → its page, which has the item form, `Open for orders`, `Edit`, `Delete`, `Order Form` and `Orders`.
+- `My Haulers` in the footer → the Hauler → `New Haul`.
+- `My Haulers` → the Hauler → a Haul's name → its page, which has the item form, `Open for orders`, `Edit`, `Delete`, `Order Form` and `Orders`.
 
 ## Driving it with verify-tuantuan
 
 Preconditions:
 
-- Signed in as Jenny (`sign_in_as 'jenny'`).
+- Signed in as Jenny (`sign_in_as 'jenny'`), the Owner of “Jenny’s Gilroy Haul”. Open it first: `nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"`.
 - A Haul name that doesn't exist yet (the journey adds a timestamp).
 
 - **Refuse a short name.** `nav 'New Haul', heading: 'New Haul'`, fill `Name` with `ab` and `Close time` with a `Time` 3 days ahead, then `nav 'Create Haul', text: 'Name is too short'`.

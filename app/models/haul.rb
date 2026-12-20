@@ -8,7 +8,7 @@ class Haul < ApplicationRecord
 
   has_many :items, dependent: :destroy
   has_many :orders, dependent: :destroy
-  belongs_to :user
+  belongs_to :hauler
 
   def self.from_sqid(sqid)
     find(Sqids.new.decode(sqid).first)

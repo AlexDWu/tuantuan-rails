@@ -8,7 +8,13 @@ Rails.application.routes.draw do
   resource :sign_in_code, only: %i[show create], path: 'session/code'
   resource :profile, only: %i[edit update]
 
-  resources :hauls do
+  # A Hauler's page lists its Hauls, and new Hauls are made under it. Each
+  # Haul's own pages are at /hauls/:id.
+  resources :haulers, only: %i[index show new create] do
+    resources :hauls, only: %i[new create]
+  end
+
+  resources :hauls, except: %i[index new create] do
     patch :open, on: :member
     resources :items
     resources :orders, only: [:index]
@@ -17,7 +23,7 @@ Rails.application.routes.draw do
   resources :orders
 
   # Hauls used to be called Runs; keep old bookmarks working.
-  get 'runs', to: redirect('/hauls')
+  get 'runs', to: redirect('/')
   get 'runs/*path', to: redirect { |params, _request| "/hauls/#{params[:path]}" }
 
   # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
@@ -25,7 +31,7 @@ Rails.application.routes.draw do
   get 'up' => 'rails/health#show', as: :rails_health_check
 
   # Defines the root path route ("/")
-  root 'hauls#index'
+  root 'haulers#index'
 
   get '/:hash_id', to: 'hash#show'
 end

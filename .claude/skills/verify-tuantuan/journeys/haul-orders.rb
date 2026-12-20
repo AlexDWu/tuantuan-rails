@@ -2,6 +2,7 @@
 
 # Feature: features/haul-orders.md
 sign_in_as 'jenny'
+nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
 nav 'Farm produce', heading: 'Farm produce'
 nav 'Orders', text: 'Orders for Haul: Farm produce'
 

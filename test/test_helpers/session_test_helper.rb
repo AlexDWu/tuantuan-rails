@@ -5,7 +5,7 @@
 # signing in:
 #
 #   sign_in_as users(:jenny)
-#   get hauls_path
+#   get haulers_path
 #
 # It creates a real Session for the user and sets the same signed cookie that
 # signing in sets, so the app sees an ordinary signed-in browser. To test the
