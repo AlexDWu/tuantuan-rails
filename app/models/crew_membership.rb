@@ -8,4 +8,19 @@ class CrewMembership < ApplicationRecord
   enum :role, { owner: 'owner', crew: 'crew' }, validate: true
 
   validates :user, uniqueness: { scope: :hauler_id, message: 'is already on the Crew' }
+
+  # Puts whoever has `phone` (as typed) on the Crew, creating the person if
+  # they haven't signed in yet. Returns the membership; check `persisted?`
+  # and show `errors` if it isn't.
+  def self.add(hauler:, phone:)
+    membership = new(hauler:, role: :crew)
+    number = PhoneNumber.normalize(phone)
+    return membership.tap { it.errors.add(:base, 'That doesn’t look like a phone number') } unless number
+
+    transaction do
+      membership.user = User.for_phone!(number)
+      membership.save || raise(ActiveRecord::Rollback)
+    end
+    membership
+  end
 end

@@ -14,6 +14,12 @@ Rails.application.routes.draw do
     resources :hauls, only: %i[new create]
   end
 
+  # The Crew page lists who runs a Hauler. Only the Owner adds or removes Crew
+  # and deletes the Hauler (ADR 0005).
+  resources :haulers, only: :destroy do
+    resources :crew_memberships, only: %i[index create destroy], path: 'crew'
+  end
+
   resources :hauls, except: %i[index new create] do
     patch :open, on: :member
     resources :items

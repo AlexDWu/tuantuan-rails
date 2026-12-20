@@ -13,11 +13,30 @@ class Policy
     crew?(hauler)
   end
 
+  # See who is on the Crew.
+  def see_crew?(hauler)
+    crew?(hauler)
+  end
+
+  # Add and remove Crew members. Only the Owner (ADR 0005).
+  def manage_crew?(hauler)
+    owner?(hauler)
+  end
+
+  # Only the Owner (ADR 0005).
+  def delete_hauler?(hauler)
+    owner?(hauler)
+  end
+
   private
 
   attr_reader :user
 
   def crew?(hauler)
     user.present? && hauler.crew_memberships.exists?(user:)
+  end
+
+  def owner?(hauler)
+    user.present? && hauler.crew_memberships.owner.exists?(user:)
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Haulers the signed-in person runs, and starting a new one.
+# Haulers the signed-in person runs, starting a new one, and deleting one.
 class HaulersController < ApplicationController
   def index
     @haulers = current_user.haulers.order(:name)
@@ -24,6 +24,14 @@ class HaulersController < ApplicationController
     else
       render :new, status: :unprocessable_content
     end
+  end
+
+  # Only the Owner (ADR 0005). Takes its Hauls and their Orders with it.
+  def destroy
+    hauler = Hauler.find(params.expect(:id))
+    authorize! :delete_hauler?, hauler
+    hauler.destroy!
+    redirect_to haulers_path, status: :see_other, notice: "#{hauler.name} is deleted."
   end
 
   private
