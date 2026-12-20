@@ -12,7 +12,7 @@
       <% lines_by_item_id = order.item_orders.index_by(&:item_id) %>
       <tr>
         <td class="sticky print:static left-0 px-1 border bg-white">
-          <%= order.user.email %>
+          <%= order.user.name %>
         </td>
         <% @items.each do |item| %>
           <td class="border px-1"><%= lines_by_item_id[item.id]&.quantity || 0 %></td>

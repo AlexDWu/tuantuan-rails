@@ -89,4 +89,7 @@ Rails.application.configure do
   #
   # Skip DNS rebinding protection for the default health check endpoint.
   # config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+
+  # Sign-in codes go through Twilio Verify (see app/models/sign_in_codes.rb).
+  config.x.sign_in_codes.sender = :twilio_verify
 end

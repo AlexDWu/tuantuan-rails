@@ -1,10 +1,10 @@
 # Ordering through a shared link
 
-A Hauler shares each Haul's link, `/<sqid>`. A Customer who opens it signs in (or signs up), sees every Item with a `Quantity` field, and places one order per Haul. They can change it until the cutoff. Draft Hauls and Hauls past their cutoff refuse orders.
+A Hauler shares each Haul's link, `/<sqid>`. A Customer who opens it signs in with their phone number and a texted code, sees every Item with a `Quantity` field, and places one order per Haul. They can change it until the cutoff. Draft Hauls and Hauls past their cutoff refuse orders.
 
 ## Sub-features
 
-- `link-signin`: a signed-out Customer opening the link is sent to sign-in and returns to the order form afterwards, including after sign-up.
+- `link-signin`: a signed-out Customer opening the link is sent to sign-in, types the code on the next page in the same tab, gives their name if it's their first time, and returns to the order form.
 - `order-create`: entering quantities and `Create Order` shows "Order successfully created" and the "Your order has been received" page.
 - `order-update`: changing quantities and `Update Order` shows "Order successfully updated".
 - `order-list`: the order appears under `My Orders`.
@@ -22,10 +22,10 @@ A Hauler shares each Haul's link, `/<sqid>`. A Customer who opens it signs in (o
 Preconditions:
 
 - Seed Hauls `Farm produce` (open), `Next week's market` (draft) and `Last week's market` (closed), all owned by jenny.
-- A new Customer email (the journey adds a timestamp).
+- A new Customer phone number (the journey derives one from the time).
 
-- **Collect the links as the Hauler.** `sign_in_as 'jenny@example.com'`. For each Haul, `nav 'My Hauls', heading: 'Hauls'`, then `nav haul, heading: haul`, then read `find_link('Order Form')[:href]`.
-- **Open the link signed out and sign up.** `Capybara.reset_sessions!` and `visit` the Farm produce link. The sign-in message shows. `nav 'Sign up', text: 'Password confirmation'`, fill the form, then `nav 'Sign up', text: 'You have until'`. The page shows `Farm produce`.
+- **Collect the links as the Hauler.** `sign_in_as 'jenny'`. For each Haul, `nav 'My Hauls', heading: 'Hauls'`, then `nav haul, heading: haul`, then read `find_link('Order Form')[:href]`.
+- **Open the link signed out and sign in.** `Capybara.reset_sessions!` and `visit` the Farm produce link. The sign-in page shows. Fill `Phone number`, `nav 'Text me a code', heading: 'Enter your code'`, fill `Code` with `FIXED_CODE`, `nav 'Sign in', heading: 'Your name'`, fill `Name`, then `nav 'Save', text: 'You have until'`. The page shows `Farm produce`. Don't use `sign_in_as` here: it starts a fresh session, which forgets the link the Customer opened.
 - **Place the order.** `within('.card', text: 'Bok choy') { fill_in 'Quantity', with: 2 }`, and the same with `Eggs (dozen)` and `1`. Then `nav 'Create Order', text: 'Order successfully created'`.
 - **Change it.** Set Bok choy to `3`, then `nav 'Update Order', text: 'Order successfully updated'`.
 - **Check the database.** `db` read-back: one order on Farm produce with `{"Bok choy"=>3, "Eggs (dozen)"=>1}`.

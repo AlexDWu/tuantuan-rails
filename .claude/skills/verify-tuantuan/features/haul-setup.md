@@ -20,7 +20,7 @@ A Hauler creates a Haul with a name and a cutoff (`Close time`), adds Items (eac
 
 Preconditions:
 
-- Signed in as `jenny@example.com`.
+- Signed in as Jenny (`sign_in_as 'jenny'`).
 - A Haul name that doesn't exist yet (the journey adds a timestamp).
 
 - **Refuse a short name.** `nav 'New Haul', heading: 'New Haul'`, fill `Name` with `ab` and `Close time` with a `Time` 3 days ahead, then `nav 'Create Haul', text: 'Name is too short'`.

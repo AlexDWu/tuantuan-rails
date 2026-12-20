@@ -63,14 +63,31 @@ class Journey
 
   # --- helpers available inside journeys ---
 
-  # Signs in through the real Devise form. Fixture users share the password 'password'.
-  def sign_in_as(email, password: 'password')
+  # Seed people from test/fixtures/users.yml, by first name.
+  SEED_PHONES = { 'jenny' => '+14155550101', 'alice' => '+14155550102', 'bob' => '+14155550103' }.freeze
+  # The fake code sender's fixed code (config.x.sign_in_codes.fixed_code in config/environments/development.rb).
+  FIXED_CODE = '123456'
+
+  # Signs in through the real phone sign-in pages, in a fresh session, with the fixed code.
+  #
+  #   sign_in_as 'jenny'                          # a seed person: jenny, alice or bob
+  #   sign_in_as '+14155550199', name: 'Carol'    # someone new; answers the first-time name page
+  #
+  # Waits for "Signed in as <name>", which only a signed-in person sees.
+  def sign_in_as(who, name: nil)
+    phone = SEED_PHONES.fetch(who.to_s.downcase, who)
     Capybara.reset_sessions!
-    visit '/users/sign_in'
-    fill_in 'Email', with: email
-    fill_in 'Password', with: password
-    # The footer says "My Hauls" on every page, so wait for the greeting only a signed-in user sees.
-    nav 'Log in', text: "hello #{email}"
+    visit '/session/new'
+    fill_in 'Phone number', with: phone
+    nav 'Text me a code', heading: 'Enter your code'
+    fill_in 'Code', with: FIXED_CODE
+    if name
+      nav 'Sign in', heading: 'Your name'
+      fill_in 'Name', with: name
+      nav 'Save', text: "Signed in as #{name}"
+    else
+      nav 'Sign in', text: 'Signed in as'
+    end
   end
 
   # WHY THESE HELPERS EXIST

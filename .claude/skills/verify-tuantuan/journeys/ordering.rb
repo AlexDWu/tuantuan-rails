@@ -1,11 +1,12 @@
 # frozen_string_literal: true
 
 # Feature: features/ordering.md
-customer = "verify-customer-#{Time.now.strftime('%H%M%S')}@example.com"
+# A fresh fictional number per run, so the Customer is new and is asked their name.
+customer_phone = format('+1415%07d', (Time.now.to_i + 1) % 10_000_000)
 
 # The Hauler copies each shared link from the haul page, as they would to send it.
 links = {}
-sign_in_as 'jenny@example.com'
+sign_in_as 'jenny'
 ["Farm produce", "Next week's market", "Last week's market"].each do |haul|
   nav 'My Hauls', heading: 'Hauls'
   nav haul, heading: haul
@@ -13,16 +14,18 @@ sign_in_as 'jenny@example.com'
 end
 log "shared links #{links}"
 
-# A new Customer opens the link signed out, signs up, and lands back on the order form.
+# A new Customer opens the link signed out, signs in with a code, gives their
+# name, and lands back on the order form, all in the same tab.
 Capybara.reset_sessions!
 visit links['Farm produce']
-expect_text 'You need to sign in or sign up before continuing', 'the shared link asks a signed-out Customer to sign in'
-nav 'Sign up', text: 'Password confirmation'
-fill_in 'Email', with: customer
-fill_in 'Password', with: 'password'
-fill_in 'Password confirmation', with: 'password'
-nav 'Sign up', text: 'You have until'
-expect_text 'Farm produce', 'after sign-up the Customer is back on the Farm produce order form'
+expect_text 'Enter your phone number', 'the shared link asks a signed-out Customer to sign in'
+fill_in 'Phone number', with: customer_phone
+nav 'Text me a code', heading: 'Enter your code'
+fill_in 'Code', with: FIXED_CODE
+nav 'Sign in', heading: 'Your name'
+fill_in 'Name', with: 'Dana'
+nav 'Save', text: 'You have until'
+expect_text 'Farm produce', 'after first sign-in the Customer is back on the Farm produce order form'
 snap 'order-form'
 
 within('.card', text: 'Bok choy') { fill_in 'Quantity', with: 2 }
@@ -36,7 +39,7 @@ nav 'Update Order', text: 'Order successfully updated'
 snap 'order-updated'
 
 lines = db(<<~RUBY)
-  o = User.find_by!(email: #{customer.dump}).orders.sole
+  o = User.find_by!(phone: #{customer_phone.dump}).orders.sole
   print({ haul: o.haul.name, lines: o.item_orders.to_h { |l| [l.item.name, l.quantity] } }.to_json)
 RUBY
 check(lines == { 'haul' => 'Farm produce', 'lines' => { 'Bok choy' => 3, 'Eggs (dozen)' => 1 } },

@@ -13,7 +13,7 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 | Next week's market | draft | launch + 10 days | Honey (no limit) | none |
 | Last week's market | open | launch − 1 day (closed) | Melon (2) | alice: Melon 1 |
 
-- jenny owns all three Hauls. alice and bob are Customers. Every password is `password`.
+- Seed people: Jenny `+14155550101` owns all three Hauls; Alice `+14155550102` and Bob `+14155550103` are Customers. Everyone signs in with the fixed code `123456`. Request rate limits are raised to 1000 an hour in development, so journeys can sign in as often as they need.
 - Journeys add records (new users, a Haul, an order) but don't change the seeded rows other journeys read, so the journeys can run in any order on one run. For a clean slate, stop and launch a new run.
 
 ## Driving conventions
@@ -21,7 +21,7 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - Use `nav` for every click or submit that changes the page, and give it the destination's `<h1>` or some text only that page shows.
 - Scope repeated fields with `within('.card', text: '<item name>')`. Every Item on the order form has a field labelled `Quantity`.
 - Read tables by header, and compare order lines by item name. Item columns and order lines follow item id, which isn't the order items were added in.
-- Make new emails and names unique per run with a timestamp, as the journeys do.
+- Make new phone numbers unique per run with a timestamp (`format('+1415%07d', Time.now.to_i % 10_000_000)`), as the journeys do, so the first-time name page shows.
 
 ## Proof and skip reporting
 
@@ -33,14 +33,14 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 
 - **Input stops reaching the page after a few Turbo swaps.** After about 3-5 Turbo navigations in one browser, Chrome stops delivering synthetic clicks and keystrokes to the page. Nothing reaches the document (not even `pointerdown`), whether through WebDriver or raw DevTools `Input` events. Scripts, `Turbo.visit` and DOM-dispatched events still work, and Turbo is idle. Seen in headless Chrome 155 and 159 and in a visible Chrome 159 window. Chrome 150 timed out talking to the renderer instead. Never seen with Turbo's JavaScript blocked. It isn't known whether a person's real mouse is affected; check by hand before treating it as a product bug. `nav`, `fill_in` and `click_on` detect the loss, switch to DOM events for the rest of that journey, and log a `WARN`. So the first few steps of each journey use real input, and later steps may not.
 - **Turbo swaps pages asynchronously.** Reading or clicking straight after a click can hit the previous page. Haul pages all have an `Order Form` link, so the old page's link looks valid. `nav` waits for the destination.
-- **The footer is on every page, even when signed out.** It has `My Hauls`, `My Orders` and `Log Out`, so seeing "Hauls" doesn't prove sign-in; look for `hello <email>`. A partial match on `Orders` can resolve to `My Orders` if the haul page hasn't loaded yet.
+- **Proof of sign-in is `Signed in as <name>`.** It shows at the top of every page for a signed-in person who has a name. The footer (`My Hauls`, `My Orders`, `Log Out`) shows only when signed in. A partial match on `Orders` can resolve to `My Orders` if the haul page hasn't loaded yet.
 - **Quantity fields carry the Item's max as an HTML `max`.** The browser refuses to submit a value over it, so the server's limit check can't be reached by typing in the form.
 - **Non-image uploads will crash the page (product gap).** Item and order views fall back to `image_tag "placeholder.png"`, and that asset doesn't exist (`Propshaft::MissingAssetError`). Journeys only upload a PNG. Not driven yet.
 - **Shared with your dev setup:** `log/development.log` and the Tailwind build in `app/assets/builds/`. Everything else is per run.
 
 ## Features
 
-- [Sign in and sign up](./sign-in.md): the Devise sign-in form, a wrong password, Log Out, and sign-up.
+- [Sign in](./sign-in.md): phone number and texted code (fixed code `123456` here), a bad number, a wrong code, Log Out, and a first sign-in that asks for a name.
 - [Haul setup](./haul-setup.md): a Hauler creates a Haul, adds Items (with a limit and an image), and opens it for orders.
-- [Ordering through a shared link](./ordering.md): a new Customer opens a Haul's link, signs up, places and changes an order, and is refused on draft and closed Hauls.
+- [Ordering through a shared link](./ordering.md): a new Customer opens a Haul's link, signs in with a code, places and changes an order, and is refused on draft and closed Hauls.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table, and a Customer's My Orders list.

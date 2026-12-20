@@ -1,30 +1,54 @@
 # frozen_string_literal: true
 
 # Feature: features/sign-in.md
-stamp = Time.now.strftime('%H%M%S')
+# A fresh fictional number per run, so the first-sign-in name step always shows.
+new_phone = format('+1415%07d', Time.now.to_i % 10_000_000)
 
 visit '/hauls'
-expect_text 'You need to sign in or sign up before continuing', 'signed-out visitor is sent to the sign-in page'
+expect_text 'Enter your phone number and we’ll text you a code', 'signed-out visitor is sent to the sign-in page'
 snap 'signed-out-redirect'
 
-fill_in 'Email', with: 'jenny@example.com'
-fill_in 'Password', with: 'wrong-password'
-nav 'Log in', text: 'Invalid Email or password'
-snap 'wrong-password'
+fill_in 'Phone number', with: 'call me'
+nav 'Text me a code', text: 'Enter a valid phone number'
+snap 'invalid-phone'
 
-sign_in_as 'jenny@example.com'
+fill_in 'Phone number', with: '(415) 555-0101'
+nav 'Text me a code', heading: 'Enter your code'
+expect_text 'We texted a code to +14155550101', 'the code page shows the number normalised to E.164'
+snap 'code-page'
+
+fill_in 'Code', with: '000000'
+nav 'Sign in', text: 'That code didn’t work'
+snap 'wrong-code'
+
+fill_in 'Code', with: FIXED_CODE
+nav 'Sign in', heading: 'Hauls'
+expect_text 'Signed in as Jenny', 'the fixed code signs Jenny in and returns her to /hauls'
+check(URI(page.current_url).path == '/hauls', 'back on the page she first asked for')
 snap 'signed-in'
 
 accept_confirm { click_on 'Log Out' }
-expect_text 'You need to sign in or sign up before continuing', 'Log Out signs the user out'
+expect_text 'Enter your phone number', 'Log Out signs the person out'
+visit '/hauls'
+expect_text 'Enter your phone number', 'after Log Out, pages ask for sign-in again'
 snap 'logged-out'
 
-email = "verify-signup-#{stamp}@example.com"
-visit '/users/sign_in'
-nav 'Sign up', text: 'Password confirmation'
-fill_in 'Email', with: email
-fill_in 'Password', with: 'password'
-fill_in 'Password confirmation', with: 'password'
-nav 'Sign up', text: "hello #{email}"
-snap 'signed-up'
-check(db("print User.exists?(email: #{email.dump}).to_json") == true, 'database: sign-up stored the user')
+sign_in_as 'alice'
+expect_text 'Signed in as Alice', 'sign_in_as works for a seed person'
+snap 'helper-signed-in'
+
+# First sign-in with a new number asks for a name, then lands on My Hauls.
+Capybara.reset_sessions!
+visit '/session/new'
+fill_in 'Phone number', with: new_phone
+nav 'Text me a code', heading: 'Enter your code'
+fill_in 'Code', with: FIXED_CODE
+nav 'Sign in', heading: 'Your name'
+snap 'first-sign-in-name'
+fill_in 'Name', with: 'Carol'
+nav 'Save', text: 'Signed in as Carol'
+snap 'first-sign-in-done'
+
+person = db("u = User.find_by!(phone: #{new_phone.dump}); print({ name: u.name, identities: u.identities.pluck(:provider, :uid), sessions: u.sessions.count }.to_json)")
+check(person == { 'name' => 'Carol', 'identities' => [['phone', new_phone]], 'sessions' => 1 },
+      'database: new person stored with their name, a phone identity and one session')

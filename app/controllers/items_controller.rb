@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class ItemsController < ApplicationController
-  before_action :authenticate_user!
-
   def create
     @haul = Haul.find(params.expect(:haul_id))
     raise ActionController::RoutingError, 'Not Found' if @haul.user != current_user

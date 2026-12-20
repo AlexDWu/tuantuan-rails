@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class OrdersController < ApplicationController
-  before_action :authenticate_user!
-
   def index
     if params[:haul_id]
       # A Hauler viewing the orders for one of their hauls

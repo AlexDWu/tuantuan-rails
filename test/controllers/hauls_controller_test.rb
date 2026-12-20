@@ -8,7 +8,7 @@ class HaulsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'lists the signed-in Hauler’s hauls' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
     get hauls_path
 
     assert_response :success
@@ -16,7 +16,7 @@ class HaulsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'creates a draft haul' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
 
     assert_difference -> { Haul.count } do
       post hauls_path, params: { haul: { name: 'Market day', close_time: 2.days.from_now } }
@@ -29,14 +29,14 @@ class HaulsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'shows a haul to its Hauler' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
     get haul_path(@haul)
 
     assert_response :success
   end
 
   test 'hides a haul from other users' do
-    sign_in users(:alice)
+    sign_in_as users(:alice)
     get haul_path(@haul)
 
     assert_response :not_found
@@ -49,7 +49,7 @@ class HaulsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'opens a draft haul for orders' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
     haul = hauls(:upcoming)
 
     patch open_haul_path(haul)
@@ -59,7 +59,7 @@ class HaulsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'cannot open someone else’s haul' do
-    sign_in users(:alice)
+    sign_in_as users(:alice)
     haul = hauls(:upcoming)
 
     patch open_haul_path(haul)

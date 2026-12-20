@@ -10,22 +10,22 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   # Haul orders table (Hauler view)
 
   test 'haul orders table shows 0 for items added after an order was placed' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
     get haul_orders_path(@haul)
 
     assert_response :success
-    assert_select 'tr', text: /bob@example\.com/ do
+    assert_select 'tr', text: /Bob/ do
       assert_select 'td', text: '4'
       assert_select 'td', text: '0'
     end
   end
 
   test 'haul orders table runs the same number of queries however many orders there are' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
     get haul_orders_path(@haul) # warm up
     with_two_orders = count_queries { get haul_orders_path(@haul) }
 
-    carol = User.create!(email: 'carol@example.com', password: 'password')
+    carol = User.create!(phone: '+14155550104', name: 'Carol')
     order = Order.create!(user: carol, haul: @haul)
     order.item_orders.create!(item: items(:bok_choy), quantity: 1)
     with_three_orders = count_queries { get haul_orders_path(@haul) }
@@ -34,7 +34,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'haul orders table is not found for someone else’s haul' do
-    sign_in users(:alice)
+    sign_in_as users(:alice)
     get haul_orders_path(@haul)
 
     assert_response :not_found
@@ -43,7 +43,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   # Customer orders
 
   test 'lists the Customer’s orders' do
-    sign_in users(:alice)
+    sign_in_as users(:alice)
     get orders_path
 
     assert_response :success
@@ -51,7 +51,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'edit shows lines for items added after the order was placed' do
-    sign_in users(:bob)
+    sign_in_as users(:bob)
     get edit_order_path(orders(:bob_produce))
 
     assert_response :success
@@ -59,14 +59,14 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'edit is not found for someone else’s order' do
-    sign_in users(:bob)
+    sign_in_as users(:bob)
     get edit_order_path(orders(:alice_produce))
 
     assert_response :not_found
   end
 
   test 'creates an order' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
 
     assert_difference -> { Order.count } do
       post orders_path, params: order_params(@haul, items(:bok_choy) => 2, items(:eggs) => 0)
@@ -80,7 +80,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'rejects a quantity over the item max' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
 
     assert_no_difference -> { Order.count } do
       post orders_path, params: order_params(@haul, items(:bok_choy) => 6)
@@ -89,7 +89,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'rejects a negative quantity' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
 
     assert_no_difference -> { Order.count } do
       post orders_path, params: order_params(@haul, items(:bok_choy) => -1)
@@ -98,7 +98,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'rejects an item from a different haul' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
 
     assert_no_difference -> { Order.count } do
       post orders_path, params: order_params(@haul, items(:melon) => 1)
@@ -107,7 +107,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'rejects an order on a draft haul' do
-    sign_in users(:bob)
+    sign_in_as users(:bob)
 
     assert_no_difference -> { Order.count } do
       post orders_path, params: order_params(hauls(:upcoming), items(:honey) => 1)
@@ -116,7 +116,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'rejects an order after the close time' do
-    sign_in users(:bob)
+    sign_in_as users(:bob)
 
     assert_no_difference -> { Order.count } do
       post orders_path, params: order_params(hauls(:closed), items(:melon) => 1)
@@ -125,7 +125,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'rejects a second order on the same haul' do
-    sign_in users(:alice)
+    sign_in_as users(:alice)
 
     assert_no_difference -> { Order.count } do
       post orders_path, params: order_params(@haul, items(:bok_choy) => 1)
@@ -134,7 +134,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'updates quantities' do
-    sign_in users(:alice)
+    sign_in_as users(:alice)
     line = item_orders(:alice_bok_choy)
 
     patch order_path(orders(:alice_produce)), params: {
@@ -146,7 +146,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'adds a line for a newly added item on update' do
-    sign_in users(:bob)
+    sign_in_as users(:bob)
 
     patch order_path(orders(:bob_produce)), params: {
       order: { item_orders_attributes: { '0' => { item_id: items(:eggs).id, quantity: 2 } } }
@@ -157,7 +157,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'rejects an update over the item max' do
-    sign_in users(:alice)
+    sign_in_as users(:alice)
     line = item_orders(:alice_bok_choy)
 
     patch order_path(orders(:alice_produce)), params: {
@@ -169,7 +169,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'rejects an update after the close time' do
-    sign_in users(:alice)
+    sign_in_as users(:alice)
     line = item_orders(:alice_melon)
 
     patch order_path(orders(:alice_closed)), params: {
@@ -181,7 +181,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'cannot move an order to another haul' do
-    sign_in users(:alice)
+    sign_in_as users(:alice)
 
     patch order_path(orders(:alice_produce)), params: { order: { haul_id: hauls(:upcoming).id } }
 

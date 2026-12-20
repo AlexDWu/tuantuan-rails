@@ -22,7 +22,8 @@ Rails.application.configure do
 
   # Show full error reports.
   config.consider_all_requests_local = true
-  config.cache_store = :null_store
+  # A real store so sign-in code rate limits work; test_helper clears it before each test.
+  config.cache_store = :memory_store
 
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
@@ -52,4 +53,8 @@ Rails.application.configure do
 
   # Raise error when a before_action's only/except options reference missing actions.
   config.action_controller.raise_on_missing_callback_actions = true
+
+  # Sign-in codes: send nothing and accept this fixed code (see app/models/sign_in_codes.rb).
+  config.x.sign_in_codes.sender = :fake
+  config.x.sign_in_codes.fixed_code = '123456'
 end

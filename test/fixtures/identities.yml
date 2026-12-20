@@ -1,0 +1,14 @@
+jenny_phone:
+  user: jenny
+  provider: phone
+  uid: "+14155550101"
+
+alice_phone:
+  user: alice
+  provider: phone
+  uid: "+14155550102"
+
+bob_phone:
+  user: bob
+  provider: phone
+  uid: "+14155550103"

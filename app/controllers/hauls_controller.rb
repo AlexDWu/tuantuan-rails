@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 class HaulsController < ApplicationController
-  before_action :authenticate_user!
-
   def index
     @user = current_user
     @hauls = Haul.where(user: @user)

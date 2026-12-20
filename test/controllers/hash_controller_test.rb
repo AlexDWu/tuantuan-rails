@@ -6,11 +6,11 @@ class HashControllerTest < ActionDispatch::IntegrationTest
   test 'requires sign-in' do
     get "/#{hauls(:produce).sqid}"
 
-    assert_redirected_to new_user_session_path
+    assert_redirected_to new_session_path
   end
 
   test 'a new Customer gets a line for every item' do
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
     get "/#{hauls(:produce).sqid}"
 
     assert_response :success
@@ -19,7 +19,7 @@ class HashControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'an existing order gets lines for items added after it was placed' do
-    sign_in users(:bob)
+    sign_in_as users(:bob)
     get "/#{hauls(:produce).sqid}"
 
     assert_response :success
@@ -28,7 +28,7 @@ class HashControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'a draft haul is not open for orders' do
-    sign_in users(:bob)
+    sign_in_as users(:bob)
     get "/#{hauls(:upcoming).sqid}"
 
     assert_response :success
@@ -37,7 +37,7 @@ class HashControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'a closed haul is not open for orders' do
-    sign_in users(:bob)
+    sign_in_as users(:bob)
     get "/#{hauls(:closed).sqid}"
 
     assert_response :success
@@ -46,7 +46,7 @@ class HashControllerTest < ActionDispatch::IntegrationTest
   end
 
   test 'an unknown link is not found' do
-    sign_in users(:bob)
+    sign_in_as users(:bob)
     get '/zzzzzz'
 
     assert_response :not_found

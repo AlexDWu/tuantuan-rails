@@ -2,7 +2,11 @@
 
 Rails.application.routes.draw do
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-  devise_for :users
+
+  # Phone sign-in: /session/new asks for the number, /session/code for the texted code.
+  resource :session, only: %i[new create destroy]
+  resource :sign_in_code, only: %i[show create], path: 'session/code'
+  resource :profile, only: %i[edit update]
 
   resources :hauls do
     patch :open, on: :member

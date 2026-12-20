@@ -23,7 +23,7 @@ eval "$($V launch)"          # or: eval "$($V launch my-run-name)"
 
 This creates `tmp/verify/runs/$VERIFY_RUN/` with its own SQLite database (`db.sqlite3`), upload folder (`storage/`) and pid file. It loads `db/schema.rb`, loads `test/fixtures` as seed data, builds Tailwind once, and starts `bin/rails server` in development on the first free port in 3101-3199. It's ready when it prints `export VERIFY_RUN=...`, which means the sign-in page rendered from the new database. Setup output goes to `setup.log` and the server log to `server.log` in the run folder.
 
-Seed users are `jenny@example.com` (the Hauler, owns every Haul), `alice@example.com` and `bob@example.com` (Customers), all with password `password`. The seeded Hauls and orders are listed in [features/README.md](features/README.md).
+People sign in with a phone number and a texted code. The dev server uses the fake code sender, which texts nothing and accepts only the fixed code `123456` for any number. Seed people are Jenny `+14155550101` (the Hauler, owns every Haul), Alice `+14155550102` and Bob `+14155550103` (Customers). Any other number signs in as a new person, who is asked for a name first. The seeded Hauls and orders are listed in [features/README.md](features/README.md).
 
 Runs are isolated, so several can run side by side and none touches your own `bin/dev` server on port 3000, `storage/development.sqlite3`, or `storage/`. Each command acts on the run named by `$VERIFY_RUN`, so export it in every shell that drives.
 
@@ -33,7 +33,7 @@ Runs are isolated, so several can run side by side and none touches your own `bi
 $V doctor
 ```
 
-Read-only. Checks that the server process is alive, owns the port, has this run's database open (and not `storage/development.sqlite3`), answers `/up`, renders the sign-in page, and has the seed users. It warns if `HEAD` moved since launch. Run it before the first drive, and again after any failed drive. If it fails, `$V stop` and launch again. Never drive a run whose doctor fails, and never point the scripts at a server this skill didn't launch.
+Read-only. Checks that the server process is alive, owns the port, has this run's database open (and not `storage/development.sqlite3`), answers `/up`, renders the sign-in page, signs Jenny in with the fixed code (through curl), and has the seed users. It warns if `HEAD` moved since launch. Run it before the first drive, and again after any failed drive. If it fails, `$V stop` and launch again. Never drive a run whose doctor fails, and never point the scripts at a server this skill didn't launch.
 
 ## Drive
 
@@ -46,11 +46,12 @@ A journey is a Ruby file run with the Capybara DSL (`visit`, `within`, `find`, `
 
 | Helper | What it does |
 |---|---|
-| `sign_in_as(email, password: 'password')` | Fresh session, then signs in through the Devise form and waits for `hello <email>`. |
+| `sign_in_as(who, name: nil)` | Fresh session, then signs in through the real phone and code pages with the fixed code, and waits for `Signed in as`. `who` is a seed person (`'jenny'`, `'alice'`, `'bob'`) or an E.164 number. For a new number, pass `name:` to answer the first-time name page. |
 | `nav(locator, heading: \| text:)` | Clicks a link or button that changes the page and waits until an `<h1>` contains `heading` (or the page shows `text`) and Turbo has settled. Use it for every navigating click and form submit. |
 | `fill_in(locator, with:)` | Types into a field and confirms the value landed. |
 | `snap(label)` | Saves a numbered screenshot, the HTML, and the URL plus visible text. |
 | `expect_text`, `expect_no_text`, `check(bool, what)` | Record a PASS or FAIL line. A FAIL fails the journey but the journey keeps going. |
+| `FIXED_CODE` | The fake sender's code, `123456`, for journeys that type the code themselves. |
 | `db(ruby)` | Runs Ruby against this run's database with `rails runner` and returns the JSON it prints, e.g. `db("print Order.count.to_json")`. |
 
 Each journey gets a fresh browser. `drive` exits 0 only if every journey passes. An exception stops that journey, snaps `error`, and moves on to the next.

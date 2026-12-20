@@ -1,11 +1,13 @@
+# Fictional 555-01xx numbers. Everyone signs in with the fixed code from
+# config.x.sign_in_codes.fixed_code (123456).
 jenny:
-  email: jenny@example.com
-  encrypted_password: <%= Devise::Encryptor.digest(User, 'password') %>
+  phone: "+14155550101"
+  name: Jenny
 
 alice:
-  email: alice@example.com
-  encrypted_password: <%= Devise::Encryptor.digest(User, 'password') %>
+  phone: "+14155550102"
+  name: Alice
 
 bob:
-  email: bob@example.com
-  encrypted_password: <%= Devise::Encryptor.digest(User, 'password') %>
+  phone: "+14155550103"
+  name: Bob
