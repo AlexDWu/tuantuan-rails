@@ -2,8 +2,7 @@
 <p class="text-sm text-gray-600"><%= link_to @haul.name, @haul %> · <%= link_to "Shopping list", haul_shopping_list_path(@haul) %></p>
 <h1 class="text-2xl font-bold">Short on <%= @product.name %></h1>
 <p class="mb-3 text-gray-700">
-  <%= units(@shortfall.ordered_units) %> ordered across <%= pluralize(@shortfall.orders.size, "Order") %>,
-  in <%= @product.name %>’s full units.
+  <%= units(@shortfall.ordered_units) %> ordered across <%= pluralize(@shortfall.orders.size, "Order") %>, in full units.
 </p>
 
 <% if @shortfall.errors.any? %>

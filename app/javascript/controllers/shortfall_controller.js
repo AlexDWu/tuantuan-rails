@@ -7,6 +7,10 @@ export default class extends Controller {
   static targets = ["amount", "count", "summary", "over"]
   static values = { received: Number }
 
+  connect() {
+    this.update()
+  }
+
   update() {
     const total = this.amountTargets.reduce((sum, field) => sum + (Number(field.value) || 0), 0)
     const rounded = Math.round(total * 1000) / 1000

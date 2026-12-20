@@ -52,4 +52,5 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Links](./links.md): a Hauler's page at `/<hauler>` listing open Hauls, Haul links at `/<hauler>/<haul>`, the closed-Haul page, old `/<sqid>` short links, and renamed link names redirecting.
 - [Cutoff and Crew editing of Orders](./cutoff.md): a Customer can't change her Order after the Cutoff; the Crew change it (part Size, custom price, custom line, note) and the Customer sees "Changed by Crew"; moving the Cutoff later reopens ordering.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table (a column per Size, plus totals), and a Customer's My Orders list.
-- [Shopping list](./shopping-list.md): the Crew's per-Haul totals of each Product in Product units (two half boxes make one box); Customers get a 404.
+- [Shopping list](./shopping-list.md): the Crew's per-Haul totals of each Product in Product units (two half boxes make one box); Customers get a 404. Tapping a Product opens its Shortfall screen.
+- [Shortfall](./shortfall.md): spec journey 3. The Crew enter how much of a Product came, share it out from an oldest-first suggestion with a running count, are refused when handing out more than they got, and cancel a Product with 0.
