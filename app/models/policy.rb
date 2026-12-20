@@ -13,6 +13,11 @@ class Policy
     crew?(hauler)
   end
 
+  # Change any Customer's Order, including after the Cutoff (ADR 0003).
+  def edit_orders?(hauler)
+    crew?(hauler)
+  end
+
   # See who is on the Crew.
   def see_crew?(hauler)
     crew?(hauler)

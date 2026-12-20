@@ -2,7 +2,7 @@
 
 class Haul < ApplicationRecord
   validates :name, presence: true, length: { minimum: 3 }
-  validates :close_time, presence: true
+  validates :cutoff, presence: true
 
   enum :status, { draft: 'draft', open: 'open' }, default: :draft, validate: true
 
@@ -20,7 +20,7 @@ class Haul < ApplicationRecord
   end
 
   def closed?(at = Time.current)
-    close_time <= at
+    cutoff <= at
   end
 
   def accepting_orders?

@@ -8,9 +8,10 @@
   </div>
 
   <div>
-    <%= form.label :close_time, class: "block font-medium mb-1" %>
-    <%= form.datetime_field :close_time, class: "w-full rounded border-gray-300 text-lg" %>
-    <% @haul.errors.full_messages_for(:close_time).each do |message| %>
+    <%= form.label :cutoff, class: "block font-medium mb-1" %>
+    <%# To the minute: a value with seconds fails the field's step, and the browser won't submit it. %>
+    <%= form.datetime_field :cutoff, value: @haul.cutoff&.strftime("%Y-%m-%dT%H:%M"), class: "w-full rounded border-gray-300 text-lg" %>
+    <% @haul.errors.full_messages_for(:cutoff).each do |message| %>
       <p class="mt-1 text-red-800"><%= message %></p>
     <% end %>
   </div>

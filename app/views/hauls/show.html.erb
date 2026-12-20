@@ -1,7 +1,10 @@
 <p class="text-sm text-gray-600"><%= link_to @haul.hauler.name, @haul.hauler %></p>
 <h1 class="text-3xl font-bold"><%= @haul.name %></h1>
 
-<p>close time: <%= @haul.close_time %></p>
+<p>Cutoff: <strong><%= cutoff_time(@haul.cutoff) %></strong></p>
+<% if @haul.open? && @haul.closed? %>
+  <p class="text-sm text-gray-700">Ordering closed. Only the Crew can change orders now. Edit the Haul and move the Cutoff later to reopen ordering.</p>
+<% end %>
 <p>status: <%= @haul.status %></p>
 <% if @haul.draft? %>
   <p class="p-2"><%= button_to "Open for orders", open_haul_path(@haul), method: :patch, class: "btn-primary" %></p>

@@ -8,12 +8,12 @@ sign_in_as 'jenny'
 nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
 nav 'New Haul', heading: 'New Haul'
 fill_in 'Name', with: 'ab'
-fill_in 'Close time', with: close
+fill_in 'Cutoff', with: close
 nav 'Create Haul', text: 'Name is too short'
 snap 'name-too-short'
 
 fill_in 'Name', with: name
-fill_in 'Close time', with: close
+fill_in 'Cutoff', with: close
 nav 'Create Haul', heading: name
 expect_text 'status: draft', 'a new haul starts as a draft'
 snap 'haul-created'

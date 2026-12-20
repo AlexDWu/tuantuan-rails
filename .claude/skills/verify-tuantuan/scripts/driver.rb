@@ -103,11 +103,13 @@ class Journey
   # Clicks a link or button that should change the page, then waits for the destination:
   # an <h1> containing `heading`, or `text` anywhere. Use it for every navigating click or submit.
   # It also waits for Turbo to settle, so the next step never reads the previous page.
-  def nav(locator, heading: nil, text: nil)
+  # Pass `scope:` (an element, e.g. find('li.card', text: 'Farm produce')) to pick one of several
+  # same-named links; don't wrap nav in `within`, whose element goes stale once the page changes.
+  def nav(locator, heading: nil, text: nil, scope: page)
     raise ArgumentError, "nav needs heading: or text:" unless heading || text
   
     target = heading ? "h1 #{heading.inspect}" : text.inspect
-    element = find(:link_or_button, locator)
+    element = scope.find(:link_or_button, locator)
     if @dom_input
       dom_click(element, locator)
     else

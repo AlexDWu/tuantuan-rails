@@ -1,24 +1,24 @@
 # Jenny's Hauls. `produce` is this Saturday's Haul, `midweek` runs alongside it.
 produce:
   name: Farm produce
-  close_time: <%= 3.days.from_now.to_fs(:db) %>
+  cutoff: <%= 3.days.from_now.to_fs(:db) %>
   status: open
   hauler: jenny
 
 midweek:
   name: Midweek persimmons
-  close_time: <%= 1.day.from_now.to_fs(:db) %>
+  cutoff: <%= 1.day.from_now.to_fs(:db) %>
   status: open
   hauler: jenny
 
 upcoming:
   name: Next week's market
-  close_time: <%= 10.days.from_now.to_fs(:db) %>
+  cutoff: <%= 10.days.from_now.to_fs(:db) %>
   status: draft
   hauler: jenny
 
 closed:
   name: Last week's market
-  close_time: <%= 1.day.ago.to_fs(:db) %>
+  cutoff: <%= 1.day.ago.to_fs(:db) %>
   status: open
   hauler: jenny

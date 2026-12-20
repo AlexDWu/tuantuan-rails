@@ -1,11 +1,11 @@
 # Tuantuan verification map
 
-This folder is the maintained source for verifying Tuantuan's user-facing behaviour. Read this index before driving, then use the matching feature file as the recipe. Each feature has a journey in `../journeys/` that drives it end to end. Terms follow `GLOSSARY.md`: Products, Sizes and Order lines.
+This folder is the maintained source for verifying Tuantuan's user-facing behaviour. Read this index before driving, then use the matching feature file as the recipe. Each feature has a journey in `../journeys/` that drives it end to end. Terms follow `GLOSSARY.md`: Products, Sizes, Order lines and the Cutoff.
 
 ## Baseline preconditions
 
 - A run launched with `eval "$(.claude/skills/verify-tuantuan/scripts/verify launch)"` and a passing `verify doctor`.
-- Seed data is `test/fixtures`, loaded at launch. Close times are relative to launch time:
+- Seed data is `test/fixtures`, loaded at launch. Cutoffs are relative to launch time:
 
 | Haul | Status | Cutoff | Products (limit): Sizes | Orders |
 |---|---|---|---|---|
@@ -47,4 +47,5 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Crew](./crew.md): the Owner adds her daughter to the Crew by phone number, the daughter signs in and edits a Haul, sees the Crew without Add or Remove, and loses access once the Owner removes her.
 - [Haul setup](./haul-setup.md): a Hauler creates a Haul, adds Products with Sizes and prices (with a limit and a photo), and opens it for orders.
 - [Ordering through a shared link](./ordering.md): a new Customer opens a Haul's link, signs in with a code, orders a full box and a half box with a live total, changes the order, and is refused on draft and closed Hauls.
+- [Cutoff and Crew editing of Orders](./cutoff.md): a Customer can't change her Order after the Cutoff; the Crew change it (part Size, custom price, custom line, note) and the Customer sees "Changed by Crew"; moving the Cutoff later reopens ordering.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table (a column per Size, plus totals), and a Customer's My Orders list.

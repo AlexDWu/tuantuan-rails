@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_000100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -60,7 +60,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000100) do
 
   create_table "hauls", force: :cascade do |t|
     t.string "name"
-    t.datetime "close_time"
+    t.datetime "cutoff"
     t.string "status"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
@@ -97,6 +97,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000100) do
     t.integer "haul_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "note"
+    t.datetime "changed_by_crew_at"
     t.index ["haul_id"], name: "index_orders_on_haul_id"
     t.index ["user_id", "haul_id"], name: "index_orders_on_user_id_and_haul_id", unique: true
   end

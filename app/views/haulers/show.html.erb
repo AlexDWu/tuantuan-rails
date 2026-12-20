@@ -11,7 +11,7 @@
         <li class="card p-3">
           <%= link_to haul.name, haul, class: "text-lg font-medium" %>
           <p class="text-sm text-gray-600">
-            <%= haul.status.capitalize %> · Cutoff <%= l haul.close_time, format: :short %>
+            <%= haul.status.capitalize %> · Cutoff <%= l haul.cutoff, format: :short %>
           </p>
         </li>
       <% end %>

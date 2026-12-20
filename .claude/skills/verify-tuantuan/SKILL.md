@@ -1,6 +1,6 @@
 ---
 name: verify-tuantuan
-description: Drive the Tuantuan Rails web app in a real browser against an isolated, seeded dev server and capture proof (screenshots, page text, database state) that a user-facing change works. Use to verify or reproduce behaviour of sign-in, Haulers and their Crew, Hauls, Products and Sizes, ordering through a shared link, or the Hauler's orders table, or whenever a PR needs evidence that it works in the running app.
+description: Drive the Tuantuan Rails web app in a real browser against an isolated, seeded dev server and capture proof (screenshots, page text, database state) that a user-facing change works. Use to verify or reproduce behaviour of sign-in, Haulers and their Crew, Hauls, Products and Sizes, ordering through a shared link, the Cutoff and Crew editing of Orders, or the Hauler's orders table, or whenever a PR needs evidence that it works in the running app.
 ---
 
 # Verify Tuantuan
@@ -47,7 +47,7 @@ A journey is a Ruby file run with the Capybara DSL (`visit`, `within`, `find`, `
 | Helper | What it does |
 |---|---|
 | `sign_in_as(who, name: nil)` | Fresh session, then signs in through the real phone and code pages with the fixed code, and waits for `Signed in as`. `who` is a seed person (`'jenny'`, `'lily'`, `'alice'`, `'bob'`) or an E.164 number. For a new number, pass `name:` to answer the first-time name page. |
-| `nav(locator, heading: \| text:)` | Clicks a link or button that changes the page and waits until an `<h1>` contains `heading` (or the page shows `text`) and Turbo has settled. Use it for every navigating click and form submit. |
+| `nav(locator, heading: \| text:, scope: page)` | Clicks a link or button that changes the page and waits until an `<h1>` contains `heading` (or the page shows `text`) and Turbo has settled. Use it for every navigating click and form submit. To pick one of several same-named links, pass `scope:` an element (don't wrap `nav` in `within`). |
 | `fill_in(locator, with:)` | Types into a field and confirms the value landed. |
 | `snap(label)` | Saves a numbered screenshot, the HTML, and the URL plus visible text. |
 | `expect_text`, `expect_no_text`, `check(bool, what)` | Record a PASS or FAIL line. A FAIL fails the journey but the journey keeps going. |

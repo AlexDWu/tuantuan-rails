@@ -24,6 +24,8 @@ Rails.application.routes.draw do
     patch :open, on: :member
     resources :products, only: %i[create edit update destroy]
     resources :orders, only: [:index]
+    # The Crew changing any Customer's Order, before or after the Cutoff (ADR 0003).
+    resources :orders, only: %i[edit update], controller: 'crew_orders', as: :crew_orders
   end
 
   resources :orders

@@ -25,7 +25,7 @@ nav 'Text me a code', heading: 'Enter your code'
 fill_in 'Code', with: FIXED_CODE
 nav 'Sign in', heading: 'Your name'
 fill_in 'Name', with: 'Dana'
-nav 'Save', text: 'You have until'
+nav 'Save', text: 'You can order and change your order until then'
 expect_text 'Farm produce', 'after first sign-in the Customer is back on the Farm produce order form'
 snap 'order-form'
 

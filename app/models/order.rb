@@ -10,9 +10,14 @@ class Order < ApplicationRecord
   accepts_nested_attributes_for :order_lines,
                                 reject_if: ->(attrs) { attrs['id'].blank? && attrs['quantity'].to_d.zero? }
 
+  # A note the Crew keep for themselves, such as "Alex is picking up for this one".
+  normalizes :note, with: ->(note) { note.strip.presence }
+
   validates :haul, uniqueness: { scope: :user_id, message: 'already has an order from you' }
-  validate :haul_accepting_orders
-  validate :products_within_limits
+  # The Cutoff and Product limits bind Customers. The Crew can change any Order
+  # at any time, to apply what they agreed with a Customer (ADR 0003).
+  validate :haul_accepting_orders, on: :customer
+  validate :products_within_limits, on: :customer
 
   # A line set to zero is no longer wanted.
   before_save { order_lines.each { |line| line.mark_for_destruction if line.quantity.zero? } }
@@ -22,13 +27,23 @@ class Order < ApplicationRecord
     save(context: :customer)
   end
 
+  # Saves changes the Crew made: part Sizes, custom lines and prices, a note.
+  # A change to an Order already placed is recorded so the Customer can see
+  # that the Crew changed it.
+  def save_as_crew
+    self.changed_by_crew_at = Time.current if persisted? && changed_by_crew?
+    save
+  end
+
   # Adds a zero-quantity line for each Size on the haul that this order
   # doesn't have yet, so the form shows every Size, including Products the
   # Hauler added after the order was placed.
   def build_missing_order_lines
     ordered_size_ids = order_lines.map(&:size_id)
     haul.products.includes(:sizes).order(:id).flat_map(&:sizes).each do |size|
-      order_lines.build(size:, product: size.product, quantity: 0) unless ordered_size_ids.include?(size.id)
+      next if ordered_size_ids.include?(size.id)
+
+      order_lines.build(size:, product: size.product, quantity: 0, unit_price_cents: size.price_cents)
     end
     self
   end
@@ -38,6 +53,14 @@ class Order < ApplicationRecord
   end
 
   private
+
+  # Whether this save changes anything: the note, or a line added, changed or
+  # removed (set to zero).
+  def changed_by_crew?
+    changed? || order_lines.any? do |line|
+      line.new_record? ? line.quantity.nonzero? : line.changed? || line.quantity.zero?
+    end
+  end
 
   def live_lines
     order_lines.reject(&:marked_for_destruction?)

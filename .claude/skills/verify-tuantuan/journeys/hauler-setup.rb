@@ -33,7 +33,7 @@ hauler_path = URI(page.current_url).path
 
 nav 'New Haul', heading: 'New Haul'
 fill_in 'Name', with: haul_name
-fill_in 'Close time', with: Time.now + (3 * 24 * 3600)
+fill_in 'Cutoff', with: Time.now + (3 * 24 * 3600)
 nav 'Create Haul', heading: haul_name
 expect_text 'status: draft', 'the new Haul starts as a draft'
 expect_text hauler_name, 'the Haul page shows which Hauler it belongs to'

@@ -9,7 +9,7 @@ class HaulersController < ApplicationController
   def show
     @hauler = Hauler.find(params.expect(:id))
     authorize! :manage_hauls?, @hauler
-    @hauls = @hauler.hauls.order(close_time: :desc)
+    @hauls = @hauler.hauls.order(cutoff: :desc)
   end
 
   def new

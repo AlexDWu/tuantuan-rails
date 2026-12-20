@@ -43,7 +43,7 @@ class OrdersController < ApplicationController
     @haul = Haul.find(params.expect(:haul_id))
     authorize! :manage_hauls?, @haul.hauler
     @sizes = Size.joins(:product).where(products: { haul_id: @haul.id }).includes(:product).order(:product_id, :id)
-    @orders = @haul.orders.includes(:user, :order_lines)
+    @orders = @haul.orders.includes(:user, order_lines: :product)
     render :haul_orders
   end
 
