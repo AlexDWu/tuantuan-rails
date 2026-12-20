@@ -33,7 +33,7 @@ class LinksTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test 'a Haul link opens the order form, with a line for every item' do
+  test 'a Haul link opens the order form, with a quantity for every Size' do
     sign_in_as users(:jenny)
     get '/jenny/farm-produce'
 
@@ -41,16 +41,17 @@ class LinksTest < ActionDispatch::IntegrationTest
     assert_select 'h1', 'Farm produce'
     assert_select 'a[href=?]', '/jenny', text: 'Jenny’s Gilroy Haul'
     assert_select 'form[action=?]', orders_path
-    assert_select 'input[name*=item_id]', 2
+    assert_select 'input[name*=quantity]', 4
+    assert_select '[data-order-total-target=total]', text: '$0.00'
   end
 
-  test 'a Haul link for an existing Order adds lines for items added after it was placed' do
+  test 'a Haul link for an existing Order adds lines for Products added after it was placed' do
     sign_in_as users(:bob)
     get '/jenny/farm-produce'
 
     assert_response :success
     assert_select 'form[action=?]', order_path(orders(:bob_produce))
-    assert_select 'input[type=hidden][value=?]', items(:eggs).id.to_s
+    assert_select 'input[type=hidden][name*=size_id][value=?]', sizes(:eggs_dozen).id.to_s
   end
 
   test 'a draft Haul is only for the Crew' do
@@ -75,7 +76,8 @@ class LinksTest < ActionDispatch::IntegrationTest
     assert_select 'form', 0
     assert_select 'p', text: /closed/
     assert_select 'h2', 'Your Order'
-    assert_select 'li', text: /Melon × 1/
+    assert_select 'li', text: /Melon, Whole × 1/
+    assert_select 'li', text: /Total\s*\$8\.00/
     assert_select 'a[href=?]', '/jenny', text: /open Hauls/
   end
 

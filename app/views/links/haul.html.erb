@@ -3,7 +3,9 @@
   <h1 class="text-2xl font-bold mb-2"><%= @haul.name %></h1>
 
   <% if @haul.accepting_orders? %>
-    <p class="mb-4">Order by <%= l @haul.close_time, format: :long %>.</p>
+    <p class="mb-3">Order by <%= l @haul.close_time, format: :long %>.</p>
+
+    <h2 class="text-xl font-bold mb-2">Products</h2>
     <%= render 'orders/form' %>
   <% elsif @haul.draft? %>
     <p>This Haul is not open for orders yet.</p>
@@ -15,9 +17,15 @@
     <% if @order.persisted? %>
       <h2 class="text-xl font-bold mb-2">Your Order</h2>
       <ul class="card mb-4 divide-y">
-        <% @order.item_orders.select { |line| line.quantity.to_i.positive? }.each do |line| %>
-          <li class="p-3"><%= line.item.name %> × <%= line.quantity %></li>
+        <% @order.order_lines.select { |line| line.quantity.positive? }.each do |line| %>
+          <li class="flex justify-between gap-2 p-3">
+            <span><%= line.product.name %><%= ", #{line.size.name}" if line.size %> × <%= units(line.quantity) %></span>
+            <span><%= money(line.total_cents) %></span>
+          </li>
         <% end %>
+        <li class="flex justify-between gap-2 p-3 font-bold">
+          <span>Total</span><span><%= money(@order.total_cents) %></span>
+        </li>
       </ul>
     <% else %>
       <p class="mb-4 text-gray-700">You didn’t order from this Haul.</p>

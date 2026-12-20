@@ -1,22 +1,21 @@
-<h1>Orders</h1>
-<ul>
+<h1 class="text-2xl font-bold mb-2">Orders</h1>
+<ul class="flex flex-col gap-2">
   <% @orders.each do |order| %>
-    <li class="card p-2 flex flex-col">
+    <li class="card p-3 flex flex-col gap-2">
       <div class="flex flex-row items-center justify-between gap-2">
-        <div>
-          <%= order.haul.name %>
-        </div>
-        <div>
+        <div><%= order.haul.name %></div>
+        <div class="flex flex-row items-center gap-3">
+          <strong><%= money(order.total_cents) %></strong>
           <%= link_to "Edit", edit_order_path(order) %>
         </div>
       </div>
       <ul class="flex flex-row items-center gap-2 overflow-x-auto">
-        <% order.items.each do |item| %>
+        <% order.products.each do |product| %>
           <li class="flex-none">
-            <% if item.images.first&.representable? %>
-              <%= image_tag item.images.first.variant(:standard) %>
+            <% if product.images.first&.representable? %>
+              <%= image_tag product.images.first.variant(:standard), alt: product.name %>
             <% else %>
-              <div><%= item.name %></div>
+              <div><%= product.name %></div>
             <% end %>
           </li>
         <% end %>

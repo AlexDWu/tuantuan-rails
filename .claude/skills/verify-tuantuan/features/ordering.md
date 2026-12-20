@@ -1,16 +1,17 @@
 # Ordering through a shared link
 
-A Hauler shares each Haul's link, `/<hauler>/<haul>` (see [Links](./links.md)). A Customer who opens it signs in with their phone number and a texted code, sees every Item with a `Quantity` field, and places one order per Haul. They can change it until the cutoff. Draft Hauls and Hauls past their cutoff refuse orders.
+A Hauler shares each Haul's link, `/<hauler>/<haul>` (see [Links](./links.md)). A Customer who opens it signs in with their phone number and a texted code, sees every Product with a quantity field per Size (labelled with the Size's name and price) and a live `Total`, and places one order per Haul. They can change it until the cutoff. Draft Hauls and Hauls past their cutoff refuse orders.
 
 ## Sub-features
 
 - `link-signin`: a signed-out Customer opening the link is sent to sign-in, types the code on the next page in the same tab, gives their name if it's their first time, and returns to the order form.
-- `order-create`: entering quantities and `Create Order` shows "Order successfully created" and the "Your order has been received" page.
+- `order-total`: the `Total` updates as quantities change, before saving (Stimulus).
+- `order-create`: a Full box and a Half box of Lychees plus 2 Bunches of Bok choy shows `Total $76.00`; `Create Order` shows "Order successfully created" and the "Your order has been received" page with the same total.
 - `order-update`: changing quantities and `Update Order` shows "Order successfully updated".
-- `order-list`: the order appears under `My Orders`.
+- `order-list`: the order appears under `My Orders` with its total.
 - `link-draft`: a draft Haul's link is a 404 for anyone not on the Crew.
 - `link-closed`: a Haul past its Cutoff shows "This Haul is closed." and no order button.
-- Not driven: going over an Item's max, which the browser blocks (see Gotchas).
+- Not driven: going over a Product's limit, and part of a Size, both proven by request tests (see Gotchas).
 
 ## How to get to it (user POV)
 
@@ -26,17 +27,18 @@ Preconditions:
 
 - **Collect the links as the Hauler.** `sign_in_as 'jenny'`. For each Haul, `nav 'My Haulers', heading: 'My Haulers'`, then `nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"`, then `nav haul, heading: haul`, then read `find_link('Haul link')[:href]`.
 - **Open the link signed out and sign in.** `Capybara.reset_sessions!` and `visit` the Farm produce link. The sign-in page shows. Fill `Phone number`, `nav 'Text me a code', heading: 'Enter your code'`, fill `Code` with `FIXED_CODE`, `nav 'Sign in', heading: 'Your name'`, fill `Name`, then `nav 'Save', text: 'Order by'`. The page shows `Farm produce`. Don't use `sign_in_as` here: it starts a fresh session, which forgets the link the Customer opened.
-- **Place the order.** `within('.card', text: 'Bok choy') { fill_in 'Quantity', with: 2 }`, and the same with `Eggs (dozen)` and `1`. Then `nav 'Create Order', text: 'Order successfully created'`.
-- **Change it.** Set Bok choy to `3`, then `nav 'Update Order', text: 'Order successfully updated'`.
-- **Check the database.** `db` read-back: one order on Farm produce with `{"Bok choy"=>3, "Eggs (dozen)"=>1}`.
-- **Check My Orders.** `nav 'My Orders', heading: 'Orders'` lists `Farm produce`.
+- **Build the order and watch the total.** `within('.card', text: 'Lychees')`, fill `Full box` and `Half box` with `1`: the page shows `Total $70.00`. `within('.card', text: 'Bok choy') { fill_in 'Bunch', with: 2 }`: `Total $76.00`. Then `nav 'Create Order', text: 'Order successfully created'`, which shows `Total $76.00` again.
+- **Change it.** Set Bunch to `3` (`Total $79.00`), then `nav 'Update Order', text: 'Order successfully updated'`.
+- **Check the database.** `db` read-back: one order on Farm produce, 7900 cents, with lines Bok choy/Bunch 3 at 300, Lychees/Full box 1 at 4500, Lychees/Half box 1 at 2500.
+- **Check My Orders.** `nav 'My Orders', heading: 'Orders'` lists `Farm produce` with `$79.00`.
 - **Draft and closed Hauls.** `visit` each of the other two links: the draft one is a 404, the closed one says it's closed. On the closed Haul there's no `Create Order` button.
 - **Proof.** Snaps of the form, the confirmation, the update, My Orders, and both refusals. The journey is `journeys/ordering.rb`.
 
 ## Gotchas
 
-- Every Item has a field labelled `Quantity`, so always scope with `within('.card', text: '<item name>')`.
-- An empty quantity is saved as 0.
-- Each `Quantity` field has an HTML `max` set to the Item's limit, so the browser won't submit a value over it, and the server's "less than or equal to" error can't be reached through the form. Prove the server limit with a request or model test instead.
+- Quantity fields are labelled by Size name, which can repeat across Products, so always scope with `within('.card', text: '<product name>')`.
+- An empty or 0 quantity means none: the line is removed.
+- Quantity fields have `step=1`, so the browser won't submit part of a Size. The whole-number rule and Product limits (counted across all Orders, a Half box as 0.5) are proven by request tests. Limited Products show `<n> left`.
+- The journey orders 1.5 boxes of the 4 Lychees and Bob already has 1.5, so running it a second time on the same run leaves too few. Launch a new run to repeat it.
 - One order per Customer per Haul. Opening the link again shows the existing order's form with `Update Order`.
 - Read links from the `Haul link` on the Haul's page rather than hard-coding them, so the journey follows what a Hauler would share.

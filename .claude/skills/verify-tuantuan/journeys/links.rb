@@ -34,7 +34,7 @@ snap 'old-short-link'
 visit '/jenny/last-week'
 expect_text 'This Haul is closed', 'a closed Haul says it is closed'
 expect_text 'Your Order', 'the closed Haul shows the Customer’s Order'
-expect_text 'Melon × 1', 'with its lines'
+expect_text 'Melon, Whole × 1', 'with its lines'
 check(page.has_no_button?('Create Order') && page.has_no_button?('Update Order'), 'no order button after the Cutoff')
 snap 'closed-haul'
 nav 'See Jenny’s Gilroy Haul’s open Hauls', heading: 'Jenny’s Gilroy Haul'

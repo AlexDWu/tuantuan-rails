@@ -7,7 +7,7 @@ Readable links (ADR 0002). Each Hauler has a page at `/<hauler>` listing its ope
 - `hauler-page`: `/jenny` lists `Farm produce` and `Midweek persimmons`, not the draft or closed Hauls. Each links to its Haul link.
 - `haul-link`: `/jenny/farm-produce` shows the order form (`Order by ...`).
 - `old-short-link`: `/<sqid>` redirects to `/jenny/farm-produce`.
-- `closed-haul`: `/jenny/last-week` says "This Haul is closed", shows Alice's Order (`Melon × 1`) under `Your Order`, has no order button, and links to `See Jenny’s Gilroy Haul’s open Hauls`.
+- `closed-haul`: `/jenny/last-week` says "This Haul is closed", shows Alice’s Order (`Melon, Whole × 1` and its total) under `Your Order`, has no order button, and links to `See Jenny’s Gilroy Haul’s open Hauls`.
 - `draft-haul`: `/jenny/next-week` is a 404 for a Customer.
 - `haul-link-name`: a Haul made with a blank link name gets one from its name (`Saturday plums` → `saturday-plums`); `join` is refused as reserved.
 - `rename`: the Crew changes a Haul's link name on `Edit Haul`; the Owner changes the Hauler's link name on the Hauler's `Edit` page. Old links, including one with both old names, redirect to the current one.

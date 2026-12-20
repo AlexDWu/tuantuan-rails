@@ -1,23 +1,27 @@
-<div>Orders for Haul: <%= @haul.name %></div>
+<h1 class="text-xl font-bold mb-2">Orders for Haul: <%= @haul.name %></h1>
 
+<div class="overflow-x-auto">
 <table class="border-collapse border text-center">
   <thead>
     <th class="sticky print:static top-0 z-10 px-1 border bg-slate-300"> Customer Name </th>
-    <% @items.each do |item| %>
-      <th class="sticky print:static top-0 z-10 px-1 border bg-slate-300"><%= item.name %></th>
+    <% @sizes.each do |size| %>
+      <th class="sticky print:static top-0 z-10 px-1 border bg-slate-300"><%= size.product.name %> (<%= size.name %>)</th>
     <% end %>
+    <th class="sticky print:static top-0 z-10 px-1 border bg-slate-300">Total</th>
   </thead>
   <tbody>
     <% @orders.each do |order| %>
-      <% lines_by_item_id = order.item_orders.index_by(&:item_id) %>
+      <% lines_by_size_id = order.order_lines.index_by(&:size_id) %>
       <tr>
         <td class="sticky print:static left-0 px-1 border bg-white">
           <%= order.user.name %>
         </td>
-        <% @items.each do |item| %>
-          <td class="border px-1"><%= lines_by_item_id[item.id]&.quantity || 0 %></td>
+        <% @sizes.each do |size| %>
+          <td class="border px-1"><%= units(lines_by_size_id[size.id]&.quantity || 0) %></td>
         <% end %>
+        <td class="border px-1"><%= money(order.total_cents) %></td>
       </tr>
     <% end %>
   </tbody>
 </table>
+</div>

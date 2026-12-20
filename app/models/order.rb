@@ -4,25 +4,44 @@ class Order < ApplicationRecord
   belongs_to :user
   belongs_to :haul
 
-  has_many :items, through: :haul
+  has_many :products, through: :haul
 
-  has_many :item_orders, -> { order(:item_id) }, dependent: :destroy, inverse_of: :order
-  accepts_nested_attributes_for :item_orders
+  has_many :order_lines, -> { order(:product_id, :size_id, :id) }, dependent: :destroy, inverse_of: :order
+  accepts_nested_attributes_for :order_lines,
+                                reject_if: ->(attrs) { attrs['id'].blank? && attrs['quantity'].to_d.zero? }
 
   validates :haul, uniqueness: { scope: :user_id, message: 'already has an order from you' }
   validate :haul_accepting_orders
+  validate :products_within_limits
 
-  # Adds a zero-quantity line for each item on the haul that this order
-  # doesn't have yet, e.g. items the Hauler added after the order was placed.
-  def build_missing_item_orders
-    ordered_item_ids = item_orders.map(&:item_id)
-    haul.items.order(:id).each do |item|
-      item_orders.build(item:, quantity: 0) unless ordered_item_ids.include?(item.id)
+  # A line set to zero is no longer wanted.
+  before_save { order_lines.each { |line| line.mark_for_destruction if line.quantity.zero? } }
+
+  # Saves changes a Customer made: whole quantities only (see OrderLine).
+  def save_as_customer
+    save(context: :customer)
+  end
+
+  # Adds a zero-quantity line for each Size on the haul that this order
+  # doesn't have yet, so the form shows every Size, including Products the
+  # Hauler added after the order was placed.
+  def build_missing_order_lines
+    ordered_size_ids = order_lines.map(&:size_id)
+    haul.products.includes(:sizes).order(:id).flat_map(&:sizes).each do |size|
+      order_lines.build(size:, product: size.product, quantity: 0) unless ordered_size_ids.include?(size.id)
     end
     self
   end
 
+  def total_cents
+    live_lines.sum(&:total_cents)
+  end
+
   private
+
+  def live_lines
+    order_lines.reject(&:marked_for_destruction?)
+  end
 
   def haul_accepting_orders
     return if haul.nil?
@@ -32,5 +51,28 @@ class Order < ApplicationRecord
     elsif haul.closed?
       errors.add(:haul, 'is closed for orders')
     end
+  end
+
+  # Checks each limited Product this save changes against everything ordered
+  # in every other Order, with Sizes converted to Product units. Validation
+  # runs inside the save's transaction; locking the Products makes a second
+  # Order for the same Product wait for this one (SQLite's IMMEDIATE
+  # transactions already serialise writers).
+  def products_within_limits
+    Product.where(id: changed_product_ids).where.not(limit: nil).lock.each do |product|
+      left = product.remaining_units(excluding_order: self)
+      next if units_wanted(product) <= left
+
+      left = ActiveSupport::NumberHelper.number_to_rounded(left, precision: 3, strip_insignificant_zeros: true)
+      errors.add(:base, "Only #{left} of #{product.name} left")
+    end
+  end
+
+  def changed_product_ids
+    order_lines.select { |line| line.new_record? || line.changed? }.map(&:product_id).uniq
+  end
+
+  def units_wanted(product)
+    live_lines.select { |line| line.product_id == product.id }.sum(&:units)
   end
 end

@@ -15,12 +15,13 @@
   } %></li>
   <li><%= link_to "Haul link", haul_link_path(@haul) %> <span class="text-sm text-gray-600 select-all"><%= haul_link_url(@haul) %></span></li>
   <li><%= link_to "Orders", haul_orders_path(@haul) %></li>
+  <li><%= link_to "Shopping list", haul_shopping_list_path(@haul) %></li>
 </ul>
 
-<h2 class="text-xl font-bold mt-4">Items</h2>
+<h2 class="text-xl font-bold mt-4">Products</h2>
 <div class="flex flex-col gap-2">
-  <%= render @haul.items%>
+  <%= render @haul.products.includes(:sizes, images_attachments: :blob) %>
 </div>
 
-<h2 class="text-xl font-bold mt-4">Add an item:</h2>
-<%= render 'items/form' %>
+<h2 class="text-xl font-bold mt-4">Add a Product</h2>
+<%= render "products/form", product: @product || Product.new(haul: @haul).tap { |p| 2.times { p.sizes.build } } %>

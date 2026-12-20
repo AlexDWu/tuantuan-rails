@@ -20,21 +20,34 @@ snap 'haul-created'
 
 within('form.card') do
   fill_in 'Name', with: 'Persimmons'
-  fill_in 'Max quantity', with: 4
-  attach_file 'Images', File.expand_path('.claude/skills/verify-tuantuan/fixtures/persimmons.png')
+  fill_in 'Limit', with: 4
+  attach_file 'Photos', File.expand_path('.claude/skills/verify-tuantuan/fixtures/persimmons.png')
+  fill_in 'product_sizes_attributes_0_name', with: 'Full box'
+  fill_in 'product_sizes_attributes_0_price', with: '45'
+  fill_in 'product_sizes_attributes_1_name', with: 'Half box'
+  fill_in 'product_sizes_attributes_1_price', with: '25'
+  fill_in 'product_sizes_attributes_1_units', with: '0.5'
 end
-nav 'Create Item', text: 'max quantity: 4'
-expect_text 'Persimmons', 'item appears on the haul page'
+nav 'Add Product', text: 'Persimmons added'
+within('.card', text: 'Persimmons') do
+  expect_text 'limit 4', 'product shows its limit'
+  expect_text(/Full box \(uses 1\)\s+\$45\.00/, 'full box Size with its price')
+  expect_text(/Half box \(uses 0\.5\)\s+\$25\.00/, 'half box Size uses half a box')
+end
 # The thumbnail is a variant generated on first request, so give it a moment to load.
 rendered = page.has_css?('.card img') && 10.times.any? do
   evaluate_script("[...document.querySelectorAll('.card img')].every(i => i.complete && i.naturalWidth > 0)") ||
     (sleep(0.5) && false)
 end
-check(rendered, 'item shows its uploaded image, and it actually renders')
+check(rendered, 'product shows its uploaded photo, and it actually renders')
 
-within('form.card') { fill_in 'Name', with: 'Honey' }
-nav 'Create Item', text: 'Honey'
-snap 'items-added'
+within('form.card') do
+  fill_in 'Name', with: 'Honey'
+  fill_in 'product_sizes_attributes_0_name', with: 'Jar'
+  fill_in 'product_sizes_attributes_0_price', with: '12'
+end
+nav 'Add Product', text: 'Honey added'
+snap 'products-added'
 
 nav 'Open for orders', text: 'Haul is open for orders'
 expect_text 'status: open', 'haul status is now open'
@@ -43,10 +56,13 @@ snap 'haul-opened'
 
 state = db(<<~RUBY)
   h = Haul.find_by!(name: #{name.dump})
-  img = h.items.order(:id).first.images.first
-  print({ status: h.status, items: h.items.order(:id).map { |i| [i.name, i.max_quantity, i.images.count] },
+  img = h.products.first.images.first
+  print({ status: h.status,
+          products: h.products.map { |p| [p.name, p.limit&.to_s, p.images.count, p.sizes.map { |s| [s.name, s.price_cents, s.units.to_s] }] },
           image_on_disk: img.service.exist?(img.key) }.to_json)
 RUBY
 check(state['status'] == 'open', 'database: haul is open')
-check(state['items'] == [['Persimmons', 4, 1], ['Honey', nil, 0]], 'database: both items with limits and image count')
+check(state['products'] == [['Persimmons', '4.0', 1, [['Full box', 4500, '1.0'], ['Half box', 2500, '0.5']]],
+                            ['Honey', nil, 0, [['Jar', 1200, '1.0']]]],
+      "database: both Products with limits, photo count, and Sizes with prices (got #{state['products']})")
 check(state['image_on_disk'] == true, "database: uploaded image exists in this run's storage")

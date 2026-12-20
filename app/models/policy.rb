@@ -21,7 +21,22 @@ class Policy
 
   # Rename the Hauler or change its link name.
   def edit_hauler?(hauler)
-    user.present? && hauler.crew_memberships.exists?(user:, role: :owner)
+    owner?(hauler)
+  end
+
+  # See who is on the Crew.
+  def see_crew?(hauler)
+    crew?(hauler)
+  end
+
+  # Add and remove Crew members. Only the Owner (ADR 0005).
+  def manage_crew?(hauler)
+    owner?(hauler)
+  end
+
+  # Only the Owner (ADR 0005).
+  def delete_hauler?(hauler)
+    owner?(hauler)
   end
 
   private
@@ -30,5 +45,9 @@ class Policy
 
   def crew?(hauler)
     user.present? && hauler.crew_memberships.exists?(user:)
+  end
+
+  def owner?(hauler)
+    user.present? && hauler.crew_memberships.owner.exists?(user:)
   end
 end

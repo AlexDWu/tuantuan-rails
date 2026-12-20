@@ -1,6 +1,6 @@
 # Hauler setup
 
-A person starts a Hauler with a name and a link name, and becomes its Owner through a Crew membership (ADR 0005). Link names are unique and can't be one of the app's own route names (ADR 0002). Hauls are created under a Hauler, and only its Crew (so far, just the Owner) can see or manage them. Everyone else gets a plain 404, the same as for a page that doesn't exist.
+A person starts a Hauler with a name and a link name, and becomes its Owner through a Crew membership (ADR 0005). Link names are unique and can't be one of the app's own route names (ADR 0002). Hauls are created under a Hauler, and only its Crew can see or manage them (see [Crew](./crew.md)). Everyone else gets a plain 404, the same as for a page that doesn't exist.
 
 ## Sub-features
 

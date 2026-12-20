@@ -6,25 +6,30 @@ nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
 nav 'Farm produce', heading: 'Farm produce'
 nav 'Orders', text: 'Orders for Haul: Farm produce'
 
-# Columns follow item id order, which is not the order items were added in, so read the headers.
+# Columns follow Product and Size ids, which are not the order they were added in, so read the headers.
 headers = all('thead th').map { |th| th.text.strip }
 rows = all('tbody tr').to_h do |tr|
   cells = tr.all('td').map { |td| td.text.strip }
-  [cells.first, headers.drop(1).zip(cells.drop(1).map(&:to_i)).to_h]
+  [cells.first, headers.drop(1).zip(cells.drop(1)).to_h]
 end
 log "orders table #{rows}"
-check(rows['Alice'] == { 'Bok choy' => 2, 'Eggs (dozen)' => 1 }, "alice's row: Bok choy 2, Eggs 1")
-check(rows['Bob'] == { 'Bok choy' => 4, 'Eggs (dozen)' => 0 },
-      "bob's row: Bok choy 4, and Eggs 0 because Eggs was added after he ordered")
+check(rows['Alice']&.values_at('Bok choy (Bunch)', 'Eggs (Dozen)', 'Total') == ['2', '1', '$12.50'],
+      "alice's row: 2 bunches of Bok choy, 1 dozen Eggs, $12.50")
+check(rows['Bob']&.values_at('Bok choy (Bunch)', 'Eggs (Dozen)', 'Lychees (Full box)', 'Lychees (Half box)', 'Total') ==
+        ['4', '0', '1', '1', '$82.00'],
+      "bob's row: Bok choy 4, Eggs 0 (added after he ordered), a full and a half box of Lychees, $82.00")
 snap 'hauler-orders-table'
 
 stored = db(<<~RUBY)
   h = Haul.find_by!(name: 'Farm produce')
+  sizes = h.products.flat_map(&:sizes)
+  fmt = ->(q) { ActiveSupport::NumberHelper.number_to_rounded(q, precision: 3, strip_insignificant_zeros: true) }
   print h.orders.to_h { |o|
-    [o.user.name, h.items.to_h { |i| [i.name, o.item_orders.find_by(item: i)&.quantity || 0] }]
+    cells = sizes.to_h { |s| ["\#{s.product.name} (\#{s.name})", fmt.(o.order_lines.find_by(size: s)&.quantity || 0)] }
+    [o.user.name, cells.merge('Total' => ActiveSupport::NumberHelper.number_to_currency(o.total_cents / 100.0))]
   }.to_json
 RUBY
-check(rows == stored, 'database: table matches stored order lines for every Customer')
+check(rows == stored, 'database: table matches stored order lines and totals for every Customer')
 
 sign_in_as 'alice'
 nav 'My Orders', heading: 'Orders'

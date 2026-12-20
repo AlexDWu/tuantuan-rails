@@ -29,3 +29,10 @@
 
 en:
   hello: "Hello world"
+  activerecord:
+    attributes:
+      size:
+        price_cents: Price
+        units: Uses
+      product:
+        limit: Limit

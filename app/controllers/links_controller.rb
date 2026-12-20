@@ -20,7 +20,7 @@ class LinksController < ApplicationController
 
     authorize! :view_haul?, @haul
     @order = current_user.orders.find_or_initialize_by(haul: @haul)
-    @order.build_missing_item_orders if @haul.accepting_orders?
+    @order.build_missing_order_lines if @haul.accepting_orders?
   end
 
   private
