@@ -46,8 +46,9 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Hauler setup](./hauler-setup.md): a person starts a Hauler (taken and reserved link names refused), becomes its Owner, and creates a Haul under it; someone not on the Crew gets a 404.
 - [Crew](./crew.md): the Owner adds her daughter to the Crew by phone number, the daughter signs in and edits a Haul, sees the Crew without Add or Remove, and loses access once the Owner removes her.
 - [Haul setup](./haul-setup.md): a Hauler creates a Haul, adds Products with Sizes and prices (with a limit and a photo), and opens it for orders.
+- [Copy a Haul and add from history](./copy-haul.md): spec journey 1. Copy last week's Haul (Products, Sizes, prices, the same photos), adjust a price, bring a Product back from history, and open it.
 - [Joining and Visitors](./joining.md): the Join Link (join with a code, reset, a Removed Customer refused), and what Visitors see under each Visitor setting.
-- [Ordering through a shared link](./ordering.md): a new Customer joins through the Join Link, opens a Haul's link, signs in with a code, orders a full box and a half box with a live total, changes the order, and is refused on draft and closed Hauls.
+- [Ordering through a shared link](./ordering.md): a new Customer joins through the Join Link with a code, opens a Haul's link, orders a full box and a half box with a live total, changes the order, and is refused on draft and closed Hauls.
 - [Links](./links.md): a Hauler's page at `/<hauler>` listing open Hauls, Haul links at `/<hauler>/<haul>`, the closed-Haul page, old `/<sqid>` short links, and renamed link names redirecting.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table (a column per Size, plus totals), and a Customer's My Orders list.
 - [Shopping list](./shopping-list.md): the Crew's per-Haul totals of each Product in Product units (two half boxes make one box); Customers get a 404.

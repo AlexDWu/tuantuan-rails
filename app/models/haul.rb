@@ -6,6 +6,7 @@ class Haul < ApplicationRecord
   RESERVED_LINK_NAMES = %w[join].freeze
 
   belongs_to :hauler
+  belongs_to :copied_from, class_name: 'Haul', optional: true
 
   include LinkNamed
 
@@ -15,6 +16,7 @@ class Haul < ApplicationRecord
                         exclusion: { in: RESERVED_LINK_NAMES, message: 'is reserved' }
 
   enum :status, { draft: 'draft', open: 'open' }, default: :draft, validate: true
+  validate :copied_from_same_hauler
 
   # Orders first: their lines point at the Products' Sizes.
   has_many :orders, dependent: :destroy
@@ -24,6 +26,15 @@ class Haul < ApplicationRecord
 
   # Open and before the Cutoff: what a Hauler's page lists.
   scope :accepting_orders, ->(at = Time.current) { open.where(close_time: at..) }
+
+  # A new draft Haul with this one's Products, Sizes, prices and photos
+  # (ADR 0008), linked back to this Haul. Unsaved, so the caller can check
+  # `save` and show errors; saving it saves the copied Products too.
+  def copy(**attributes)
+    hauler.hauls.build(**attributes, status: :draft, copied_from: self).tap do |copy|
+      products.includes(:sizes, images_attachments: :blob).find_each { |product| copy.products << product.copy }
+    end
+  end
 
   def self.from_sqid(sqid)
     find(Sqids.new.decode(sqid).first)
@@ -50,6 +61,10 @@ class Haul < ApplicationRecord
   end
 
   private
+
+  def copied_from_same_hauler
+    errors.add(:copied_from, 'must be one of this Hauler’s Hauls') if copied_from && copied_from.hauler_id != hauler_id
+  end
 
   def former_link_names_of_others
     FormerLinkName.joins(:haul).where(hauls: { hauler_id: }).where.not(haul_id: id)

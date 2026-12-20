@@ -9,6 +9,7 @@
 
 <ul>
   <li><%= link_to "Edit", edit_haul_path(@haul) %></li>
+  <li><%= link_to "Copy this Haul", new_hauler_haul_path(@haul.hauler, copy_from: @haul.id) %></li>
   <li><%= link_to "Delete", haul_path(@haul), data: {
     turbo_method: :delete,
     turbo_confirm: "Are you sure?"
@@ -22,6 +23,10 @@
 <div class="flex flex-col gap-2">
   <%= render @haul.products.includes(:sizes, images_attachments: :blob) %>
 </div>
+
+<h2 class="text-xl font-bold mt-4">Add from history</h2>
+<p class="text-sm text-gray-600 mb-2">Bring back something offered before, with its photo, Sizes and last prices.</p>
+<%= render "past_products/search", haul: @haul, query: nil %>
 
 <h2 class="text-xl font-bold mt-4">Add a Product</h2>
 <%= render "products/form", product: @product || Product.new(haul: @haul).tap { |p| 2.times { p.sizes.build } } %>

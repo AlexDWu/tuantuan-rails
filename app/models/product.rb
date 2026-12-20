@@ -5,6 +5,7 @@
 # units (a half-box Size uses 0.5 of a box).
 class Product < ApplicationRecord
   belongs_to :haul
+  belongs_to :copied_from, class_name: 'Product', optional: true
 
   # Order lines go first: a Size refuses to go while lines still use it.
   has_many :order_lines, dependent: :destroy
@@ -18,6 +19,9 @@ class Product < ApplicationRecord
   end
 
   validates :name, presence: true
+
+  # Products whose name contains `text`, ignoring case.
+  scope :named_like, ->(text) { where('products.name LIKE ?', "%#{sanitize_sql_like(text.strip)}%") }
   validates :limit, numericality: { greater_than: 0 }, allow_nil: true
   validate :at_least_one_size
 
@@ -34,6 +38,16 @@ class Product < ApplicationRecord
     return if limit.nil?
 
     [limit - ordered_units(excluding_order:), 0].max
+  end
+
+  # An unsaved copy of this Product, with its Sizes and prices, linked back to
+  # it. Photos are re-attached from the same stored files, not duplicated
+  # (ADR 0008). Put it in a Haul with `haul.products << copy` or `copy(haul:)`.
+  def copy(haul: nil)
+    Product.new(name:, limit:, haul:, copied_from: self).tap do |copy|
+      sizes.each { |size| copy.sizes.build(size.slice(:name, :price_cents, :units)) }
+      copy.images.attach(images.map(&:blob)) if images.any?
+    end
   end
 
   private

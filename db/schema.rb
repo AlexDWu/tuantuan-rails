@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_164016) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_200100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -98,7 +98,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_164016) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "hauler_id", null: false
+    t.integer "copied_from_id"
     t.string "link_name", null: false
+    t.index ["copied_from_id"], name: "index_hauls_on_copied_from_id"
     t.index ["hauler_id", "link_name"], name: "index_hauls_on_hauler_id_and_link_name", unique: true
     t.index ["hauler_id"], name: "index_hauls_on_hauler_id"
   end
@@ -142,6 +144,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_164016) do
     t.integer "haul_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "copied_from_id"
+    t.index ["copied_from_id"], name: "index_products_on_copied_from_id"
     t.index ["haul_id"], name: "index_products_on_haul_id"
   end
 
@@ -181,6 +185,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_164016) do
   add_foreign_key "haul_former_link_names", "hauls"
   add_foreign_key "hauler_former_link_names", "haulers"
   add_foreign_key "hauls", "haulers"
+  add_foreign_key "hauls", "hauls", column: "copied_from_id", on_delete: :nullify
   add_foreign_key "identities", "users"
   add_foreign_key "order_lines", "orders"
   add_foreign_key "order_lines", "products"
@@ -188,6 +193,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_164016) do
   add_foreign_key "orders", "hauls"
   add_foreign_key "orders", "users"
   add_foreign_key "products", "hauls"
+  add_foreign_key "products", "products", column: "copied_from_id", on_delete: :nullify
   add_foreign_key "sessions", "users"
   add_foreign_key "sizes", "products"
 end
