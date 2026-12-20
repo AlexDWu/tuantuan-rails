@@ -21,4 +21,43 @@ class CustomerMembership < ApplicationRecord
   rescue ActiveRecord::RecordNotUnique
     retry # opened twice at once; the other request made it
   end
+
+  # A New Customer (ADR 0006) hasn't yet received an Order at a Hand-off, so
+  # strangers stand out to the Crew. Worked out, not stored. Hand-offs don't
+  # exist yet, so every active Customer is new until #26 checks for one
+  # handed over.
+  def new_customer?
+    active?
+  end
+
+  # This person's Orders with the Hauler that they haven't received yet, by
+  # Cutoff. Until Hand-offs exist (#26), that's all of them.
+  def open_orders
+    Order.joins(:haul).where(user_id:, hauls: { hauler_id: })
+         .includes(:haul, :order_lines).order('hauls.close_time', :id)
+  end
+
+  # Takes this person off the Customer list. `choices` maps each open Order's
+  # id to "cancel" or "keep"; nothing is cancelled unasked, because the Hauler
+  # may already have bought the produce (ADR 0006). Returns false, with an
+  # error, unless every open Order has a choice.
+  def remove(choices)
+    choices = choices.to_h.transform_keys(&:to_i)
+    orders = open_orders.to_a
+    return choice_missing unless orders.all? { |order| REMOVAL_CHOICES.include?(choices[order.id]) }
+
+    transaction do
+      orders.select { |order| choices[order.id] == 'cancel' }.each(&:destroy!)
+      removed!
+    end
+  end
+
+  REMOVAL_CHOICES = %w[cancel keep].freeze
+
+  private
+
+  def choice_missing
+    errors.add(:base, 'Choose whether to cancel or keep each Order')
+    nil
+  end
 end
