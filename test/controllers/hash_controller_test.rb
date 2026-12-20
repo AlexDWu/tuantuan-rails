@@ -9,22 +9,23 @@ class HashControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
-  test 'a new Customer gets a line for every item' do
+  test 'a new Customer gets a quantity for every Size' do
     sign_in_as users(:jenny)
     get "/#{hauls(:produce).sqid}"
 
     assert_response :success
     assert_select 'form[action=?]', orders_path
-    assert_select 'input[name*=item_id]', 2
+    assert_select 'input[name*=quantity]', 4
+    assert_select '[data-order-total-target=total]', text: '$0.00'
   end
 
-  test 'an existing order gets lines for items added after it was placed' do
+  test 'an existing order gets lines for Products added after it was placed' do
     sign_in_as users(:bob)
     get "/#{hauls(:produce).sqid}"
 
     assert_response :success
     assert_select 'form[action=?]', order_path(orders(:bob_produce))
-    assert_select 'input[type=hidden][value=?]', items(:eggs).id.to_s
+    assert_select 'input[type=hidden][name*=size_id][value=?]', sizes(:eggs_dozen).id.to_s
   end
 
   test 'a draft haul is not open for orders' do

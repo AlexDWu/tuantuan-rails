@@ -5,6 +5,6 @@ class HashController < ApplicationController
   def show
     @haul = Haul.from_sqid(params[:hash_id])
     @order = current_user.orders.find_or_initialize_by(haul: @haul)
-    @order.build_missing_item_orders
+    @order.build_missing_order_lines
   end
 end

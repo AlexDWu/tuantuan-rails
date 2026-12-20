@@ -22,7 +22,7 @@ Rails.application.routes.draw do
 
   resources :hauls, except: %i[index new create] do
     patch :open, on: :member
-    resources :items
+    resources :products, only: %i[create edit update destroy]
     resources :orders, only: [:index]
   end
 

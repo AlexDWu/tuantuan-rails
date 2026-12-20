@@ -1,0 +1,93 @@
+# frozen_string_literal: true
+
+require 'test_helper'
+
+class ProductsControllerTest < ActionDispatch::IntegrationTest
+  test 'adds a Product with Sizes, prices and how much of the Product each uses' do
+    sign_in_as users(:jenny)
+    haul = hauls(:upcoming)
+
+    post haul_products_path(haul), params: product_params(
+      name: 'Persimmons', limit: '3',
+      sizes: [{ name: 'Full box', price: '45', units: '1' }, { name: 'Half box', price: '24.50', units: '0.5' }]
+    )
+
+    assert_redirected_to haul_path(haul)
+    follow_redirect!
+
+    assert_select '.card', text: /Persimmons/ do
+      assert_select 'li', text: /Full box.*uses 1\).*\$45\.00/m
+      assert_select 'li', text: /Half box.*uses 0\.5\).*\$24\.50/m
+      assert_select 'span', text: 'limit 3'
+    end
+    product = haul.products.find_by!(name: 'Persimmons')
+
+    sizes = product.sizes.map { |size| [size.name, size.price_cents, size.units] }
+
+    assert_equal [['Full box', 4500, 1], ['Half box', 2450, 0.5]], sizes
+  end
+
+  test 'a Product needs at least one Size' do
+    sign_in_as users(:jenny)
+
+    assert_no_difference -> { Product.count } do
+      post haul_products_path(hauls(:upcoming)), params: product_params(name: 'Persimmons', sizes: [{}])
+    end
+    assert_response :unprocessable_content
+    assert_select '[role=alert]', text: /needs at least one Size/
+  end
+
+  test 'rejects a price that is not money' do
+    sign_in_as users(:jenny)
+
+    assert_no_difference -> { Product.count } do
+      post haul_products_path(hauls(:upcoming)),
+           params: product_params(name: 'Persimmons', sizes: [{ name: 'Box', price: 'lots', units: '1' }])
+    end
+    assert_response :unprocessable_content
+  end
+
+  test 'adds a Product to an open Haul, and Customers can order it straight away' do
+    sign_in_as users(:jenny)
+    haul = hauls(:produce)
+    post haul_products_path(haul),
+         params: product_params(name: 'Figs', sizes: [{ name: 'Basket', price: '8', units: '1' }])
+
+    assert_redirected_to haul_path(haul)
+
+    sign_in_as users(:alice)
+    get edit_order_path(orders(:alice_produce))
+
+    assert_select '.card', text: /Figs/ do
+      assert_select 'label', text: /Basket\s+\$8\.00/
+    end
+  end
+
+  test 'edits a Size’s price' do
+    sign_in_as users(:jenny)
+    product = products(:lychees)
+
+    patch haul_product_path(product.haul, product), params: { product: { sizes_attributes: {
+      '0' => { id: sizes(:lychees_full_box).id, price: '50' }
+    } } }
+
+    assert_redirected_to haul_path(product.haul)
+    assert_equal 5000, sizes(:lychees_full_box).reload.price_cents
+  end
+
+  test 'cannot add Products to someone else’s Haul' do
+    sign_in_as users(:alice)
+
+    assert_no_difference -> { Product.count } do
+      post haul_products_path(hauls(:produce)),
+           params: product_params(name: 'Figs', sizes: [{ name: 'Basket', price: '8', units: '1' }])
+    end
+    assert_response :not_found
+  end
+
+  private
+
+  def product_params(name:, sizes:, limit: nil)
+    { product: { name:, limit:, sizes_attributes: sizes.each_with_index.to_h { |size, i| [i.to_s, size] } } }
+  end
+end

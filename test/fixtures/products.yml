@@ -1,0 +1,27 @@
+# Limits are in the Product's own units; see sizes.yml for how much each Size uses.
+bok_choy:
+  name: Bok choy
+  limit: 10
+  haul: produce
+
+# Added to the haul after Bob placed his order, so Bob has no line for it.
+eggs:
+  name: Eggs
+  limit: 3
+  haul: produce
+
+# Sold by the full box or the half box. Four boxes in all.
+lychees:
+  name: Lychees
+  limit: 4
+  haul: produce
+
+honey:
+  name: Honey
+  limit:
+  haul: upcoming
+
+melon:
+  name: Melon
+  limit: 2
+  haul: closed
