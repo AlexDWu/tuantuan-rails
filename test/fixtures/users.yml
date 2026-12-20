@@ -11,3 +11,8 @@ alice:
 bob:
   phone: "+14155550103"
   name: Bob
+
+# Jenny's daughter, on her Crew (helps run Hauls from her own phone).
+lily:
+  phone: "+14155550120"
+  name: Lily

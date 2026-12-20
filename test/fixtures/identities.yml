@@ -12,3 +12,8 @@ bob_phone:
   user: bob
   provider: phone
   uid: "+14155550103"
+
+lily_phone:
+  user: lily
+  provider: phone
+  uid: "+14155550120"

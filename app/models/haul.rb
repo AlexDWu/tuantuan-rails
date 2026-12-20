@@ -6,8 +6,9 @@ class Haul < ApplicationRecord
 
   enum :status, { draft: 'draft', open: 'open' }, default: :draft, validate: true
 
-  has_many :products, -> { order(:id) }, dependent: :destroy, inverse_of: :haul
+  # Orders first: their lines point at the Products' Sizes.
   has_many :orders, dependent: :destroy
+  has_many :products, -> { order(:id) }, dependent: :destroy, inverse_of: :haul
   belongs_to :hauler
 
   def self.from_sqid(sqid)

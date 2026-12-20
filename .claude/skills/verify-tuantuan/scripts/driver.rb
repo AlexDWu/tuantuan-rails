@@ -64,7 +64,8 @@ class Journey
   # --- helpers available inside journeys ---
 
   # Seed people from test/fixtures/users.yml, by first name.
-  SEED_PHONES = { 'jenny' => '+14155550101', 'alice' => '+14155550102', 'bob' => '+14155550103' }.freeze
+  SEED_PHONES = { 'jenny' => '+14155550101', 'alice' => '+14155550102', 'bob' => '+14155550103',
+                  'lily' => '+14155550120' }.freeze
   # The fake code sender's fixed code (config.x.sign_in_codes.fixed_code in config/environments/development.rb).
   FIXED_CODE = '123456'
 
