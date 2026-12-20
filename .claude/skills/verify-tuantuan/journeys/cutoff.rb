@@ -87,7 +87,7 @@ snap 'crew-cutoff-moved'
 sign_in_as 'alice'
 nav 'My Orders', heading: 'Orders'
 nav 'Edit', heading: 'Your order has been received', scope: find('li.card', text: haul)
-expect_text 'You can order and change your order until then', 'a moved Cutoff reopens ordering for the Customer'
+expect_text 'You can change your order until the Cutoff', 'a moved Cutoff reopens ordering for the Customer'
 check(has_button?('Update Order'), 'the Customer can update her order again')
 snap 'customer-reopened'
 

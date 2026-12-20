@@ -24,6 +24,10 @@
 
   <div>
     <%= form.label :images, "Photos", class: "block font-medium" %>
+    <%# Sending the photos it already has keeps them: the field replaces the whole set. %>
+    <% product.images.select { |image| image.blob.persisted? }.each do |image| %>
+      <%= form.hidden_field :images, multiple: true, value: image.signed_id, id: nil %>
+    <% end %>
     <%= form.file_field :images, accept: "image/png,image/gif,image/jpeg", multiple: true %>
   </div>
 

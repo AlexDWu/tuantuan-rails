@@ -1,8 +1,26 @@
 <div class="mx-auto max-w-sm">
   <h1 class="text-2xl font-bold"><%= @hauler.name %></h1>
-  <p class="text-sm text-gray-600 mb-4">/<%= @hauler.link_name %> · Owner: <%= @hauler.owner&.name %> · <%= link_to "Crew", hauler_crew_memberships_path(@hauler) %></p>
+  <p class="text-sm text-gray-600 mb-4">
+    <%= link_to "/#{@hauler.link_name}", hauler_link_path(@hauler) %> · Owner: <%= @hauler.owner&.name %> · <%= link_to "Crew", hauler_crew_memberships_path(@hauler) %>
+    <% if allowed_to?(:edit_hauler?, @hauler) %>
+      · <%= link_to "Edit", edit_hauler_path(@hauler) %>
+    <% end %>
+  </p>
 
   <%= link_to "New Haul", new_hauler_haul_path(@hauler), class: "btn-primary block text-center text-lg mb-6 no-underline visited:text-white hover:text-white" %>
+
+  <section class="card mb-6 p-3">
+    <h2 class="text-lg font-bold mb-1">Join Link</h2>
+    <p class="text-sm text-gray-700 mb-2">
+      Pin this in your group. Anyone who opens it and signs in is your Customer straight away.
+    </p>
+    <label for="join_link" class="sr-only">Join Link</label>
+    <input type="text" id="join_link" readonly value="<%= join_link_url(@hauler) %>"
+           class="w-full rounded border-gray-300 text-sm mb-2" onclick="this.select()">
+    <%= button_to "Reset Join Link", hauler_join_link_path(@hauler), method: :patch,
+          form: { data: { turbo_confirm: "Reset the Join Link? The old one stops working. Your Customers stay." } },
+          class: "w-full rounded border border-gray-300 px-4 py-2 hover:bg-gray-50" %>
+  </section>
 
   <h2 class="text-xl font-bold mb-2">Hauls</h2>
   <% if @hauls.any? %>

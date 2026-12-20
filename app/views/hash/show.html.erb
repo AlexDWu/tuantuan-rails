@@ -1,8 +1,0 @@
-<h1 class="text-3xl font-bold"><%= @haul.name %></h1>
-
-<%= render 'hauls/cutoff', haul: @haul %>
-
-<% if @haul.accepting_orders? %>
-  <h2 class="text-xl font-bold mb-2">Products</h2>
-  <%= render 'orders/form' %>
-<% end %>

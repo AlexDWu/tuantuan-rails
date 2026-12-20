@@ -47,7 +47,7 @@ cmd_launch() {
 
   {
     echo "== schema"; env $envs bin/rails db:schema:load
-    echo "== fixtures (test/fixtures: jenny, lily, alice, bob; sign-in code 123456)"; env $envs bin/rails db:fixtures:load
+    echo "== fixtures (test/fixtures: jenny, lily, alice, bob, ray; sign-in code 123456)"; env $envs bin/rails db:fixtures:load
     echo "== tailwind"; bin/rails tailwindcss:build
   } >"$dir/setup.log" 2>&1 || die "setup failed, see $dir/setup.log"
 

@@ -74,7 +74,7 @@ class CutoffTest < ActionDispatch::IntegrationTest
       @haul.update!(cutoff: Time.zone.local(2026, 12, 19, 18))
       sign_in_as users(:alice)
 
-      get "/#{@haul.sqid}"
+      get haul_link_path(@haul)
 
       assert_select '[data-cutoff]', text: /Cutoff\s+Sat, Dec 19, 6:00 PM/
 

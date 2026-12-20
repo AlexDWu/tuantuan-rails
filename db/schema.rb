@@ -50,11 +50,44 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
     t.index ["user_id"], name: "index_crew_memberships_on_user_id"
   end
 
+  create_table "customer_memberships", force: :cascade do |t|
+    t.integer "hauler_id", null: false
+    t.integer "user_id", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "joined_at", null: false
+    t.integer "delivery_fee_cents"
+    t.text "delivery_address"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hauler_id", "user_id"], name: "index_customer_memberships_on_hauler_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_customer_memberships_on_user_id"
+  end
+
+  create_table "haul_former_link_names", force: :cascade do |t|
+    t.integer "haul_id", null: false
+    t.string "link_name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["haul_id", "link_name"], name: "index_haul_former_link_names_on_haul_id_and_link_name", unique: true
+  end
+
+  create_table "hauler_former_link_names", force: :cascade do |t|
+    t.integer "hauler_id", null: false
+    t.string "link_name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hauler_id"], name: "index_hauler_former_link_names_on_hauler_id"
+    t.index ["link_name"], name: "index_hauler_former_link_names_on_link_name", unique: true
+  end
+
   create_table "haulers", force: :cascade do |t|
     t.string "name", null: false
     t.string "link_name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "join_token", null: false
+    t.string "visitor_view", default: "hidden", null: false
+    t.index ["join_token"], name: "index_haulers_on_join_token", unique: true
     t.index ["link_name"], name: "index_haulers_on_link_name", unique: true
   end
 
@@ -65,6 +98,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "hauler_id", null: false
+    t.integer "copied_from_id"
+    t.string "link_name", null: false
+    t.index ["copied_from_id"], name: "index_hauls_on_copied_from_id"
+    t.index ["hauler_id", "link_name"], name: "index_hauls_on_hauler_id_and_link_name", unique: true
     t.index ["hauler_id"], name: "index_hauls_on_hauler_id"
   end
 
@@ -109,6 +146,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
     t.integer "haul_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "copied_from_id"
+    t.index ["copied_from_id"], name: "index_products_on_copied_from_id"
     t.index ["haul_id"], name: "index_products_on_haul_id"
   end
 
@@ -143,7 +182,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "crew_memberships", "haulers"
   add_foreign_key "crew_memberships", "users"
+  add_foreign_key "customer_memberships", "haulers"
+  add_foreign_key "customer_memberships", "users"
+  add_foreign_key "haul_former_link_names", "hauls"
+  add_foreign_key "hauler_former_link_names", "haulers"
   add_foreign_key "hauls", "haulers"
+  add_foreign_key "hauls", "hauls", column: "copied_from_id", on_delete: :nullify
   add_foreign_key "identities", "users"
   add_foreign_key "order_lines", "orders"
   add_foreign_key "order_lines", "products"
@@ -151,6 +195,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
   add_foreign_key "orders", "hauls"
   add_foreign_key "orders", "users"
   add_foreign_key "products", "hauls"
+  add_foreign_key "products", "products", column: "copied_from_id", on_delete: :nullify
   add_foreign_key "sessions", "users"
   add_foreign_key "sizes", "products"
 end

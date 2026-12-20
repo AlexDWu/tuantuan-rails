@@ -3,22 +3,26 @@ produce:
   name: Farm produce
   cutoff: <%= 3.days.from_now.to_fs(:db) %>
   status: open
+  link_name: farm-produce
   hauler: jenny
 
 midweek:
   name: Midweek persimmons
   cutoff: <%= 1.day.from_now.to_fs(:db) %>
   status: open
+  link_name: midweek-persimmons
   hauler: jenny
 
 upcoming:
   name: Next week's market
   cutoff: <%= 10.days.from_now.to_fs(:db) %>
   status: draft
+  link_name: next-week
   hauler: jenny
 
 closed:
   name: Last week's market
   cutoff: <%= 1.day.ago.to_fs(:db) %>
   status: open
+  link_name: last-week
   hauler: jenny

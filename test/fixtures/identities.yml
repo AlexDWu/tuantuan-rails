@@ -17,3 +17,8 @@ lily_phone:
   user: lily
   provider: phone
   uid: "+14155550120"
+
+ray_phone:
+  user: ray
+  provider: phone
+  uid: "+14155550130"

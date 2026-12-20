@@ -15,14 +15,20 @@ class Hauler < ApplicationRecord
   has_many :crew_memberships, dependent: :destroy
   has_many :crew, through: :crew_memberships, source: :user
   has_many :hauls, dependent: :destroy
+  has_many :customer_memberships, dependent: :destroy
 
-  normalizes :link_name, with: ->(link_name) { link_name.strip.downcase }
+  # The Join Link's token (ADR 0006). Resetting it stops the old Join Link.
+  has_secure_token :join_token, length: 24
+
+  # What a Visitor sees on the Hauler's pages. Nobody but Customers and Crew
+  # ever sees the order form.
+  enum :visitor_view, { hidden: 'hidden', products: 'products', products_and_prices: 'products_and_prices' },
+       prefix: true, default: :hidden, validate: true
+
+  include LinkNamed
 
   validates :name, presence: true, length: { maximum: 60 }
-  validates :link_name, presence: true, length: { in: 2..30 }, uniqueness: true,
-                        format: { with: /\A[a-z0-9]+(-[a-z0-9]+)*\z/,
-                                  message: 'can only use letters, numbers and single hyphens' },
-                        exclusion: { in: RESERVED_LINK_NAMES, message: 'is reserved' }
+  validates :link_name, uniqueness: true, exclusion: { in: RESERVED_LINK_NAMES, message: 'is reserved' }
   validate :exactly_one_owner
 
   # Starts a Hauler with `owner` as its Owner. Unsaved, so the caller can
@@ -31,13 +37,33 @@ class Hauler < ApplicationRecord
     new(**).tap { |hauler| hauler.crew_memberships.build(user: owner, role: :owner) }
   end
 
+  # "Add from history" (ADR 0008): the newest Product for each name this
+  # Hauler has offered outside `excluding_haul`, optionally only names
+  # containing `search`. Newest means from the Haul with the latest Cutoff.
+  def past_products(search = nil, excluding_haul: nil, limit: 50)
+    products = Product.joins(:haul).where(hauls: { hauler_id: id })
+                      .includes(:sizes, images_attachments: :blob)
+                      .order('hauls.cutoff DESC, products.id DESC')
+    products = products.where.not(haul_id: excluding_haul.id) if excluding_haul
+    products = products.named_like(search) if search.present?
+    products.uniq { |product| product.name.strip.downcase }.first(limit)
+  end
+
   def owner
     crew_memberships.find(&:owner?)&.user
+  end
+
+  def reset_join_link!
+    regenerate_join_token
   end
 
   def to_s = name
 
   private
+
+  def former_link_names_of_others
+    FormerLinkName.where.not(hauler_id: id)
+  end
 
   def exactly_one_owner
     errors.add(:base, 'must have exactly one Owner') unless crew_memberships.one?(&:owner?)

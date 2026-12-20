@@ -16,3 +16,8 @@ bob:
 lily:
   phone: "+14155550120"
   name: Lily
+
+# Was Jenny's Customer until she removed him.
+ray:
+  phone: "+14155550130"
+  name: Ray

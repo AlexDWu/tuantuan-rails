@@ -4,7 +4,7 @@ A Crew member creates a Haul under their Hauler with a name and a `Cutoff`, adds
 
 ## Sub-features
 
-- `haul-create`: the Hauler's page → `New Haul` → name and Cutoff → the Haul page shows `status: draft`.
+- `haul-create`: the Hauler's page → `New Haul` → `Start from` left at `Start from scratch`, name and Cutoff → the Haul page shows `status: draft`.
 - `haul-validate`: names under 3 characters are refused with "Name is too short".
 - `product-add`: the `Add a Product` form adds a Product card with its name, `limit`, Sizes (`Full box (uses 1) $45.00`, `Half box (uses 0.5) $25.00`) and photos. The flash says `<name> added`.
 - `product-photo`: uploaded photos show as thumbnails, and the file is stored.
@@ -14,7 +14,7 @@ A Crew member creates a Haul under their Hauler with a name and a `Cutoff`, adds
 ## How to get to it (user POV)
 
 - `My Haulers` in the footer → the Hauler → `New Haul`.
-- `My Haulers` → the Hauler → a Haul's name → its page, which has the `Add a Product` form, `Open for orders`, `Edit`, `Delete`, `Order Form` and `Orders`.
+- `My Haulers` → the Hauler → a Haul's name → its page, which has the `Add from history` search (see [copy-haul.md](./copy-haul.md)), the `Add a Product` form, `Open for orders`, `Edit`, `Delete`, `Haul link` and `Orders`.
 
 ## Driving it with verify-tuantuan
 

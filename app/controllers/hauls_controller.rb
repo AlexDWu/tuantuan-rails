@@ -8,14 +8,16 @@ class HaulsController < ApplicationController
 
   def show; end
 
+  # `copy_from` picks the Haul to copy, as the "Copy this Haul" link does.
   def new
-    @haul = @hauler.hauls.build
+    @haul = @hauler.hauls.build(copied_from: source_haul(params[:copy_from]))
   end
 
   def edit; end
 
   def create
-    @haul = @hauler.hauls.build(haul_params.merge(status: 'draft'))
+    source = source_haul(params.dig(:haul, :copied_from_id))
+    @haul = source ? source.copy(**haul_params) : @hauler.hauls.build(haul_params.merge(status: 'draft'))
 
     if @haul.save
       redirect_to @haul
@@ -55,7 +57,13 @@ class HaulsController < ApplicationController
     authorize! :manage_hauls?, @haul.hauler
   end
 
+  # One of this Hauler's Hauls, or nil to start from scratch. Someone else's
+  # Haul is a 404, like any Haul the person can't see.
+  def source_haul(id)
+    @hauler.hauls.find(id) if id.present?
+  end
+
   def haul_params
-    params.expect(haul: %i[name cutoff])
+    params.expect(haul: %i[name link_name cutoff])
   end
 end

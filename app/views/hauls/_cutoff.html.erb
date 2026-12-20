@@ -2,7 +2,7 @@
 <% if haul.accepting_orders? %>
   <div data-cutoff class="mb-3 rounded border border-amber-300 bg-amber-50 p-3">
     <p class="text-lg"><span class="font-medium">Cutoff</span> <strong><%= cutoff_time(haul.cutoff) %></strong></p>
-    <p class="text-sm text-gray-700">You can order and change your order until then.</p>
+    <p class="text-sm text-gray-700">Order by then. You can change your order until the Cutoff.</p>
   </div>
 <% elsif haul.draft? %>
   <p data-cutoff class="mb-3">This haul is not open for orders yet.</p>

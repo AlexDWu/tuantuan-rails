@@ -17,7 +17,7 @@ class OrderFlowTest < ApplicationSystemTestCase
     assert_text 'status: open'
 
     sign_in_as users(:bob)
-    visit "/#{haul.sqid}"
+    visit haul_link_path(haul)
     within('.card', text: 'Persimmons') do
       fill_in 'Full box', with: 1
       fill_in 'Half box', with: 1

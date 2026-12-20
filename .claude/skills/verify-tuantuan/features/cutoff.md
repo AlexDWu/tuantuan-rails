@@ -4,7 +4,7 @@ Each Haul has a Cutoff. Customers see it on the shared link and on their Order, 
 
 ## Sub-features
 
-- `cutoff-shown`: the order form and the Customer's Order show `Cutoff <day, date, time>` and "You can order and change your order until then."
+- `cutoff-shown`: the order form and the Customer's Order show `Cutoff <day, date, time>` and "You can change your order until the Cutoff."
 - `cutoff-closed`: after the Cutoff the Customer's Order shows "Ordering closed", the lines read-only (`1 × $8.00`), and no `Update Order` button. The Haul page tells the Crew "Ordering closed. Only the Crew can change orders now."
 - `crew-edit`: Haul → `Orders` → a Customer's name opens "<name>’s order". Each Size has `<Size> amount` and `<Size> price ($)`; `Add a custom line` has `Product`, `Custom amount`, `Custom price ($)` and `Line note`; `Note for the Crew` is a text area. The total updates live. `Save order` shows "<name>’s order updated".
 - `crew-edit-table`: the orders table shows `Changed`, the custom line (`0.5 Melon × $4.00 (bruised half)`) and the note.

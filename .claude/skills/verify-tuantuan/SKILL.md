@@ -1,6 +1,6 @@
 ---
 name: verify-tuantuan
-description: Drive the Tuantuan Rails web app in a real browser against an isolated, seeded dev server and capture proof (screenshots, page text, database state) that a user-facing change works. Use to verify or reproduce behaviour of sign-in, Haulers and their Crew, Hauls, Products and Sizes, ordering through a shared link, the Cutoff and Crew editing of Orders, or the Hauler's orders table, or whenever a PR needs evidence that it works in the running app.
+description: Drive the Tuantuan Rails web app in a real browser against an isolated, seeded dev server and capture proof (screenshots, page text, database state) that a user-facing change works. Use to verify or reproduce behaviour of sign-in, Haulers and their Crew, Hauls, Products and Sizes, copying a Haul and adding Products from history, Hauler pages and Haul links (and their redirects), the Join Link and what Visitors see, ordering through a shared link, the Cutoff and Crew editing of Orders, or the Hauler's orders table, or whenever a PR needs evidence that it works in the running app.
 ---
 
 # Verify Tuantuan
@@ -23,7 +23,7 @@ eval "$($V launch)"          # or: eval "$($V launch my-run-name)"
 
 This creates `tmp/verify/runs/$VERIFY_RUN/` with its own SQLite database (`db.sqlite3`), upload folder (`storage/`) and pid file. It loads `db/schema.rb`, loads `test/fixtures` as seed data, builds Tailwind once, and starts `bin/rails server` in development on the first free port in 3101-3199. It's ready when it prints `export VERIFY_RUN=...`, which means the sign-in page rendered from the new database. Setup output goes to `setup.log` and the server log to `server.log` in the run folder.
 
-People sign in with a phone number and a texted code. The dev server uses the fake code sender, which texts nothing and accepts only the fixed code `123456` for any number. Seed people are Jenny `+14155550101` (Owner of the seed Hauler “Jenny’s Gilroy Haul”, which has every Haul), her daughter Lily `+14155550120` (Crew on it), Alice `+14155550102` and Bob `+14155550103` (Customers). Any other number signs in as a new person, who is asked for a name first. The seeded Hauls and orders are listed in [features/README.md](features/README.md).
+People sign in with a phone number and a texted code. The dev server uses the fake code sender, which texts nothing and accepts only the fixed code `123456` for any number. Seed people are Jenny `+14155550101` (Owner of the seed Hauler “Jenny’s Gilroy Haul”, which has every Haul), her daughter Lily `+14155550120` (Crew on it), Alice `+14155550102` and Bob `+14155550103` (Customers), and Ray `+14155550130` (a Removed Customer). Any other number signs in as a new person, a Visitor until they open the Join Link,, who is asked for a name first. The seeded Hauls and orders are listed in [features/README.md](features/README.md).
 
 Runs are isolated, so several can run side by side and none touches your own `bin/dev` server on port 3000, `storage/development.sqlite3`, or `storage/`. Each command acts on the run named by `$VERIFY_RUN`, so export it in every shell that drives.
 
@@ -46,9 +46,10 @@ A journey is a Ruby file run with the Capybara DSL (`visit`, `within`, `find`, `
 
 | Helper | What it does |
 |---|---|
-| `sign_in_as(who, name: nil)` | Fresh session, then signs in through the real phone and code pages with the fixed code, and waits for `Signed in as`. `who` is a seed person (`'jenny'`, `'lily'`, `'alice'`, `'bob'`) or an E.164 number. For a new number, pass `name:` to answer the first-time name page. |
+| `sign_in_as(who, name: nil)` | Fresh session, then signs in through the real phone and code pages with the fixed code, and waits for `Signed in as`. `who` is a seed person (`'jenny'`, `'lily'`, `'alice'`, `'bob'`, `'ray'`) or an E.164 number. For a new number, pass `name:` to answer the first-time name page. |
 | `nav(locator, heading: \| text:, scope: page)` | Clicks a link or button that changes the page and waits until an `<h1>` contains `heading` (or the page shows `text`) and Turbo has settled. Use it for every navigating click and form submit. To pick one of several same-named links, pass `scope:` an element (don't wrap `nav` in `within`). |
 | `fill_in(locator, with:)` | Types into a field and confirms the value landed. |
+| `choose(locator)` | Picks a radio button by its label and confirms it took. |
 | `snap(label)` | Saves a numbered screenshot, the HTML, and the URL plus visible text. |
 | `expect_text`, `expect_no_text`, `check(bool, what)` | Record a PASS or FAIL line. A FAIL fails the journey but the journey keeps going. |
 | `FIXED_CODE` | The fake sender's code, `123456`, for journeys that type the code themselves. |
