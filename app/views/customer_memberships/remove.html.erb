@@ -19,7 +19,7 @@
         <fieldset class="card p-3">
           <legend class="text-lg font-medium"><%= order.haul.name %></legend>
           <p class="text-sm text-gray-600 mb-2">
-            <%= number_to_currency(order.total_cents / 100.0) %> · Cutoff <%= l order.haul.close_time, format: :short %>
+            <%= number_to_currency(order.total_cents / 100.0) %> · Cutoff <%= l order.haul.cutoff, format: :short %>
           </p>
           <div class="flex gap-4">
             <label class="flex items-center gap-2 py-1">

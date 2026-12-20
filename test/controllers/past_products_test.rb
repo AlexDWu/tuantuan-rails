@@ -40,7 +40,7 @@ class PastProductsTest < ActionDispatch::IntegrationTest
   test 'only searches this Hauler’s Products' do
     other = Hauler.start(owner: users(:alice), name: 'Alice’s Farm', link_name: 'alice-farm')
     other.save!
-    other.hauls.create!(name: 'Alice market', close_time: 20.days.from_now)
+    other.hauls.create!(name: 'Alice market', cutoff: 20.days.from_now)
          .products.create!(name: 'Lychees deluxe', sizes_attributes: [{ name: 'Box', price: '99' }])
     sign_in_as users(:jenny)
 
@@ -106,7 +106,7 @@ class PastProductsTest < ActionDispatch::IntegrationTest
   test 'cannot bring back another Hauler’s Product' do
     other = Hauler.start(owner: users(:alice), name: 'Alice’s Farm', link_name: 'alice-farm')
     other.save!
-    theirs = other.hauls.create!(name: 'Alice market', close_time: 2.days.from_now)
+    theirs = other.hauls.create!(name: 'Alice market', cutoff: 2.days.from_now)
                   .products.create!(name: 'Figs', sizes_attributes: [{ name: 'Basket', price: '8' }])
     sign_in_as users(:jenny)
 

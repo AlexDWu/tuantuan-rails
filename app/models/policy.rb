@@ -17,6 +17,11 @@ class Policy
     crew?(hauler)
   end
 
+  # Change any Customer's Order, including after the Cutoff (ADR 0003).
+  def edit_orders?(hauler)
+    crew?(hauler)
+  end
+
   # Open a Haul's link. Draft Hauls are only for the Crew. What the page shows
   # is narrowed by see_products? and see_prices?.
   def view_haul?(haul)

@@ -43,7 +43,7 @@ class Hauler < ApplicationRecord
   def past_products(search = nil, excluding_haul: nil, limit: 50)
     products = Product.joins(:haul).where(hauls: { hauler_id: id })
                       .includes(:sizes, images_attachments: :blob)
-                      .order('hauls.close_time DESC, products.id DESC')
+                      .order('hauls.cutoff DESC, products.id DESC')
     products = products.where.not(haul_id: excluding_haul.id) if excluding_haul
     products = products.named_like(search) if search.present?
     products.uniq { |product| product.name.strip.downcase }.first(limit)

@@ -1,11 +1,11 @@
 # Tuantuan verification map
 
-This folder is the maintained source for verifying Tuantuan's user-facing behaviour. Read this index before driving, then use the matching feature file as the recipe. Each feature has a journey in `../journeys/` that drives it end to end. Terms follow `GLOSSARY.md`: Products, Sizes and Order lines.
+This folder is the maintained source for verifying Tuantuan's user-facing behaviour. Read this index before driving, then use the matching feature file as the recipe. Each feature has a journey in `../journeys/` that drives it end to end. Terms follow `GLOSSARY.md`: Products, Sizes, Order lines and the Cutoff.
 
 ## Baseline preconditions
 
 - A run launched with `eval "$(.claude/skills/verify-tuantuan/scripts/verify launch)"` and a passing `verify doctor`.
-- Seed data is `test/fixtures`, loaded at launch. Close times are relative to launch time:
+- Seed data is `test/fixtures`, loaded at launch. Cutoffs are relative to launch time:
 
 | Haul | Status | Cutoff | Products (limit): Sizes | Orders |
 |---|---|---|---|---|
@@ -51,5 +51,6 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Joining and Visitors](./joining.md): the Join Link (join with a code, reset, a Removed Customer refused), and what Visitors see under each Visitor setting.
 - [Ordering through a shared link](./ordering.md): a new Customer joins through the Join Link with a code, opens a Haul's link, orders a full box and a half box with a live total, changes the order, and is refused on draft and closed Hauls.
 - [Links](./links.md): a Hauler's page at `/<hauler>` listing open Hauls, Haul links at `/<hauler>/<haul>`, the closed-Haul page, old `/<sqid>` short links, and renamed link names redirecting.
+- [Cutoff and Crew editing of Orders](./cutoff.md): a Customer can't change her Order after the Cutoff; the Crew change it (part Size, custom price, custom line, note) and the Customer sees "Changed by Crew"; moving the Cutoff later reopens ordering.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table (a column per Size, plus totals), and a Customer's My Orders list.
 - [Shopping list](./shopping-list.md): the Crew's per-Haul totals of each Product in Product units (two half boxes make one box); Customers get a 404.

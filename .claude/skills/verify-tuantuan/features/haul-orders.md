@@ -6,6 +6,7 @@ The Hauler sees one table per Haul with a row per Customer and a column per Size
 
 - `orders-table`: `Orders` on a Haul page shows "Orders for Haul: <name>" and the table.
 - `orders-table-missing-line`: a Product added after a Customer ordered shows 0 for that Customer.
+- `orders-table-crew`: each Customer's name links to the Crew's page for changing their Order; `Custom lines` and `Note` columns, and a `Changed` mark, show what the Crew did (driven in [cutoff.md](./cutoff.md)).
 - `my-orders`: a Customer's `My Orders` lists each Haul they ordered from, with its total and an `Edit` link.
 
 ## How to get to it (user POV)
@@ -21,7 +22,7 @@ Preconditions:
 
 - **Open the table.** `sign_in_as 'jenny'`, then `nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"`, then `nav 'Farm produce', heading: 'Farm produce'`, then `nav 'Orders', text: 'Orders for Haul: Farm produce'`.
 - **Read rows by header.** Map `thead th` to each `tbody tr`'s cells. alice's row has `Bok choy (Bunch)` 2, `Eggs (Dozen)` 1, `Total` $12.50; bob's has 4, 0, `Lychees (Full box)` 1, `Lychees (Half box)` 1, `Total` $82.00.
-- **Check the database.** `db` read-back of every order's quantity per Size (0 when there's no line) and its total. It must equal the whole table.
+- **Check the database.** `db` read-back of every order's quantity per Size (0 when there's no line) and its total. It must equal the table's Size and `Total` columns (leave out `Custom lines` and `Note`).
 - **My Orders.** `sign_in_as 'alice'`, then `nav 'My Orders', heading: 'Orders'`. The page lists `Farm produce` and `Last week's market`.
 - **Proof.** Snaps of the table and My Orders, plus the PASS lines. The journey is `journeys/haul-orders.rb`.
 

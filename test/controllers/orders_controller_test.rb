@@ -232,7 +232,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test 'rejects an order after the close time' do
+  test 'rejects an order after the Cutoff' do
     sign_in_as users(:bob)
 
     assert_no_difference -> { Order.count } do
@@ -273,7 +273,7 @@ class OrdersControllerTest < ActionDispatch::IntegrationTest
     assert_equal 2, orders(:bob_produce).order_lines.find_by(size: sizes(:eggs_dozen)).quantity
   end
 
-  test 'rejects an update after the close time' do
+  test 'rejects an update after the Cutoff' do
     sign_in_as users(:alice)
     line = order_lines(:alice_melon)
 

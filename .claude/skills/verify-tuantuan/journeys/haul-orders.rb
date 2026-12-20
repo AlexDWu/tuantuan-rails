@@ -29,7 +29,9 @@ stored = db(<<~RUBY)
     [o.user.name, cells.merge('Total' => ActiveSupport::NumberHelper.number_to_currency(o.total_cents / 100.0))]
   }.to_json
 RUBY
-check(rows == stored, 'database: table matches stored order lines and totals for every Customer')
+# Custom lines and the Crew's note have their own columns; features/cutoff.md drives those.
+sized = rows.transform_values { |cells| cells.except('Custom lines', 'Note') }
+check(sized == stored, 'database: table matches stored order lines and totals for every Customer')
 
 sign_in_as 'alice'
 nav 'My Orders', heading: 'Orders'

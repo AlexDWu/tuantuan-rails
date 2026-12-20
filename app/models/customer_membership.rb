@@ -34,7 +34,7 @@ class CustomerMembership < ApplicationRecord
   # Cutoff. Until Hand-offs exist (#26), that's all of them.
   def open_orders
     Order.joins(:haul).where(user_id:, hauls: { hauler_id: })
-         .includes(:haul, :order_lines).order('hauls.close_time', :id)
+         .includes(:haul, :order_lines).order('hauls.cutoff', :id)
   end
 
   # Takes this person off the Customer list. `choices` maps each open Order's

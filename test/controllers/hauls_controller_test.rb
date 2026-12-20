@@ -23,7 +23,7 @@ class HaulsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:jenny)
 
     assert_difference -> { @hauler.hauls.count } do
-      post hauler_hauls_path(@hauler), params: { haul: { name: 'Market day', close_time: 2.days.from_now } }
+      post hauler_hauls_path(@hauler), params: { haul: { name: 'Market day', cutoff: 2.days.from_now } }
     end
     haul = Haul.last
 
@@ -88,7 +88,7 @@ class HaulsControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
 
     assert_no_difference -> { Haul.count } do
-      post hauler_hauls_path(@hauler), params: { haul: { name: 'Sneaky haul', close_time: 2.days.from_now } }
+      post hauler_hauls_path(@hauler), params: { haul: { name: 'Sneaky haul', cutoff: 2.days.from_now } }
     end
     assert_response :not_found
   end

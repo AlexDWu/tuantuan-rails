@@ -21,7 +21,7 @@ class CrewTest < ActionDispatch::IntegrationTest
   end
 
   test 'Crew create, edit and open a Haul' do
-    post hauler_hauls_path(@hauler), params: { haul: { name: 'Lily’s market run', close_time: 2.days.from_now } }
+    post hauler_hauls_path(@hauler), params: { haul: { name: 'Lily’s market run', cutoff: 2.days.from_now } }
     haul = Haul.last
 
     assert_redirected_to haul_path(haul)

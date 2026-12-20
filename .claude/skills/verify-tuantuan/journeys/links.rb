@@ -55,7 +55,7 @@ nav 'Create Hauler', heading: hauler_name
 nav 'New Haul', heading: 'New Haul'
 fill_in 'Name', with: haul_name
 fill_in 'Link name', with: 'join'
-fill_in 'Close time', with: Time.now + (3 * 24 * 3600)
+fill_in 'Cutoff', with: Time.now + (3 * 24 * 3600)
 nav 'Create Haul', text: 'Link name is reserved'
 snap 'haul-link-name-reserved'
 fill_in 'Link name', with: ''

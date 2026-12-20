@@ -16,7 +16,7 @@ class CopyHaulTest < ApplicationSystemTestCase
 
     assert_field 'Start from', with: hauls(:closed).id.to_s
     fill_in 'Name', with: 'This week’s market'
-    fill_in 'Close time', with: 6.days.from_now
+    fill_in 'Cutoff', with: 6.days.from_now
     click_on 'Create Haul'
 
     assert_selector 'h1', text: 'This week’s market'

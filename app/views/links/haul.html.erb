@@ -5,9 +5,9 @@
   <% if @order.nil? %>
     <%# A Visitor or Removed Customer: no order form. %>
     <% if @haul.accepting_orders? %>
-      <p class="mb-3">Order by <%= l @haul.close_time, format: :long %>.</p>
+      <p class="mb-3">Order by <%= l @haul.cutoff, format: :long %>.</p>
     <% else %>
-      <p class="mb-3">This Haul is closed. Orders ended <%= l @haul.close_time, format: :long %>.</p>
+      <p class="mb-3">This Haul is closed. Orders ended <%= l @haul.cutoff, format: :long %>.</p>
     <% end %>
     <%= render "links/visitor_notice", hauler: @haul.hauler %>
     <% if allowed_to?(:see_products?, @haul.hauler) %>
@@ -15,7 +15,7 @@
       <%= render "links/visitor_products", haul: @haul %>
     <% end %>
   <% elsif @haul.accepting_orders? %>
-    <p class="mb-3">Order by <%= l @haul.close_time, format: :long %>.</p>
+    <%= render 'hauls/cutoff', haul: @haul %>
 
     <h2 class="text-xl font-bold mb-2">Products</h2>
     <%= render 'orders/form' %>
@@ -23,11 +23,12 @@
     <p>This Haul is not open for orders yet.</p>
   <% else %>
     <p class="mb-4 rounded bg-amber-50 p-3 text-amber-900">
-      This Haul is closed. Orders ended <%= l @haul.close_time, format: :long %>.
+      This Haul is closed. Orders ended <%= l @haul.cutoff, format: :long %>.
     </p>
 
     <% if @order.persisted? %>
       <h2 class="text-xl font-bold mb-2">Your Order</h2>
+      <div class="mb-2"><%= render 'orders/changed_by_crew', order: @order %></div>
       <ul class="card mb-4 divide-y">
         <% @order.order_lines.select { |line| line.quantity.positive? }.each do |line| %>
           <li class="flex justify-between gap-2 p-3">

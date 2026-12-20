@@ -5,7 +5,7 @@ Spec journey 1: Jenny copies last week's Haul, adjusts it and opens it (ADR 0008
 ## Sub-features
 
 - `copy-link`: a Haul page's `Copy this Haul` link opens `New Haul` with `Start from` set to that Haul.
-- `copy-create`: `Start from` (a select: `Start from scratch`, or `Copy <name> (<cutoff date>)`) plus `Name` and `Close time` → `Create Haul` makes a draft with the source's Products, Sizes, prices and photos.
+- `copy-create`: `Start from` (a select: `Start from scratch`, or `Copy <name> (<cutoff date>)`) plus `Name` and `Cutoff` → `Create Haul` makes a draft with the source's Products, Sizes, prices and photos.
 - `copy-adjust`: editing a copied Product (`Edit <name>` → `Save Product`) changes only the copy, and keeps its photos.
 - `history-search`: the Haul page's `Search past Products` field and `Search` button open `Add from history`. Each name shows once: the Product from the Haul with the latest Cutoff, outside this Haul. A name already in this Haul says `Already in this Haul` and has no button.
 - `history-add`: `Add <name>` copies that Product into the Haul. The flash says `<name> added`.
@@ -20,7 +20,7 @@ Spec journey 1: Jenny copies last week's Haul, adjusts it and opens it (ADR 0008
 
 The journey is `journeys/copy-haul.rb`. It builds its own "last week" Haul through the UI (Persimmons with a photo, Full box $45 and Half box $25 at 0.5), so it doesn't change seeded rows.
 
-- **Copy.** On last week's Haul, `nav 'Copy this Haul', heading: 'New Haul'`, check `Start from` is preselected, fill `Name` and `Close time`, then `nav 'Create Haul', heading: name`. Expect `status: draft`, both Sizes with prices, and a rendering photo.
+- **Copy.** On last week's Haul, `nav 'Copy this Haul', heading: 'New Haul'`, check `Start from` is preselected, fill `Name` and `Cutoff`, then `nav 'Create Haul', heading: name`. Expect `status: draft`, both Sizes with prices, and a rendering photo.
 - **Adjust.** `nav 'Edit Persimmons', heading: 'Edit Persimmons'`, set `product_sizes_attributes_0_price` to 48, `nav 'Save Product', text: 'Persimmons saved'`. The card shows $48.00 and still has its photo.
 - **Add from history.** `fill_in 'Search past Products', with: 'lych'`, `nav 'Search', heading: 'Add from history'`, then `nav 'Add Lychees', text: 'Lychees added'`.
 - **Open.** `nav 'Open for orders', text: 'Haul is open for orders'`.

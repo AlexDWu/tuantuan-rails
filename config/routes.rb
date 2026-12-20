@@ -34,6 +34,8 @@ Rails.application.routes.draw do
     resources :past_products, only: %i[index create]
     resources :orders, only: [:index]
     resource :shopping_list, only: :show
+    # The Crew changing any Customer's Order, before or after the Cutoff (ADR 0003).
+    resources :orders, only: %i[edit update], controller: 'crew_orders', as: :crew_orders
   end
 
   resources :orders

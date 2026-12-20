@@ -64,6 +64,6 @@ class HaulsController < ApplicationController
   end
 
   def haul_params
-    params.expect(haul: %i[name link_name close_time])
+    params.expect(haul: %i[name link_name cutoff])
   end
 end

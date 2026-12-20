@@ -11,7 +11,7 @@ class Haul < ApplicationRecord
   include LinkNamed
 
   validates :name, presence: true, length: { minimum: 3 }
-  validates :close_time, presence: true
+  validates :cutoff, presence: true
   validates :link_name, uniqueness: { scope: :hauler_id },
                         exclusion: { in: RESERVED_LINK_NAMES, message: 'is reserved' }
 
@@ -25,7 +25,7 @@ class Haul < ApplicationRecord
   before_validation :default_link_name, on: :create
 
   # Open and before the Cutoff: what a Hauler's page lists.
-  scope :accepting_orders, ->(at = Time.current) { open.where(close_time: at..) }
+  scope :accepting_orders, ->(at = Time.current) { open.where(cutoff: at..) }
 
   # A new draft Haul with this one's Products, Sizes, prices and photos
   # (ADR 0008), linked back to this Haul. Unsaved, so the caller can check
@@ -53,7 +53,7 @@ class Haul < ApplicationRecord
   end
 
   def closed?(at = Time.current)
-    close_time <= at
+    cutoff <= at
   end
 
   def accepting_orders?

@@ -17,7 +17,7 @@
         <% @hauls.each do |haul| %>
           <li>
             <%= link_to haul.name, haul_link_path(haul), class: "card block p-3 text-lg font-medium" %>
-            <p class="px-3 pt-1 text-sm text-gray-600">Order by <%= l haul.close_time, format: :short %></p>
+            <p class="px-3 pt-1 text-sm text-gray-600">Order by <%= l haul.cutoff, format: :short %></p>
           </li>
         <% end %>
       </ul>

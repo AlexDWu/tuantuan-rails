@@ -14,7 +14,7 @@ sign_in_as 'jenny'
 nav hauler_name, heading: hauler_name
 nav 'New Haul', heading: 'New Haul'
 fill_in 'Name', with: haul_name
-fill_in 'Close time', with: Time.now + (3 * 24 * 3600)
+fill_in 'Cutoff', with: Time.now + (3 * 24 * 3600)
 nav 'Create Haul', heading: haul_name
 nav hauler_name, heading: hauler_name
 nav 'Crew', heading: 'Crew'

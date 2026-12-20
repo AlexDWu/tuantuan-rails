@@ -12,7 +12,7 @@ nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
 # with a photo and two Sizes.
 nav 'New Haul', heading: 'New Haul'
 fill_in 'Name', with: last_week
-fill_in 'Close time', with: Time.now - (24 * 3600)
+fill_in 'Cutoff', with: Time.now - (24 * 3600)
 nav 'Create Haul', heading: last_week
 within('form.card') do
   fill_in 'Name', with: 'Persimmons'
@@ -32,7 +32,7 @@ check(find_field('Start from').value == db("print Haul.find_by!(name: #{last_wee
       "'Start from' is preselected to last week's Haul")
 snap 'copy-form'
 fill_in 'Name', with: this_week
-fill_in 'Close time', with: Time.now + (6 * 24 * 3600)
+fill_in 'Cutoff', with: Time.now + (6 * 24 * 3600)
 nav 'Create Haul', heading: this_week
 expect_text 'status: draft', 'the copy starts as a draft'
 within('.card', text: 'Persimmons') do

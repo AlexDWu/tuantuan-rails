@@ -3,28 +3,29 @@
 require 'test_helper'
 
 class OrderTest < ActiveSupport::TestCase
-  test 'an order on an open haul before its close time is valid' do
-    assert_predicate orders(:alice_produce), :valid?
+  test 'an order on an open haul before its Cutoff is valid' do
+    assert orders(:alice_produce).valid?(:customer)
   end
 
-  test 'cannot be placed on a draft haul' do
+  test 'a Customer cannot order on a draft haul' do
     order = Order.new(user: users(:bob), haul: hauls(:upcoming))
 
-    assert_not order.valid?
+    assert_not order.valid?(:customer)
     assert_includes order.errors[:haul], 'is not open for orders yet'
   end
 
-  test 'cannot be placed after the close time' do
+  test 'a Customer cannot order after the Cutoff' do
     order = Order.new(user: users(:bob), haul: hauls(:closed))
 
-    assert_not order.valid?
+    assert_not order.valid?(:customer)
     assert_includes order.errors[:haul], 'is closed for orders'
   end
 
-  test 'cannot be changed after the close time' do
+  test 'a Customer cannot change their order after the Cutoff' do
     order = orders(:alice_closed)
+    order.assign_attributes(order_lines_attributes: [{ id: order_lines(:alice_melon).id, quantity: 2 }])
 
-    assert_not order.update(order_lines_attributes: [{ id: order_lines(:alice_melon).id, quantity: 2 }])
+    assert_not order.save_as_customer
     assert_equal 1, order_lines(:alice_melon).reload.quantity
   end
 

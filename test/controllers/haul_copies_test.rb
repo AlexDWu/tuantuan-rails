@@ -28,7 +28,7 @@ class HaulCopiesTest < ActionDispatch::IntegrationTest
     sign_in_as users(:jenny)
 
     post hauler_hauls_path(@hauler), params: { haul: {
-      name: 'This Saturday', close_time: 7.days.from_now, copied_from_id: @source.id
+      name: 'This Saturday', cutoff: 7.days.from_now, copied_from_id: @source.id
     } }
 
     copy = @hauler.hauls.find_by!(name: 'This Saturday')
@@ -56,7 +56,7 @@ class HaulCopiesTest < ActionDispatch::IntegrationTest
     sign_in_as users(:jenny)
 
     post hauler_hauls_path(@hauler), params: { haul: {
-      name: 'This Saturday', close_time: 7.days.from_now, copied_from_id: @source.id
+      name: 'This Saturday', cutoff: 7.days.from_now, copied_from_id: @source.id
     } }
 
     copy = @hauler.hauls.find_by!(name: 'This Saturday')
@@ -72,7 +72,7 @@ class HaulCopiesTest < ActionDispatch::IntegrationTest
   test 'deleting the source Haul leaves the copy and its photos alone' do
     sign_in_as users(:jenny)
     post hauler_hauls_path(@hauler), params: { haul: {
-      name: 'This Saturday', close_time: 7.days.from_now, copied_from_id: @source.id
+      name: 'This Saturday', cutoff: 7.days.from_now, copied_from_id: @source.id
     } }
     copy = @hauler.hauls.find_by!(name: 'This Saturday')
 
@@ -90,7 +90,7 @@ class HaulCopiesTest < ActionDispatch::IntegrationTest
     sign_in_as users(:jenny)
 
     post hauler_hauls_path(@hauler), params: { haul: {
-      name: 'Fresh start', close_time: 7.days.from_now, copied_from_id: ''
+      name: 'Fresh start', cutoff: 7.days.from_now, copied_from_id: ''
     } }
 
     haul = @hauler.hauls.find_by!(name: 'Fresh start')
@@ -104,7 +104,7 @@ class HaulCopiesTest < ActionDispatch::IntegrationTest
     sign_in_as users(:jenny)
 
     assert_no_difference %w[Haul.count Product.count Size.count] do
-      post hauler_hauls_path(@hauler), params: { haul: { name: 'ab', close_time: 7.days.from_now,
+      post hauler_hauls_path(@hauler), params: { haul: { name: 'ab', cutoff: 7.days.from_now,
                                                          copied_from_id: @source.id } }
     end
     assert_response :unprocessable_content
@@ -125,12 +125,12 @@ class HaulCopiesTest < ActionDispatch::IntegrationTest
   test 'cannot copy another Hauler’s Haul' do
     other = Hauler.start(owner: users(:alice), name: 'Alice’s Farm', link_name: 'alice-farm')
     other.save!
-    secret = other.hauls.create!(name: 'Alice secret', close_time: 2.days.from_now)
+    secret = other.hauls.create!(name: 'Alice secret', cutoff: 2.days.from_now)
     sign_in_as users(:jenny)
 
     assert_no_difference -> { Haul.count } do
       post hauler_hauls_path(@hauler), params: { haul: {
-        name: 'Stolen', close_time: 7.days.from_now, copied_from_id: secret.id
+        name: 'Stolen', cutoff: 7.days.from_now, copied_from_id: secret.id
       } }
     end
     assert_response :not_found

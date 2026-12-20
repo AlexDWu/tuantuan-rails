@@ -9,11 +9,11 @@ class HaulTest < ActiveSupport::TestCase
     assert_equal haul, Haul.from_sqid(haul.sqid)
   end
 
-  test 'requires a name and close time' do
+  test 'requires a name and Cutoff' do
     haul = Haul.new(hauler: haulers(:jenny))
 
     assert_not haul.valid?
     assert_includes haul.errors.attribute_names, :name
-    assert_includes haul.errors.attribute_names, :close_time
+    assert_includes haul.errors.attribute_names, :cutoff
   end
 end

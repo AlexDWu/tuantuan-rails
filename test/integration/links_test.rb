@@ -123,7 +123,7 @@ class LinksTest < ActionDispatch::IntegrationTest
   test 'a new Haul gets a link name from its name, numbered if the Hauler already has it' do
     sign_in_as users(:jenny)
     2.times do
-      post hauler_hauls_path(haulers(:jenny)), params: { haul: { name: 'Farm produce', close_time: 2.days.from_now } }
+      post hauler_hauls_path(haulers(:jenny)), params: { haul: { name: 'Farm produce', cutoff: 2.days.from_now } }
     end
 
     assert_equal %w[farm-produce farm-produce-2 farm-produce-3],
@@ -135,7 +135,7 @@ class LinksTest < ActionDispatch::IntegrationTest
 
     assert_no_difference -> { Haul.count } do
       post hauler_hauls_path(haulers(:jenny)),
-           params: { haul: { name: 'Another', link_name: 'midweek-persimmons', close_time: 2.days.from_now } }
+           params: { haul: { name: 'Another', link_name: 'midweek-persimmons', cutoff: 2.days.from_now } }
     end
     assert_response :unprocessable_content
     assert_select 'p', text: 'Link name has already been taken'
@@ -146,7 +146,7 @@ class LinksTest < ActionDispatch::IntegrationTest
 
     assert_difference -> { bobs.hauls.count } do
       post hauler_hauls_path(bobs),
-           params: { haul: { name: 'Midweek', link_name: 'midweek-persimmons', close_time: 2.days.from_now } }
+           params: { haul: { name: 'Midweek', link_name: 'midweek-persimmons', cutoff: 2.days.from_now } }
     end
   end
 
@@ -155,7 +155,7 @@ class LinksTest < ActionDispatch::IntegrationTest
 
     assert_no_difference -> { Haul.count } do
       post hauler_hauls_path(haulers(:jenny)),
-           params: { haul: { name: 'Join us', link_name: 'join', close_time: 2.days.from_now } }
+           params: { haul: { name: 'Join us', link_name: 'join', cutoff: 2.days.from_now } }
     end
     assert_select 'p', text: 'Link name is reserved'
   end

@@ -16,7 +16,7 @@ class LinksController < ApplicationController
     return redirect_to haul_link_path(haul_from_sqid) if @hauler.nil?
     return redirect_to hauler_link_path(@hauler) if @hauler.link_name != params[:hauler_link_name]
 
-    @hauls = @hauler.hauls.accepting_orders.order(:close_time) if allowed_to?(:see_products?, @hauler)
+    @hauls = @hauler.hauls.accepting_orders.order(:cutoff) if allowed_to?(:see_products?, @hauler)
   end
 
   def haul

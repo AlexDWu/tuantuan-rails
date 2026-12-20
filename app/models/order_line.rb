@@ -18,9 +18,22 @@ class OrderLine < ApplicationRecord
 
   before_validation :take_product_and_price_from_size
 
+  normalizes :note, with: ->(note) { note.strip.presence }
+
   # A Customer clearing the field means they want none.
   def quantity=(value)
     super(value.presence || 0)
+  end
+
+  # The unit price in dollars, as the Crew types it ("25" or "24.50").
+  def unit_price
+    unit_price_cents && format('%.2f', unit_price_cents / 100.0)
+  end
+
+  def unit_price=(dollars)
+    self.unit_price_cents = dollars.presence && (BigDecimal(dollars.to_s.delete('$, ')) * 100).round
+  rescue ArgumentError
+    self.unit_price_cents = nil
   end
 
   # How much of the Product this line uses.
@@ -29,18 +42,19 @@ class OrderLine < ApplicationRecord
   end
 
   def total_cents
-    (quantity * unit_price_cents).round
+    (quantity * unit_price_cents.to_i).round
   end
 
   private
 
   # The price is copied once, when the line is first ordered, so later price
-  # changes don't alter Orders already placed.
+  # changes don't alter Orders already placed. The Crew can give a new line
+  # a price of their own.
   def take_product_and_price_from_size
     return if size.nil?
 
     self.product ||= size.product
-    self.unit_price_cents = size.price_cents if new_record?
+    self.unit_price_cents = size.price_cents if new_record? && !unit_price_cents_changed?
   end
 
   def product_belongs_to_order_haul

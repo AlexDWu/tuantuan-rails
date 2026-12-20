@@ -3,7 +3,10 @@
   <% @orders.each do |order| %>
     <li class="card p-3 flex flex-col gap-2">
       <div class="flex flex-row items-center justify-between gap-2">
-        <div><%= order.haul.name %></div>
+        <div>
+          <div><%= order.haul.name %></div>
+          <%= render 'changed_by_crew', order: %>
+        </div>
         <div class="flex flex-row items-center gap-3">
           <strong><%= money(order.total_cents) %></strong>
           <%= link_to "Edit", edit_order_path(order) %>
