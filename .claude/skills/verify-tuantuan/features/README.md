@@ -47,3 +47,4 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Haul setup](./haul-setup.md): a Hauler creates a Haul, adds Products with Sizes and prices (with a limit and a photo), and opens it for orders.
 - [Ordering through a shared link](./ordering.md): a new Customer opens a Haul's link, signs in with a code, orders a full box and a half box with a live total, changes the order, and is refused on draft and closed Hauls.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table (a column per Size, plus totals), and a Customer's My Orders list.
+- [Shopping list](./shopping-list.md): the Crew's per-Haul totals of each Product in Product units (two half boxes make one box); Customers get a 404.

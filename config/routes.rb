@@ -18,6 +18,7 @@ Rails.application.routes.draw do
     patch :open, on: :member
     resources :products, only: %i[create edit update destroy]
     resources :orders, only: [:index]
+    resource :shopping_list, only: :show
   end
 
   resources :orders
