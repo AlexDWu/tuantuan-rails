@@ -38,7 +38,7 @@ class ProductsController < ApplicationController
 
   def set_haul
     @haul = Haul.find(params.expect(:haul_id))
-    raise ActionController::RoutingError, 'Not Found' if @haul.user != current_user
+    authorize! :manage_hauls?, @haul.hauler
   end
 
   def set_product

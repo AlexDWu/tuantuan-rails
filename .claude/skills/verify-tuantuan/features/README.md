@@ -10,10 +10,12 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 | Haul | Status | Cutoff | Products (limit): Sizes | Orders |
 |---|---|---|---|---|
 | Farm produce | open | launch + 3 days | Bok choy (10): Bunch $3. Eggs (3): Dozen $6.50. Lychees (4 boxes): Full box $45 (uses 1), Half box $25 (uses 0.5) | alice: 2 Bunch, 1 Dozen ($12.50). bob: 4 Bunch, 1 Full box, 1 Half box ($82.00), no Eggs line (Eggs was added after he ordered). |
+| Midweek persimmons | open | launch + 1 day | none | none |
 | Next week's market | draft | launch + 10 days | Honey (no limit): Jar $12 | none |
 | Last week's market | open | launch − 1 day (closed) | Melon (2): Whole $8 | alice: 1 Whole |
 
-- Seed people: Jenny `+14155550101` owns all three Hauls; Alice `+14155550102` and Bob `+14155550103` are Customers. Everyone signs in with the fixed code `123456`. Request rate limits are raised to 1000 an hour in development, so journeys can sign in as often as they need.
+- Seed Hauler: “Jenny’s Gilroy Haul” (link name `jenny`), with Jenny as its Owner and only Crew member. Every seeded Haul belongs to it.
+- Seed people: Jenny `+14155550101` is the Owner; Alice `+14155550102` and Bob `+14155550103` are Customers. Everyone signs in with the fixed code `123456`. Request rate limits are raised to 1000 an hour in development, so journeys can sign in as often as they need.
 - Journeys add records (new users, a Haul, an order) but don't change the seeded rows other journeys read, so the journeys can run in any order on one run. For a clean slate, stop and launch a new run.
 
 ## Driving conventions
@@ -33,7 +35,7 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 
 - **Input stops reaching the page after a few Turbo swaps.** After about 3-5 Turbo navigations in one browser, Chrome stops delivering synthetic clicks and keystrokes to the page. Nothing reaches the document (not even `pointerdown`), whether through WebDriver or raw DevTools `Input` events. Scripts, `Turbo.visit` and DOM-dispatched events still work, and Turbo is idle. Seen in headless Chrome 155 and 159 and in a visible Chrome 159 window. Chrome 150 timed out talking to the renderer instead. Never seen with Turbo's JavaScript blocked. It isn't known whether a person's real mouse is affected; check by hand before treating it as a product bug. `nav`, `fill_in` and `click_on` detect the loss, switch to DOM events for the rest of that journey, and log a `WARN`. So the first few steps of each journey use real input, and later steps may not.
 - **Turbo swaps pages asynchronously.** Reading or clicking straight after a click can hit the previous page. Haul pages all have an `Order Form` link, so the old page's link looks valid. `nav` waits for the destination.
-- **Proof of sign-in is `Signed in as <name>`.** It shows at the top of every page for a signed-in person who has a name. The footer (`My Hauls`, `My Orders`, `Log Out`) shows only when signed in. A partial match on `Orders` can resolve to `My Orders` if the haul page hasn't loaded yet.
+- **Proof of sign-in is `Signed in as <name>`.** It shows at the top of every page for a signed-in person who has a name. The footer (`My Haulers`, `My Orders`, `Log Out`) shows only when signed in. A partial match on `Orders` can resolve to `My Orders` if the haul page hasn't loaded yet.
 - **Quantity fields have `step=1`.** The browser refuses part of a Size, so the whole-number rule and the Product limit are proven by request tests; the form shows "<n> left" for limited Products.
 - **Non-image uploads show as a download link** named after the file, not a thumbnail. Journeys only upload a PNG; not driven yet.
 - **Shared with your dev setup:** `log/development.log` and the Tailwind build in `app/assets/builds/`. Everything else is per run.
@@ -41,6 +43,7 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 ## Features
 
 - [Sign in](./sign-in.md): phone number and texted code (fixed code `123456` here), a bad number, a wrong code, Log Out, and a first sign-in that asks for a name.
+- [Hauler setup](./hauler-setup.md): a person starts a Hauler (taken and reserved link names refused), becomes its Owner, and creates a Haul under it; someone not on the Crew gets a 404.
 - [Haul setup](./haul-setup.md): a Hauler creates a Haul, adds Products with Sizes and prices (with a limit and a photo), and opens it for orders.
 - [Ordering through a shared link](./ordering.md): a new Customer opens a Haul's link, signs in with a code, orders a full box and a half box with a live total, changes the order, and is refused on draft and closed Hauls.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table (a column per Size, plus totals), and a Customer's My Orders list.

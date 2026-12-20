@@ -8,7 +8,8 @@ customer_phone = format('+1415%07d', (Time.now.to_i + 1) % 10_000_000)
 links = {}
 sign_in_as 'jenny'
 ["Farm produce", "Next week's market", "Last week's market"].each do |haul|
-  nav 'My Hauls', heading: 'Hauls'
+  nav 'My Haulers', heading: 'My Haulers'
+  nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
   nav haul, heading: haul
   links[haul] = URI(find_link('Order Form')[:href]).path
 end

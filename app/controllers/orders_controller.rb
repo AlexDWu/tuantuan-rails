@@ -38,9 +38,10 @@ class OrdersController < ApplicationController
 
   private
 
-  # A Hauler viewing the orders for one of their hauls
+  # The Crew viewing the orders for one of their Hauler's hauls
   def haul_orders
-    @haul = current_user.hauls.find(params.expect(:haul_id))
+    @haul = Haul.find(params.expect(:haul_id))
+    authorize! :manage_hauls?, @haul.hauler
     @sizes = Size.joins(:product).where(products: { haul_id: @haul.id }).includes(:product).order(:product_id, :id)
     @orders = @haul.orders.includes(:user, :order_lines)
     render :haul_orders

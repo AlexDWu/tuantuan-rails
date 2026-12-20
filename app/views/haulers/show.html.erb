@@ -1,0 +1,22 @@
+<div class="mx-auto max-w-sm">
+  <h1 class="text-2xl font-bold"><%= @hauler.name %></h1>
+  <p class="text-sm text-gray-600 mb-4">/<%= @hauler.link_name %> · Owner: <%= @hauler.owner&.name %></p>
+
+  <%= link_to "New Haul", new_hauler_haul_path(@hauler), class: "btn-primary block text-center text-lg mb-6 no-underline visited:text-white hover:text-white" %>
+
+  <h2 class="text-xl font-bold mb-2">Hauls</h2>
+  <% if @hauls.any? %>
+    <ul class="space-y-2">
+      <% @hauls.each do |haul| %>
+        <li class="card p-3">
+          <%= link_to haul.name, haul, class: "text-lg font-medium" %>
+          <p class="text-sm text-gray-600">
+            <%= haul.status.capitalize %> · Cutoff <%= l haul.close_time, format: :short %>
+          </p>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-gray-700">No Hauls yet.</p>
+  <% end %>
+</div>

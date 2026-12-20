@@ -17,7 +17,7 @@ The dev server uses the fake code sender: it texts nothing and accepts only the 
 
 ## How to get to it (user POV)
 
-- Open any page while signed out, e.g. `/hauls` or a shared Haul link. Or go to `/session/new`.
+- Open any page while signed out, e.g. `/haulers` or a shared Haul link. Or go to `/session/new`.
 - Use `Log Out` in the footer.
 
 ## Driving it with verify-tuantuan
@@ -26,11 +26,11 @@ Preconditions:
 
 - A launched run with a passing doctor. Seed people: Jenny `+14155550101`, Alice `+14155550102`, Bob `+14155550103`.
 
-- **Redirect.** `visit '/hauls'` while signed out. The sign-in page shows.
+- **Redirect.** `visit '/haulers'` while signed out. The sign-in page shows.
 - **Bad number.** Fill `Phone number` with `call me`, then `nav 'Text me a code', text: 'Enter a valid phone number'`.
 - **Code page.** Fill `Phone number` with `(415) 555-0101`, then `nav 'Text me a code', heading: 'Enter your code'`. The page says `We texted a code to +14155550101`.
 - **Wrong code.** Fill `Code` with `000000`, then `nav 'Sign in', text: 'That code didn’t work'`.
-- **Sign in.** Fill `Code` with `FIXED_CODE`, then `nav 'Sign in', heading: 'Hauls'`. The page shows `Signed in as Jenny` and the path is `/hauls`.
+- **Sign in.** Fill `Code` with `FIXED_CODE`, then `nav 'Sign in', heading: 'My Haulers'`. The page shows `Signed in as Jenny` and the path is `/haulers`.
 - **Log out.** `accept_confirm { click_on 'Log Out' }`. The sign-in page returns.
 - **Helper.** `sign_in_as 'alice'` shows `Signed in as Alice`.
 - **First sign-in.** With a new number, go through the code page, then `nav 'Sign in', heading: 'Your name'`, fill `Name`, `nav 'Save', text: 'Signed in as <name>'`. (`sign_in_as '<number>', name: '<name>'` does the same.)

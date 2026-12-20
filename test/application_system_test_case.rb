@@ -23,7 +23,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   # to someone else:
   #
   #   sign_in_as users(:jenny)
-  #   visit hauls_path
+  #   visit haulers_path
   def sign_in_as(user)
     Capybara.reset_session!
     visit new_session_path

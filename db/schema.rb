@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_000100) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -39,14 +39,33 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000000) do
     t.index ["blob_id", "variation_digest"], name: "index_active_storage_variant_records_uniqueness", unique: true
   end
 
+  create_table "crew_memberships", force: :cascade do |t|
+    t.integer "hauler_id", null: false
+    t.integer "user_id", null: false
+    t.string "role", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hauler_id", "user_id"], name: "index_crew_memberships_on_hauler_id_and_user_id", unique: true
+    t.index ["hauler_id"], name: "index_crew_memberships_one_owner_per_hauler", unique: true, where: "role = 'owner'"
+    t.index ["user_id"], name: "index_crew_memberships_on_user_id"
+  end
+
+  create_table "haulers", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "link_name", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["link_name"], name: "index_haulers_on_link_name", unique: true
+  end
+
   create_table "hauls", force: :cascade do |t|
     t.string "name"
     t.datetime "close_time"
     t.string "status"
-    t.integer "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["user_id"], name: "index_hauls_on_user_id"
+    t.integer "hauler_id", null: false
+    t.index ["hauler_id"], name: "index_hauls_on_hauler_id"
   end
 
   create_table "identities", force: :cascade do |t|
@@ -120,7 +139,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_000000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
-  add_foreign_key "hauls", "users"
+  add_foreign_key "crew_memberships", "haulers"
+  add_foreign_key "crew_memberships", "users"
+  add_foreign_key "hauls", "haulers"
   add_foreign_key "identities", "users"
   add_foreign_key "order_lines", "orders"
   add_foreign_key "order_lines", "products"

@@ -5,6 +5,7 @@ name = "Verify haul #{Time.now.strftime('%H%M%S')}"
 close = Time.now + (3 * 24 * 3600)
 
 sign_in_as 'jenny'
+nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
 nav 'New Haul', heading: 'New Haul'
 fill_in 'Name', with: 'ab'
 fill_in 'Close time', with: close

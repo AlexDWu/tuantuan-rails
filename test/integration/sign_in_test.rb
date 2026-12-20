@@ -6,7 +6,7 @@ require 'test_helper'
 # In tests the code sender is the fake, which accepts only the fixed code.
 class SignInTest < ActionDispatch::IntegrationTest
   test 'a signed-out visit is sent to sign in, then back where it started' do
-    get hauls_path
+    get haulers_path
 
     assert_redirected_to new_session_path
 
@@ -19,7 +19,7 @@ class SignInTest < ActionDispatch::IntegrationTest
 
     post session_path, params: { code: fixed_code }
 
-    assert_redirected_to hauls_url
+    assert_redirected_to haulers_url
     follow_redirect!
 
     assert_select 'p', text: /Signed in as Jenny/
@@ -32,7 +32,7 @@ class SignInTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
     assert_select 'p', text: /didn.t work/
 
-    get hauls_path
+    get haulers_path
 
     assert_redirected_to new_session_path
   end
@@ -61,7 +61,7 @@ class SignInTest < ActionDispatch::IntegrationTest
     assert_redirected_to edit_profile_path
 
     # Every page asks for the name until it's given.
-    get hauls_path
+    get haulers_path
 
     assert_redirected_to edit_profile_path
 
@@ -99,7 +99,7 @@ class SignInTest < ActionDispatch::IntegrationTest
 
     assert_redirected_to new_session_path
 
-    get hauls_path
+    get haulers_path
 
     assert_redirected_to new_session_path
   end

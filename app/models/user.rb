@@ -5,7 +5,8 @@
 class User < ApplicationRecord
   has_many :identities, dependent: :destroy
   has_many :sessions, dependent: :destroy
-  has_many :hauls
+  has_many :crew_memberships, dependent: :destroy
+  has_many :haulers, through: :crew_memberships
   has_many :orders
 
   validates :phone, presence: true, uniqueness: true, format: { with: PhoneNumber::E164 }
