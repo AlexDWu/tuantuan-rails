@@ -1,0 +1,35 @@
+bok_choy_bunch:
+  product: bok_choy
+  name: Bunch
+  price_cents: 300
+  units: 1
+
+eggs_dozen:
+  product: eggs
+  name: Dozen
+  price_cents: 650
+  units: 1
+
+lychees_full_box:
+  product: lychees
+  name: Full box
+  price_cents: 4500
+  units: 1
+
+lychees_half_box:
+  product: lychees
+  name: Half box
+  price_cents: 2500
+  units: 0.5
+
+honey_jar:
+  product: honey
+  name: Jar
+  price_cents: 1200
+  units: 1
+
+melon_whole:
+  product: melon
+  name: Whole
+  price_cents: 800
+  units: 1

@@ -1,6 +1,6 @@
 ---
 name: verify-tuantuan
-description: Drive the Tuantuan Rails web app in a real browser against an isolated, seeded dev server and capture proof (screenshots, page text, database state) that a user-facing change works. Use to verify or reproduce behaviour of sign-in, Hauls, Items, ordering through a shared link, or the Hauler's orders table, or whenever a PR needs evidence that it works in the running app.
+description: Drive the Tuantuan Rails web app in a real browser against an isolated, seeded dev server and capture proof (screenshots, page text, database state) that a user-facing change works. Use to verify or reproduce behaviour of sign-in, Hauls, Products and Sizes, ordering through a shared link, or the Hauler's orders table, or whenever a PR needs evidence that it works in the running app.
 ---
 
 # Verify Tuantuan
@@ -58,7 +58,7 @@ Each journey gets a fresh browser. `drive` exits 0 only if every journey passes.
 
 For a new or changed feature, copy the closest journey to a scratch file, edit it, drive it, and fold it back into `journeys/` and the feature map when it's worth keeping. To check the database by hand, use `$V db 'print Haul.pluck(:name, :status).to_json'`.
 
-Prefer stable handles: link and button text, field labels, `<h1>` text, and the `.card` blocks that wrap each Item. Don't use coordinates or `nth`.
+Prefer stable handles: link and button text, field labels, `<h1>` text, and the `.card` blocks that wrap each Product. Don't use coordinates or `nth`.
 
 ## Evidence
 

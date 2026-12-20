@@ -6,7 +6,7 @@ class Haul < ApplicationRecord
 
   enum :status, { draft: 'draft', open: 'open' }, default: :draft, validate: true
 
-  has_many :items, dependent: :destroy
+  has_many :products, -> { order(:id) }, dependent: :destroy, inverse_of: :haul
   has_many :orders, dependent: :destroy
   belongs_to :user
 

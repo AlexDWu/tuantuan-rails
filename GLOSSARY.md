@@ -64,6 +64,10 @@ _Avoid_: Guest, prospect, lead
 One Customer's request for products from one Haul. A Customer has at most one Order per Haul.
 _Avoid_: Cart, purchase
 
+**Order line**:
+One Size of a Product and how many of it an Order wants, at the price the Size had when it was ordered. Customers order whole numbers of a Size. The Crew can add a custom line with no Size, at an amount and price they choose.
+_Avoid_: Item, line item, cart item
+
 **Pickup**:
 A time and place where a Hauler hands Orders to Customers, such as Saturday night at the usual spot. One Pickup can include Orders from several Hauls.
 _Avoid_: Drop-off, meetup, distribution

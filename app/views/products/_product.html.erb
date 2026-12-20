@@ -1,0 +1,27 @@
+<div class="card p-3 flex flex-col gap-2">
+  <div class="flex flex-row items-baseline justify-between gap-2">
+    <h3 class="text-lg font-bold"><%= product.name %></h3>
+    <% if product.limit %>
+      <span class="text-sm text-gray-600">limit <%= units(product.limit) %></span>
+    <% end %>
+  </div>
+
+  <ul class="divide-y">
+    <% product.sizes.each do |size| %>
+      <li class="flex flex-row justify-between py-1">
+        <span><%= size.name %> <span class="text-sm text-gray-600">(uses <%= units(size.units) %>)</span></span>
+        <span class="font-medium"><%= money(size.price_cents) %></span>
+      </li>
+    <% end %>
+  </ul>
+
+  <%= render "products/photos", product: %>
+
+  <p class="flex flex-row gap-4">
+    <%= link_to "Edit #{product.name}", edit_haul_product_path(product.haul, product) %>
+    <%= link_to "Delete #{product.name}", [product.haul, product], data: {
+                  turbo_method: :delete,
+                  turbo_confirm: "Are you sure?"
+                } %>
+  </p>
+</div>

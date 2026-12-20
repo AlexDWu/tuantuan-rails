@@ -2,51 +2,56 @@
 
 class OrdersController < ApplicationController
   def index
-    if params[:haul_id]
-      # A Hauler viewing the orders for one of their hauls
-      @haul = current_user.hauls.find(params.expect(:haul_id))
-      @items = @haul.items.order(:id)
-      @orders = @haul.orders.includes(:user, :item_orders)
-      render :haul_orders
-    else
-      @orders = current_user.orders.includes(haul: { items: { images_attachments: :blob } })
-    end
+    return haul_orders if params[:haul_id]
+
+    @orders = current_user.orders.includes(:order_lines, haul: { products: { images_attachments: :blob } })
   end
 
   def edit
     @order = current_user.orders.find(params.expect(:id))
-    @order.build_missing_item_orders
+    @order.build_missing_order_lines
   end
 
   def create
     @order = current_user.orders.build(create_params)
 
-    if @order.save
+    if @order.save_as_customer
       redirect_to edit_order_path(@order), notice: 'Order successfully created'
     else
       @haul = @order.haul
+      @order.build_missing_order_lines if @haul
       render 'hash/show', status: :unprocessable_content
     end
   end
 
   def update
     @order = current_user.orders.find(params.expect(:id))
+    @order.assign_attributes(update_params)
 
-    if @order.update(update_params)
+    if @order.save_as_customer
       redirect_to edit_order_path(@order), notice: 'Order successfully updated'
     else
+      @order.build_missing_order_lines
       render :edit, status: :unprocessable_content
     end
   end
 
   private
 
+  # A Hauler viewing the orders for one of their hauls
+  def haul_orders
+    @haul = current_user.hauls.find(params.expect(:haul_id))
+    @sizes = Size.joins(:product).where(products: { haul_id: @haul.id }).includes(:product).order(:product_id, :id)
+    @orders = @haul.orders.includes(:user, :order_lines)
+    render :haul_orders
+  end
+
   def create_params
-    params.expect(order: [:haul_id, { item_orders_attributes: [%i[quantity item_id]] }])
+    params.expect(order: [:haul_id, { order_lines_attributes: [%i[quantity size_id]] }])
   end
 
   # The haul can't change once an order exists.
   def update_params
-    params.expect(order: [{ item_orders_attributes: [%i[id quantity item_id]] }])
+    params.expect(order: [{ order_lines_attributes: [%i[id quantity size_id]] }])
   end
 end
