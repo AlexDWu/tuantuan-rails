@@ -1,6 +1,6 @@
 ---
 name: verify-tuantuan
-description: Drive the Tuantuan Rails web app in a real browser against an isolated, seeded dev server and capture proof (screenshots, page text, database state) that a user-facing change works. Use to verify or reproduce behaviour of sign-in, Haulers and their Crew, Hauls, Items, ordering through a shared link, or the Hauler's orders table, or whenever a PR needs evidence that it works in the running app.
+description: Drive the Tuantuan Rails web app in a real browser against an isolated, seeded dev server and capture proof (screenshots, page text, database state) that a user-facing change works. Use to verify or reproduce behaviour of sign-in, Haulers and their Crew, Hauls, Items, Hauler pages and Haul links (and their redirects), ordering through a shared link, or the Hauler's orders table, or whenever a PR needs evidence that it works in the running app.
 ---
 
 # Verify Tuantuan

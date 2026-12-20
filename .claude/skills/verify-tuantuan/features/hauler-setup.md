@@ -36,4 +36,4 @@ Steps (`journeys/hauler-setup.rb`):
 
 - The link name field has a `tuantuan.app/` prefix shown beside it. `fill_in 'Link name'` finds the input by its label.
 - The 404 page is `public/404.html`, rendered without the app layout, so there is no `Signed in as` header or footer on it.
-- `/<link_name>` itself (the public Hauler page) isn't built yet (#15). The Crew's page is `/haulers/:id`.
+- The Crew’s page is `/haulers/:id`. The page everyone sees is `/<link_name>`; see [Links](./links.md).

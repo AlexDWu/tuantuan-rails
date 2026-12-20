@@ -15,7 +15,7 @@ class OrderFlowTest < ApplicationSystemTestCase
     assert_text 'status: open'
 
     sign_in_as users(:bob)
-    visit "/#{haul.sqid}"
+    visit haul_link_path(haul)
     within('.card', text: 'Persimmons') { fill_in 'Quantity', with: 3 }
     within('.card', text: 'Honey') { fill_in 'Quantity', with: 1 }
     click_on 'Create Order'

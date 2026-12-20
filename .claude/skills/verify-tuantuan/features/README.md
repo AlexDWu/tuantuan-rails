@@ -34,7 +34,7 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 ## Gotchas
 
 - **Input stops reaching the page after a few Turbo swaps.** After about 3-5 Turbo navigations in one browser, Chrome stops delivering synthetic clicks and keystrokes to the page. Nothing reaches the document (not even `pointerdown`), whether through WebDriver or raw DevTools `Input` events. Scripts, `Turbo.visit` and DOM-dispatched events still work, and Turbo is idle. Seen in headless Chrome 155 and 159 and in a visible Chrome 159 window. Chrome 150 timed out talking to the renderer instead. Never seen with Turbo's JavaScript blocked. It isn't known whether a person's real mouse is affected; check by hand before treating it as a product bug. `nav`, `fill_in` and `click_on` detect the loss, switch to DOM events for the rest of that journey, and log a `WARN`. So the first few steps of each journey use real input, and later steps may not.
-- **Turbo swaps pages asynchronously.** Reading or clicking straight after a click can hit the previous page. Haul pages all have an `Order Form` link, so the old page's link looks valid. `nav` waits for the destination.
+- **Turbo swaps pages asynchronously.** Reading or clicking straight after a click can hit the previous page. Haul pages all have a `Haul link`, so the old page's link looks valid. `nav` waits for the destination.
 - **Proof of sign-in is `Signed in as <name>`.** It shows at the top of every page for a signed-in person who has a name. The footer (`My Haulers`, `My Orders`, `Log Out`) shows only when signed in. A partial match on `Orders` can resolve to `My Orders` if the haul page hasn't loaded yet.
 - **Quantity fields carry the Item's max as an HTML `max`.** The browser refuses to submit a value over it, so the server's limit check can't be reached by typing in the form.
 - **Non-image uploads will crash the page (product gap).** Item and order views fall back to `image_tag "placeholder.png"`, and that asset doesn't exist (`Propshaft::MissingAssetError`). Journeys only upload a PNG. Not driven yet.
@@ -46,4 +46,5 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Hauler setup](./hauler-setup.md): a person starts a Hauler (taken and reserved link names refused), becomes its Owner, and creates a Haul under it; someone not on the Crew gets a 404.
 - [Haul setup](./haul-setup.md): a Hauler creates a Haul, adds Items (with a limit and an image), and opens it for orders.
 - [Ordering through a shared link](./ordering.md): a new Customer opens a Haul's link, signs in with a code, places and changes an order, and is refused on draft and closed Hauls.
+- [Links](./links.md): a Hauler's page at `/<hauler>` listing open Hauls, Haul links at `/<hauler>/<haul>`, the closed-Haul page, old `/<sqid>` short links, and renamed link names redirecting.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table, and a Customer's My Orders list.

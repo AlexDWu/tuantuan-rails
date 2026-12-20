@@ -1,6 +1,11 @@
 <div class="mx-auto max-w-sm">
   <h1 class="text-2xl font-bold"><%= @hauler.name %></h1>
-  <p class="text-sm text-gray-600 mb-4">/<%= @hauler.link_name %> · Owner: <%= @hauler.owner&.name %></p>
+  <p class="text-sm text-gray-600 mb-4">
+    <%= link_to "/#{@hauler.link_name}", hauler_link_path(@hauler) %> · Owner: <%= @hauler.owner&.name %>
+    <% if allowed_to?(:edit_hauler?, @hauler) %>
+      · <%= link_to "Edit", edit_hauler_path(@hauler) %>
+    <% end %>
+  </p>
 
   <%= link_to "New Haul", new_hauler_haul_path(@hauler), class: "btn-primary block text-center text-lg mb-6 no-underline visited:text-white hover:text-white" %>
 

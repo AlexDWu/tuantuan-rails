@@ -16,13 +16,10 @@ class Hauler < ApplicationRecord
   has_many :crew, through: :crew_memberships, source: :user
   has_many :hauls, dependent: :destroy
 
-  normalizes :link_name, with: ->(link_name) { link_name.strip.downcase }
+  include LinkNamed
 
   validates :name, presence: true, length: { maximum: 60 }
-  validates :link_name, presence: true, length: { in: 2..30 }, uniqueness: true,
-                        format: { with: /\A[a-z0-9]+(-[a-z0-9]+)*\z/,
-                                  message: 'can only use letters, numbers and single hyphens' },
-                        exclusion: { in: RESERVED_LINK_NAMES, message: 'is reserved' }
+  validates :link_name, uniqueness: true, exclusion: { in: RESERVED_LINK_NAMES, message: 'is reserved' }
   validate :exactly_one_owner
 
   # Starts a Hauler with `owner` as its Owner. Unsaved, so the caller can
@@ -38,6 +35,10 @@ class Hauler < ApplicationRecord
   def to_s = name
 
   private
+
+  def former_link_names_of_others
+    FormerLinkName.where.not(hauler_id: id)
+  end
 
   def exactly_one_owner
     errors.add(:base, 'must have exactly one Owner') unless crew_memberships.one?(&:owner?)

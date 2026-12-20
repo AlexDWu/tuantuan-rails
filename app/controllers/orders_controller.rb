@@ -26,7 +26,7 @@ class OrdersController < ApplicationController
       redirect_to edit_order_path(@order), notice: 'Order successfully created'
     else
       @haul = @order.haul
-      render 'hash/show', status: :unprocessable_content
+      render 'links/haul', status: :unprocessable_content
     end
   end
 

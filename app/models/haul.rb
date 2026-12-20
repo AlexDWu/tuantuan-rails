@@ -1,14 +1,28 @@
 # frozen_string_literal: true
 
 class Haul < ApplicationRecord
+  # Path segments under /<hauler> the app uses, such as the Join Link at
+  # /<hauler>/join/<token>.
+  RESERVED_LINK_NAMES = %w[join].freeze
+
+  belongs_to :hauler
+
+  include LinkNamed
+
   validates :name, presence: true, length: { minimum: 3 }
   validates :close_time, presence: true
+  validates :link_name, uniqueness: { scope: :hauler_id },
+                        exclusion: { in: RESERVED_LINK_NAMES, message: 'is reserved' }
 
   enum :status, { draft: 'draft', open: 'open' }, default: :draft, validate: true
 
   has_many :items, dependent: :destroy
   has_many :orders, dependent: :destroy
-  belongs_to :hauler
+
+  before_validation :default_link_name, on: :create
+
+  # Open and before the Cutoff: what a Hauler's page lists.
+  scope :accepting_orders, ->(at = Time.current) { open.where(close_time: at..) }
 
   def self.from_sqid(sqid)
     find(Sqids.new.decode(sqid).first)
@@ -24,5 +38,28 @@ class Haul < ApplicationRecord
 
   def accepting_orders?
     open? && !closed?
+  end
+
+  private
+
+  def former_link_names_of_others
+    FormerLinkName.joins(:haul).where(hauls: { hauler_id: }).where.not(haul_id: id)
+  end
+
+  # A Haul made without a link name gets one from its name, numbered if the
+  # Hauler already has it: "Saturday Haul" -> saturday-haul, saturday-haul-2.
+  def default_link_name
+    return if link_name.present? || hauler.nil?
+
+    base = name.to_s.parameterize.first(26).delete_suffix('-')
+    self.link_name = first_free_link_name(base) if base.present?
+  end
+
+  def first_free_link_name(base)
+    taken = hauler.hauls.where('link_name = ? OR link_name LIKE ?', base, "#{base}-%").pluck(:link_name)
+    candidate = base
+    number = 1
+    candidate = "#{base}-#{number += 1}" while taken.include?(candidate)
+    candidate
   end
 end
