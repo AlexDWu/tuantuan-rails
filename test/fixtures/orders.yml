@@ -1,10 +1,13 @@
+# Alice ordered first, then Bob: oldest first matters for a Shortfall.
 alice_produce:
   user: alice
   haul: produce
+  created_at: <%= 2.days.ago.to_fs(:db) %>
 
 bob_produce:
   user: bob
   haul: produce
+  created_at: <%= 1.day.ago.to_fs(:db) %>
 
 alice_closed:
   user: alice

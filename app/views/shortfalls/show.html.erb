@@ -1,0 +1,74 @@
+<%# Resolving a Shortfall: how much came, then who gets what (ADR 0003). %>
+<p class="text-sm text-gray-600"><%= link_to @haul.name, @haul %> · <%= link_to "Shopping list", haul_shopping_list_path(@haul) %></p>
+<h1 class="text-2xl font-bold">Short on <%= @product.name %></h1>
+<p class="mb-3 text-gray-700">
+  <%= units(@shortfall.ordered_units) %> ordered across <%= pluralize(@shortfall.orders.size, "Order") %>,
+  in <%= @product.name %>’s full units.
+</p>
+
+<% if @shortfall.errors.any? %>
+  <div class="rounded bg-red-50 p-2 mb-3 text-red-800" role="alert">
+    <% @shortfall.errors.full_messages.each do |message| %>
+      <p><%= message %></p>
+    <% end %>
+  </div>
+<% end %>
+
+<% if @shortfall.received.nil? || @shortfall.errors.include?(:received) %>
+  <%= form_with url: haul_product_shortfall_path(@haul, @product), method: :get, class: "flex flex-col gap-3" do |form| %>
+    <div>
+      <%= form.label :received, "How much #{@product.name} did you get?", class: "block font-medium" %>
+      <p class="text-sm text-gray-700">Enter 0 to cancel <%= @product.name %> from every Order.</p>
+      <%= form.number_field :received, value: params[:received], min: 0, step: "any", inputmode: "decimal", required: true,
+            class: "w-full rounded border-gray-300 text-right" %>
+    </div>
+    <%= form.submit "Share it out", class: "btn-primary" %>
+  <% end %>
+<% else %>
+  <%= form_with url: haul_product_shortfall_path(@haul, @product), method: :patch,
+        data: { controller: "shortfall", shortfall_received_value: @shortfall.received.to_s } do |form| %>
+    <%= form.hidden_field :received, value: @shortfall.received.to_s %>
+    <p class="mb-3">
+      You got <strong><%= units(@shortfall.received) %></strong>.
+      <%= link_to "Change", haul_product_shortfall_path(@haul, @product), class: "text-sm" %>
+    </p>
+    <p class="mb-2 text-sm text-gray-700">Suggested oldest Order first. Change or clear any amount; amounts are in full units.</p>
+
+    <ul class="flex flex-col gap-2">
+      <% @shortfall.orders.each do |order| %>
+        <% order.order_lines.select { |line| line.product_id == @product.id }.each do |line| %>
+          <%# Blank for nothing; what the Crew typed if it wasn't a number. %>
+          <% amount = @shortfall.allocation[line.id] %>
+          <% value = amount.is_a?(Numeric) ? (units(amount) if amount.nonzero?) : params.dig(:units, line.id.to_s) %>
+          <li class="allocation card flex flex-row items-center justify-between gap-3 p-3">
+            <div class="min-w-0">
+              <p>
+                <strong class="customer"><%= order.user.name %></strong>
+                <% if @shortfall.new_customer?(order.user) %>
+                  <span class="badge rounded bg-amber-100 px-1 text-xs font-semibold text-amber-900">New</span>
+                <% end %>
+              </p>
+              <p class="ordered"><%= line.size&.name || "Custom" %> × <%= units(line.quantity) %></p>
+              <p class="text-xs text-gray-600">Ordered <%= cutoff_time(order.created_at) %></p>
+            </div>
+            <div class="w-24 shrink-0">
+              <%= form.label "units[#{line.id}]", "#{order.user.name} gets", class: "block text-sm text-gray-700" %>
+              <%= form.number_field "units[#{line.id}]", value:,
+                    min: 0, step: "any", inputmode: "decimal", class: "w-full rounded border-gray-300 text-right",
+                    data: { shortfall_target: "amount", action: "input->shortfall#update" } %>
+            </div>
+          </li>
+        <% end %>
+      <% end %>
+    </ul>
+
+    <div class="sticky bottom-0 mt-3 flex flex-row items-center justify-between gap-2 border-t bg-white py-3">
+      <p class="text-lg" data-shortfall-target="summary">
+        Handed out <strong data-shortfall-target="count"><%= units(@shortfall.handed_out) %></strong>
+        of <%= units(@shortfall.received) %>
+        <span class="hidden text-red-700" data-shortfall-target="over">· more than you got</span>
+      </p>
+      <%= form.submit @shortfall.received.zero? ? "Cancel #{@product.name} from every Order" : "Save amounts", class: "btn-primary" %>
+    </div>
+  <% end %>
+<% end %>
