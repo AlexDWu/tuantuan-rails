@@ -6,17 +6,23 @@
     <%= link_to "Manage Hauls", hauler_path(@hauler), class: "btn-primary block text-center text-lg mb-6 no-underline visited:text-white hover:text-white" %>
   <% end %>
 
-  <h2 class="text-xl font-bold mb-2">Open Hauls</h2>
-  <% if @hauls.any? %>
-    <ul class="space-y-2">
-      <% @hauls.each do |haul| %>
-        <li>
-          <%= link_to haul.name, haul_link_path(haul), class: "card block p-3 text-lg font-medium" %>
-          <p class="px-3 pt-1 text-sm text-gray-600">Order by <%= l haul.close_time, format: :short %></p>
-        </li>
-      <% end %>
-    </ul>
-  <% else %>
-    <p class="text-gray-700">No Hauls are open right now. Check back soon.</p>
+  <% unless allowed_to?(:order_from?, @hauler) %>
+    <%= render "links/visitor_notice", hauler: @hauler %>
+  <% end %>
+
+  <% if allowed_to?(:see_products?, @hauler) %>
+    <h2 class="text-xl font-bold mb-2">Open Hauls</h2>
+    <% if @hauls.any? %>
+      <ul class="space-y-2">
+        <% @hauls.each do |haul| %>
+          <li>
+            <%= link_to haul.name, haul_link_path(haul), class: "card block p-3 text-lg font-medium" %>
+            <p class="px-3 pt-1 text-sm text-gray-600">Order by <%= l haul.close_time, format: :short %></p>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-gray-700">No Hauls are open right now. Check back soon.</p>
+    <% end %>
   <% end %>
 </div>

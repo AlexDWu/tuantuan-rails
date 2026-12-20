@@ -9,10 +9,12 @@ class OrdersController < ApplicationController
 
   def edit
     @order = current_user.orders.find(params.expect(:id))
+    authorize! :order_from?, @order.haul.hauler
     @order.build_missing_order_lines
   end
 
   def create
+    authorize! :order_from?, Haul.find(create_params[:haul_id]).hauler
     @order = current_user.orders.build(create_params)
 
     if @order.save_as_customer
@@ -26,6 +28,7 @@ class OrdersController < ApplicationController
 
   def update
     @order = current_user.orders.find(params.expect(:id))
+    authorize! :order_from?, @order.haul.hauler
     @order.assign_attributes(update_params)
 
     if @order.save_as_customer

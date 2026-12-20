@@ -17,10 +17,10 @@ class LinksTest < ActionDispatch::IntegrationTest
     assert_select 'a', text: "Last week's market", count: 0
   end
 
-  test 'a Hauler page needs sign-in' do
+  test 'a Hauler page opens signed out (what it shows is in VisitorsTest)' do
     get '/jenny'
 
-    assert_redirected_to new_session_path
+    assert_response :success
   end
 
   test 'an unknown link is not found' do

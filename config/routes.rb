@@ -18,6 +18,8 @@ Rails.application.routes.draw do
   # and deletes the Hauler (ADR 0005).
   resources :haulers, only: :destroy do
     resources :crew_memberships, only: %i[index create destroy], path: 'crew'
+    # The Crew resets the Join Link if it leaks (ADR 0006).
+    resource :join_link, only: :update
   end
 
   resources :hauls, except: %i[index new create] do
@@ -44,7 +46,9 @@ Rails.application.routes.draw do
   # page, and also catches old /<sqid> short links. Hauler::RESERVED_LINK_NAMES
   # keeps Haulers off the routes above.
   get ':hauler_link_name', to: 'links#hauler', as: :hauler_page
+  get ':hauler_link_name/join/:token', to: 'joins#show', as: :join_page
   get ':hauler_link_name/:haul_link_name', to: 'links#haul', as: :haul_page
   direct(:hauler_link) { |hauler| route_for(:hauler_page, hauler.link_name) }
   direct(:haul_link) { |haul| route_for(:haul_page, haul.hauler.link_name, haul.link_name) }
+  direct(:join_link) { |hauler| route_for(:join_page, hauler.link_name, hauler.join_token) }
 end

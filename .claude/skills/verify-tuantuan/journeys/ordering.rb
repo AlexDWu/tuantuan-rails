@@ -7,6 +7,9 @@ customer_phone = format('+1415%07d', (Time.now.to_i + 1) % 10_000_000)
 # The Hauler copies each shared link from the haul page, as they would to send it.
 links = {}
 sign_in_as 'jenny'
+nav 'My Haulers', heading: 'My Haulers'
+nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
+join_link = URI(find_field('Join Link').value).path
 ["Farm produce", "Next week's market", "Last week's market"].each do |haul|
   nav 'My Haulers', heading: 'My Haulers'
   nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
@@ -15,18 +18,20 @@ sign_in_as 'jenny'
 end
 log "shared links #{links}"
 
-# A new Customer opens the link signed out, signs in with a code, gives their
-# name, and lands back on the order form, all in the same tab.
+# Only Customers can order (#16), so a new person joins through the Join Link
+# first: opens it signed out, signs in with a code, gives their name, and is a
+# Customer, all in the same tab. Then they open the Haul link.
 Capybara.reset_sessions!
-visit links['Farm produce']
-expect_text 'Enter your phone number', 'the shared link asks a signed-out Customer to sign in'
+visit join_link
+expect_text 'Enter your phone number', 'the Join Link asks a signed-out person to sign in'
 fill_in 'Phone number', with: customer_phone
 nav 'Text me a code', heading: 'Enter your code'
 fill_in 'Code', with: FIXED_CODE
 nav 'Sign in', heading: 'Your name'
 fill_in 'Name', with: 'Dana'
-nav 'Save', text: 'Order by'
-expect_text 'Farm produce', 'after first sign-in the Customer is back on the Farm produce order form'
+nav 'Save', text: 'You’re a Customer of Jenny’s Gilroy Haul'
+visit links['Farm produce']
+expect_text 'Order by', 'the new Customer gets the Farm produce order form'
 snap 'order-form'
 
 expect_text 'Total $0.00', 'an empty order totals $0.00'

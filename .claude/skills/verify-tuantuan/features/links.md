@@ -1,6 +1,6 @@
 # Links
 
-Readable links (ADR 0002). Each Hauler has a page at `/<hauler>` listing its open Hauls (open and before the Cutoff). Each Haul has its own link at `/<hauler>/<haul>`, with a link name unique within its Hauler. Renaming a Hauler's or a Haul's link name keeps the old name, and the old link redirects (302) to the current one. Old `/<sqid>` short links redirect to the Haul's readable link. Until #16, any signed-in person can open these pages; a draft Haul's link is a 404 for anyone not on the Crew.
+Readable links (ADR 0002). Each Hauler has a page at `/<hauler>` listing its open Hauls (open and before the Cutoff). Each Haul has its own link at `/<hauler>/<haul>`, with a link name unique within its Hauler. Renaming a Hauler's or a Haul's link name keeps the old name, and the old link redirects (302) to the current one. Old `/<sqid>` short links redirect to the Haul's readable link. Anyone can open these pages, signed in or not; what a Visitor sees there is in [Joining](./joining.md). A draft Haul's link is a 404 for anyone not on the Crew.
 
 ## Sub-features
 
@@ -27,7 +27,7 @@ Steps (`journeys/links.rb`):
 - Read the sqid with `db("print Haul.find_by!(link_name: 'farm-produce').sqid.to_json")`, `visit "/#{sqid}"`, check the path is `/jenny/farm-produce`.
 - `visit '/jenny/last-week'`, check the closed text and Order, then `nav` the open-Hauls link back to `/jenny`.
 - `visit '/jenny/next-week'` and expect the 404 text.
-- As a new person: create a Hauler, create a Haul with `Link name` `join` (refused), then blank (derived), open it, rename the Haul on `Edit Haul`, then rename the Hauler on its `Edit` page.
+- As a new person: create a Hauler, create a Haul with `Link name` `join` (refused), then blank (derived), open it, rename the Haul on `Edit Haul`, then rename the Hauler on its `Edit` page, choosing `Products with prices` so Bob, a Visitor of the new Hauler, can see its Haul.
 - `sign_in_as 'bob'` and visit the old Hauler link and the old Hauler + old Haul link; both land on the current link.
 - `db` read-back of the Hauler's and Haul's former link names.
 

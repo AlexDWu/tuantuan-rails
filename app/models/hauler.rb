@@ -15,6 +15,15 @@ class Hauler < ApplicationRecord
   has_many :crew_memberships, dependent: :destroy
   has_many :crew, through: :crew_memberships, source: :user
   has_many :hauls, dependent: :destroy
+  has_many :customer_memberships, dependent: :destroy
+
+  # The Join Link's token (ADR 0006). Resetting it stops the old Join Link.
+  has_secure_token :join_token, length: 24
+
+  # What a Visitor sees on the Hauler's pages. Nobody but Customers and Crew
+  # ever sees the order form.
+  enum :visitor_view, { hidden: 'hidden', products: 'products', products_and_prices: 'products_and_prices' },
+       prefix: true, default: :hidden, validate: true
 
   include LinkNamed
 
@@ -30,6 +39,10 @@ class Hauler < ApplicationRecord
 
   def owner
     crew_memberships.find(&:owner?)&.user
+  end
+
+  def reset_join_link!
+    regenerate_join_token
   end
 
   def to_s = name

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_164016) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -50,6 +50,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
     t.index ["user_id"], name: "index_crew_memberships_on_user_id"
   end
 
+  create_table "customer_memberships", force: :cascade do |t|
+    t.integer "hauler_id", null: false
+    t.integer "user_id", null: false
+    t.string "status", default: "active", null: false
+    t.datetime "joined_at", null: false
+    t.integer "delivery_fee_cents"
+    t.text "delivery_address"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hauler_id", "user_id"], name: "index_customer_memberships_on_hauler_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_customer_memberships_on_user_id"
+  end
+
   create_table "haul_former_link_names", force: :cascade do |t|
     t.integer "haul_id", null: false
     t.string "link_name", null: false
@@ -72,6 +85,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
     t.string "link_name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "join_token", null: false
+    t.string "visitor_view", default: "hidden", null: false
+    t.index ["join_token"], name: "index_haulers_on_join_token", unique: true
     t.index ["link_name"], name: "index_haulers_on_link_name", unique: true
   end
 
@@ -160,6 +176,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_100000) do
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "crew_memberships", "haulers"
   add_foreign_key "crew_memberships", "users"
+  add_foreign_key "customer_memberships", "haulers"
+  add_foreign_key "customer_memberships", "users"
   add_foreign_key "haul_former_link_names", "hauls"
   add_foreign_key "hauler_former_link_names", "haulers"
   add_foreign_key "hauls", "haulers"

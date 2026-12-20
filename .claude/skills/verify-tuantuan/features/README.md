@@ -14,8 +14,8 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 | Next week's market | draft | launch + 10 days | Honey (no limit): Jar $12 | none |
 | Last week's market | open | launch − 1 day (closed) | Melon (2): Whole $8 | alice: 1 Whole |
 
-- Seed Hauler: “Jenny’s Gilroy Haul” (link name `jenny`), with Jenny as its Owner and her daughter Lily as Crew. Every seeded Haul belongs to it.
-- Seed people: Jenny `+14155550101` is the Owner; Lily `+14155550120` is Crew; Alice `+14155550102` and Bob `+14155550103` are Customers. Everyone signs in with the fixed code `123456`. Request rate limits are raised to 1000 an hour in development, so journeys can sign in as often as they need.
+- Seed Hauler: “Jenny’s Gilroy Haul” (link name `jenny`), with Jenny as its Owner and her daughter Lily as Crew. Every seeded Haul belongs to it. Visitors see nothing (`Nothing`); its Join Link is `/jenny/join/JennysJoinLinkToken123456` until a journey resets it.
+- Seed people: Jenny `+14155550101` is the Owner; Lily `+14155550120` is Crew; Alice `+14155550102` and Bob `+14155550103` are active Customers (Bob joined most recently); Ray `+14155550130` is a Removed Customer. Anyone else is a Visitor until they open the Join Link. Everyone signs in with the fixed code `123456`. Request rate limits are raised to 1000 an hour in development, so journeys can sign in as often as they need.
 - Journeys add records (new users, a Haul, an order) but don't change the seeded rows other journeys read, so the journeys can run in any order on one run. For a clean slate, stop and launch a new run.
 
 ## Driving conventions
@@ -46,7 +46,8 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Hauler setup](./hauler-setup.md): a person starts a Hauler (taken and reserved link names refused), becomes its Owner, and creates a Haul under it; someone not on the Crew gets a 404.
 - [Crew](./crew.md): the Owner adds her daughter to the Crew by phone number, the daughter signs in and edits a Haul, sees the Crew without Add or Remove, and loses access once the Owner removes her.
 - [Haul setup](./haul-setup.md): a Hauler creates a Haul, adds Products with Sizes and prices (with a limit and a photo), and opens it for orders.
-- [Ordering through a shared link](./ordering.md): a new Customer opens a Haul's link, signs in with a code, orders a full box and a half box with a live total, changes the order, and is refused on draft and closed Hauls.
+- [Joining and Visitors](./joining.md): the Join Link (join with a code, reset, a Removed Customer refused), and what Visitors see under each Visitor setting.
+- [Ordering through a shared link](./ordering.md): a new Customer joins through the Join Link, opens a Haul's link, signs in with a code, orders a full box and a half box with a live total, changes the order, and is refused on draft and closed Hauls.
 - [Links](./links.md): a Hauler's page at `/<hauler>` listing open Hauls, Haul links at `/<hauler>/<haul>`, the closed-Haul page, old `/<sqid>` short links, and renamed link names redirecting.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table (a column per Size, plus totals), and a Customer's My Orders list.
 - [Shopping list](./shopping-list.md): the Crew's per-Haul totals of each Product in Product units (two half boxes make one box); Customers get a 404.

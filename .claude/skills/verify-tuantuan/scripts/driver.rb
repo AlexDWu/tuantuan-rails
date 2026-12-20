@@ -65,7 +65,7 @@ class Journey
 
   # Seed people from test/fixtures/users.yml, by first name.
   SEED_PHONES = { 'jenny' => '+14155550101', 'alice' => '+14155550102', 'bob' => '+14155550103',
-                  'lily' => '+14155550120' }.freeze
+                  'lily' => '+14155550120', 'ray' => '+14155550130' }.freeze
   # The fake code sender's fixed code (config.x.sign_in_codes.fixed_code in config/environments/development.rb).
   FIXED_CODE = '123456'
 
@@ -145,6 +145,23 @@ class Journey
     field
   end
   
+  # Picks a radio button or checkbox by its label, then checks it took; falls back like fill_in.
+  def choose(locator)
+    field = find(:radio_button, locator, visible: :all)
+    unless @dom_input
+      field.click
+      return field if field.checked?
+
+      input_lost!("choosing #{locator.inspect}")
+    end
+    execute_script(<<~JS, field)
+      arguments[0].checked = true;
+      arguments[0].dispatchEvent(new Event("change", { bubbles: true }));
+    JS
+    log "WARN DOM choice on #{locator.inspect}"
+    field
+  end
+
   # A click that doesn't navigate (e.g. inside accept_confirm). Falls back like nav once input is lost.
   def click_on(locator, **options)
     element = find(:link_or_button, locator, **options)

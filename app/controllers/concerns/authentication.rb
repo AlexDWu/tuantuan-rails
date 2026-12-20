@@ -21,6 +21,13 @@ module Authentication
       skip_before_action(:require_name, **)
     end
 
+    # Pages anyone can open, such as a Hauler's page, which show more to
+    # someone signed in. A signed-in person still has to give their name.
+    def allow_signed_out_access(**)
+      skip_before_action(:require_authentication, **)
+      prepend_before_action(:resume_session, **)
+    end
+
     def allow_nameless_access(**)
       skip_before_action(:require_name, **)
     end

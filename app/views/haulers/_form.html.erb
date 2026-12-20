@@ -26,5 +26,14 @@
       <p class="mt-1 text-red-800"><%= message %></p>
     <% end %>
   </div>
+  <fieldset>
+    <legend class="block font-medium mb-1">What Visitors see</legend>
+    <p class="text-sm text-gray-600 mb-2">Visitors are people who aren’t your Customers yet. They can never order.</p>
+    <% { "hidden" => "Nothing", "products" => "Products without prices", "products_and_prices" => "Products with prices" }.each do |value, label| %>
+      <label class="flex items-center gap-2 py-1 text-lg">
+        <%= form.radio_button :visitor_view, value %> <%= label %>
+      </label>
+    <% end %>
+  </fieldset>
   <%= form.submit @hauler.new_record? ? "Create Hauler" : "Save", class: "btn-primary w-full text-lg" %>
 <% end %>

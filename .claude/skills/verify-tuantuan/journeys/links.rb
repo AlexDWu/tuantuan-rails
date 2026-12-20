@@ -73,6 +73,7 @@ snap 'haul-renamed'
 nav hauler_name, heading: hauler_name
 nav 'Edit', heading: "Edit #{hauler_name}"
 fill_in 'Link name', with: new_link_name
+choose 'Products with prices' # Bob is only a Visitor here; this lets him see the Haul below
 nav 'Save', text: 'Old links keep working'
 snap 'hauler-renamed'
 
