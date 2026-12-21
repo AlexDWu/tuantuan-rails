@@ -68,7 +68,7 @@ class PacificTimeTest < ActionDispatch::IntegrationTest
                                          unit_price_cents: 800 }]).then { assert it.save_as_crew }
     sign_in_as users(:lily)
 
-    get hauler_hand_offs_path(haulers(:jenny))
+    get hauler_unpaid_path(haulers(:jenny))
 
     places = css_select('#owing .hand-off').map do |hand_off|
       [hand_off.at_css('.customer-name').text.squish.delete_suffix(' New'), hand_off.at_css('.pickup-name').text.squish]

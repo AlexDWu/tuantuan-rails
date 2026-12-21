@@ -34,9 +34,8 @@ Rails.application.routes.draw do
     end
     # The Crew's Delivery days, and each day's Deliveries to plan the drive.
     resources :deliveries, only: %i[index show], param: :date
-    # The Crew mark Hand-offs handed over and paid (ADR 0007). The index is
-    # every Hand-off still owing, from any week.
-    resources :hand_offs, only: :index, path: 'unpaid'
+    # The Unpaid list: every Hand-off still owing, from any week (ADR 0007).
+    get 'unpaid', to: 'hand_offs#unpaid', as: :unpaid
   end
 
   resources :hand_offs, only: [] do

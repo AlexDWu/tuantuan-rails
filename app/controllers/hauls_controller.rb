@@ -17,7 +17,7 @@ class HaulsController < ApplicationController
 
   def create
     source = source_haul(params.dig(:haul, :copied_from_id))
-    @haul = source ? source.copy(**haul_params) : @hauler.hauls.build(haul_params.merge(status: 'draft'))
+    @haul = source ? source.copy(**haul_params) : @hauler.hauls.build(haul_params.merge(status: :draft))
     @haul.pickups = offered_pickups if offered_pickups
 
     if @haul.save

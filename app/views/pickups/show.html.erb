@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-sm">
-  <p class="text-sm text-gray-600"><%= link_to "Pickups", hauler_pickups_path(@pickup.hauler) %> · <%= link_to "Unpaid", hauler_hand_offs_path(@pickup.hauler) %></p>
+  <p class="text-sm text-gray-600"><%= link_to "Pickups", hauler_pickups_path(@pickup.hauler) %> · <%= link_to "Unpaid", hauler_unpaid_path(@pickup.hauler) %></p>
   <h1 class="text-2xl font-bold"><%= @pickup.name %></h1>
   <p class="text-lg"><%= l @pickup.starts_at, format: :pickup %></p>
   <% if @pickup.address.present? %><p class="text-gray-700"><%= @pickup.address %></p><% end %>

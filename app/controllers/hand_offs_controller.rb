@@ -3,7 +3,7 @@
 # Saturday night for the Crew: mark Hand-offs handed over, and list every
 # Hand-off still owing money, from any week (ADR 0007).
 class HandOffsController < ApplicationController
-  def index
+  def unpaid
     @hauler = Hauler.find(params.expect(:hauler_id))
     authorize! :manage_hand_offs?, @hauler
     hand_offs = @hauler.hand_offs.includes(:user, :payments, pickup: :pickup_spot, orders: :order_lines).oldest_first

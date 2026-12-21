@@ -111,7 +111,7 @@ class HandingOverTest < ActionDispatch::IntegrationTest
     hand_offs(:bob_saturday).mark_paid!
     sign_in_as users(:lily)
 
-    get hauler_hand_offs_path(@hauler)
+    get hauler_unpaid_path(@hauler)
 
     assert_response :success
     owing = css_select('#owing .hand-off').map do |hand_off|
@@ -125,7 +125,7 @@ class HandingOverTest < ActionDispatch::IntegrationTest
   test 'only the Crew see the unpaid list and record Hand-offs' do
     sign_in_as users(:alice)
 
-    get hauler_hand_offs_path(@hauler)
+    get hauler_unpaid_path(@hauler)
 
     assert_response :not_found
     patch hand_over_hand_off_path(hand_offs(:alice_saturday))

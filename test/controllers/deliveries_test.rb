@@ -197,7 +197,7 @@ class DeliveriesTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     assert_select '.hand-off .hand-off-balance', text: 'Credit $5.00'
-    get hauler_hand_offs_path(haulers(:jenny))
+    get hauler_unpaid_path(haulers(:jenny))
 
     assert_select '#credit .hand-off', text: /Bob.*Delivery.*Credit \$5\.00/m
   end
@@ -205,7 +205,7 @@ class DeliveriesTest < ActionDispatch::IntegrationTest
   test 'the unpaid list and Handed over include Deliveries' do
     hand_off = deliver(users(:bob), hauls(:midweek), address: '3 Oak Ave')
     sign_in_as users(:lily)
-    get hauler_hand_offs_path(haulers(:jenny))
+    get hauler_unpaid_path(haulers(:jenny))
 
     assert_select '#owing .hand-off', text: /Bob.*Delivery.*Owes \$8\.00/m
     patch hand_over_hand_off_path(hand_off)
