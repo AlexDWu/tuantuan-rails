@@ -29,7 +29,10 @@ Rails.application.routes.draw do
 
   resources :hauls, except: %i[index new create] do
     patch :open, on: :member
-    resources :products, only: %i[create edit update destroy]
+    resources :products, only: %i[create edit update destroy] do
+      # Got less of a Product than was ordered: share out what came (ADR 0003).
+      resource :shortfall, only: %i[show update]
+    end
     # "Add from history": search the Hauler's past Products, bring one back.
     resources :past_products, only: %i[index create]
     resources :orders, only: [:index]
