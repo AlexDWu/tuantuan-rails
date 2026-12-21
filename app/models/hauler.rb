@@ -7,7 +7,7 @@ class Hauler < ApplicationRecord
   # First path segments the app uses or may use, so a Hauler's page can't
   # shadow them. test/models/hauler_test.rb checks every top-level route is here.
   RESERVED_LINK_NAMES = %w[
-    about account admin api app assets cable haulers hauls help join login logout
+    about account admin api app assets cable hand_offs haulers hauls help join login logout
     new orders pickup_spots pickups profile rails recede_historical_location refresh_historical_location
     resume_historical_location runs search session settings signin signup up
   ].freeze

@@ -33,6 +33,10 @@
         <p class="mt-2 flex flex-row justify-between text-lg">
           <span>Total</span><strong class="hand-off-total tabular-nums"><%= money(hand_off.total_cents) %></strong>
         </p>
+        <p class="flex flex-row justify-between gap-2 text-sm">
+          <%= render "hand_offs/balance", hand_off: %>
+          <% if hand_off.handed_over? %><span class="text-gray-700">Collected</span><% end %>
+        </p>
       </section>
     <% end %>
 

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_235000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -69,6 +69,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
     t.integer "pickup_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "handed_over_at"
     t.index ["hauler_id"], name: "index_hand_offs_on_hauler_id"
     t.index ["pickup_id", "user_id"], name: "index_hand_offs_on_pickup_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_hand_offs_on_user_id"
@@ -162,6 +163,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
     t.index ["user_id", "haul_id"], name: "index_orders_on_user_id_and_haul_id", unique: true
   end
 
+  create_table "payments", force: :cascade do |t|
+    t.integer "hand_off_id", null: false
+    t.integer "amount_cents", null: false
+    t.date "paid_on", null: false
+    t.string "method_note"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hand_off_id"], name: "index_payments_on_hand_off_id"
+  end
+
   create_table "pickup_spots", force: :cascade do |t|
     t.integer "hauler_id", null: false
     t.string "name", null: false
@@ -240,6 +251,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
   add_foreign_key "orders", "hand_offs"
   add_foreign_key "orders", "hauls"
   add_foreign_key "orders", "users"
+  add_foreign_key "payments", "hand_offs"
   add_foreign_key "pickup_spots", "haulers"
   add_foreign_key "pickups", "pickup_spots"
   add_foreign_key "products", "hauls"

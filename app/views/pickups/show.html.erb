@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-sm">
-  <p class="text-sm text-gray-600"><%= link_to "Pickups", hauler_pickups_path(@pickup.hauler) %></p>
+  <p class="text-sm text-gray-600"><%= link_to "Pickups", hauler_pickups_path(@pickup.hauler) %> · <%= link_to "Unpaid", hauler_hand_offs_path(@pickup.hauler) %></p>
   <h1 class="text-2xl font-bold"><%= @pickup.name %></h1>
   <p class="text-lg"><%= l @pickup.starts_at, format: :pickup %></p>
   <% if @pickup.address.present? %><p class="text-gray-700"><%= @pickup.address %></p><% end %>
@@ -18,7 +18,12 @@
     <% @hand_offs.each do |hand_off| %>
       <li class="hand-off card p-3">
         <div class="flex flex-row items-baseline justify-between gap-2">
-          <h2 class="customer-name text-lg font-bold"><%= hand_off.user.name.presence || hand_off.user.phone %></h2>
+          <h2 class="customer-name text-lg font-bold">
+            <%= hand_off.user.name.presence || hand_off.user.phone %>
+            <% if @new_customer_ids.include?(hand_off.user_id) %>
+              <span class="ml-1 rounded bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-800">New</span>
+            <% end %>
+          </h2>
           <strong class="hand-off-total text-lg tabular-nums"><%= money(hand_off.total_cents) %></strong>
         </div>
         <p class="text-sm text-gray-600"><%= hand_off.user.phone %></p>
@@ -30,6 +35,7 @@
             <%= render "pickups/order_lines", order: %>
           </div>
         <% end %>
+        <%= render "hand_offs/settle", hand_off: %>
       </li>
     <% end %>
   </ul>

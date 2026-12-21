@@ -1,6 +1,6 @@
 # Jenny's Customers. New Customer is worked out, not stored: an active Customer
-# with no Hand-off handed over yet. Until Hand-offs exist every active Customer
-# counts as new; `alice` is the long-standing one and `bob` the New one.
+# with no Hand-off handed over yet. `alice` collected last Saturday; `bob` has
+# never collected, so he is the New one.
 alice_jenny:
   hauler: jenny
   user: alice

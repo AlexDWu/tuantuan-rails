@@ -31,6 +31,15 @@ Rails.application.routes.draw do
     resources :pickups, only: %i[index create show], shallow: true do
       resource :packing_list, only: :show
     end
+    # The Crew mark Hand-offs handed over and paid (ADR 0007). The index is
+    # every Hand-off still owing, from any week.
+    resources :hand_offs, only: :index, path: 'unpaid'
+  end
+
+  resources :hand_offs, only: [] do
+    patch :hand_over, on: :member
+    # "Mark paid" records a Payment for the current balance.
+    resources :payments, only: :create
   end
 
   resources :hauls, except: %i[index new create] do

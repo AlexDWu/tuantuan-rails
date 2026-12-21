@@ -7,7 +7,7 @@ class OrdersController < ApplicationController
     # Orders going to the same Pickup are one Hand-off with one total. Orders
     # from before Hauls offered Pickups have no Hand-off.
     @hand_offs = current_user.hand_offs.joins(:pickup).order('pickups.starts_at DESC', :id)
-                             .includes(:hauler, pickup: :pickup_spot, orders: %i[order_lines haul])
+                             .includes(:hauler, :payments, pickup: :pickup_spot, orders: %i[order_lines haul])
     @other_orders = current_user.orders.where(hand_off: nil).includes(:order_lines, :haul)
   end
 

@@ -9,7 +9,9 @@ bob_saturday:
   user: bob
   pickup: saturday
 
+# Alice collected last Saturday, so she isn't a New Customer, and paid.
 alice_last_saturday:
   hauler: jenny
   user: alice
   pickup: last_saturday
+  handed_over_at: <%= 4.days.ago.to_fs(:db) %>
