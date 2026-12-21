@@ -4,6 +4,8 @@
 # Size had when it was ordered. The Size may be blank for a custom line added
 # by the Crew, whose quantity is then in Product units.
 class OrderLine < ApplicationRecord
+  include DollarAmount
+
   belongs_to :order
   belongs_to :product
   belongs_to :size, optional: true
@@ -25,16 +27,8 @@ class OrderLine < ApplicationRecord
     super(value.presence || 0)
   end
 
-  # The unit price in dollars, as the Crew types it ("25" or "24.50").
-  def unit_price
-    unit_price_cents && format('%.2f', unit_price_cents / 100.0)
-  end
-
-  def unit_price=(dollars)
-    self.unit_price_cents = dollars.presence && (BigDecimal(dollars.to_s.delete('$, ')) * 100).round
-  rescue ArgumentError
-    self.unit_price_cents = nil
-  end
+  # The unit price in dollars, as typed into forms ("25" or "24.50").
+  dollar_amount :unit_price
 
   # How much of the Product this line uses.
   def units
