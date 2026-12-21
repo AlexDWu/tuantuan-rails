@@ -4,6 +4,10 @@
 # limit caps how much can be ordered across every Order, in the Product's own
 # units (a half-box Size uses 0.5 of a box).
 class Product < ApplicationRecord
+  # Drives the photo field's accept list in products/_form. Listing HEIC there
+  # means iPhones upload it as-is; thumbnails convert it to PNG for browsers.
+  IMAGE_TYPES = %w[image/png image/gif image/jpeg image/webp image/heic image/heif].freeze
+
   belongs_to :haul
   belongs_to :copied_from, class_name: 'Product', optional: true
 
@@ -24,6 +28,7 @@ class Product < ApplicationRecord
   scope :named_like, ->(text) { where('products.name LIKE ?', "%#{sanitize_sql_like(text.strip)}%") }
   validates :limit, numericality: { greater_than: 0 }, allow_nil: true
   validate :at_least_one_size
+  validate :images_are_supported_types
 
   # How much has been ordered across all Orders, in Product units. Lines
   # without a Size (custom lines) count their quantity as Product units.
@@ -54,5 +59,15 @@ class Product < ApplicationRecord
 
   def at_least_one_size
     errors.add(:sizes, 'needs at least one Size') if sizes.reject(&:marked_for_destruction?).empty?
+  end
+
+  # Active Storage sets content_type from the file's signature when it has one,
+  # so a renamed PDF is caught. A file with no signature (plain text) falls back
+  # to the declared type, so a client that lies can still get one through; it
+  # is then left out of the page rather than shown.
+  def images_are_supported_types
+    return if images.all? { |image| IMAGE_TYPES.include?(image.content_type) }
+
+    errors.add(:images, 'must be PNG, GIF, JPEG, WebP or HEIC')
   end
 end

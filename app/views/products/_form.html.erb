@@ -28,7 +28,7 @@
     <% product.images.select { |image| image.blob.persisted? }.each do |image| %>
       <%= form.hidden_field :images, multiple: true, value: image.signed_id, id: nil %>
     <% end %>
-    <%= form.file_field :images, accept: "image/png,image/gif,image/jpeg", multiple: true %>
+    <%= form.file_field :images, accept: Product::IMAGE_TYPES.join(","), multiple: true %>
   </div>
 
   <fieldset class="flex flex-col gap-2">

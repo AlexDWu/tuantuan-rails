@@ -6,7 +6,7 @@ nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
 nav 'Farm produce', heading: 'Farm produce'
 nav 'Shopping list', heading: 'Shopping list'
 
-rows = all('li.product').to_h { |li| [li.find('span', match: :first).text.strip, li.all('span').last.text.strip] }
+rows = all('li.product').to_h { |li| [li.find('a').text.strip, li.all('span').last.text.strip] }
 log "shopping list #{rows}"
 # Seed orders alone give Bok choy 6, Eggs 1, Lychees 1.5 (a full box and a half box); the ordering journey may add more.
 check(rows.keys == ['Bok choy', 'Eggs', 'Lychees'], 'lists every Product in Farm produce, by name')

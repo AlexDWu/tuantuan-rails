@@ -38,7 +38,6 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - **Turbo swaps pages asynchronously.** Reading or clicking straight after a click can hit the previous page. Haul pages all have a `Haul link`, so the old page's link looks valid. `nav` waits for the destination.
 - **Proof of sign-in is `Signed in as <name>`.** It shows at the top of every page for a signed-in person who has a name. The footer (`My Haulers`, `My Orders`, `Log Out`) shows only when signed in. A partial match on `Orders` can resolve to `My Orders` if the haul page hasn't loaded yet.
 - **Quantity fields have `step=1`.** The browser refuses part of a Size, so the whole-number rule and the Product limit are proven by request tests; the form shows "<n> left" for limited Products.
-- **Non-image uploads show as a download link** named after the file, not a thumbnail. Journeys only upload a PNG; not driven yet.
 - **Shared with your dev setup:** `log/development.log` and the Tailwind build in `app/assets/builds/`. Everything else is per run.
 
 ## Features
@@ -55,4 +54,5 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Cutoff and Crew editing of Orders](./cutoff.md): a Customer can't change her Order after the Cutoff; the Crew change it (part Size, custom price, custom line, note) and the Customer sees "Changed by Crew"; moving the Cutoff later reopens ordering.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table (a column per Size, plus totals), and a Customer's My Orders list.
 - [Pickups and Hand-offs](./pickups.md): Pickup spots and Pickups, which Pickups a Haul offers, a Customer choosing one, two Hauls' Orders in one Hand-off with one total on My Orders, and the Crew's per-Pickup list and printable packing list.
-- [Shopping list](./shopping-list.md): the Crew's per-Haul totals of each Product in Product units (two half boxes make one box); Customers get a 404.
+- [Shopping list](./shopping-list.md): the Crew's per-Haul totals of each Product in Product units (two half boxes make one box); Customers get a 404. Tapping a Product opens its Shortfall screen.
+- [Shortfall](./shortfall.md): spec journey 3. The Crew enter how much of a Product came, share it out from an oldest-first suggestion with a running count, are refused when handing out more than they got, and cancel a Product with 0.
