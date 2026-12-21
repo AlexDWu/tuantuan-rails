@@ -10,10 +10,11 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 | Haul | Status | Cutoff | Products (limit): Sizes | Orders |
 |---|---|---|---|---|
 | Farm produce | open | launch + 3 days | Bok choy (10): Bunch $3. Eggs (3): Dozen $6.50. Lychees (4 boxes): Full box $45 (uses 1), Half box $25 (uses 0.5) | alice: 2 Bunch, 1 Dozen ($12.50). bob: 4 Bunch, 1 Full box, 1 Half box ($82.00), no Eggs line (Eggs was added after he ordered). |
-| Midweek persimmons | open | launch + 1 day | none | none |
+| Midweek persimmons | open | launch + 1 day | Persimmons (no limit): Bag $3 | none |
 | Next week's market | draft | launch + 10 days | Honey (no limit): Jar $12 | none |
 | Last week's market | open | launch − 1 day (closed) | Melon (2): Whole $8 | alice: 1 Whole |
 
+- Pickups: `Usual spot` this Saturday (launch + 3 days 6 h) is offered by Farm produce and Midweek persimmons, `Jenny’s home` (launch + 1 day 4 h) only by Midweek persimmons, and last Saturday's at the usual spot by Last week's market. Seed Orders are in Hand-offs at those Pickups. See [pickups.md](./pickups.md).
 - Seed Hauler: “Jenny’s Gilroy Haul” (link name `jenny`), with Jenny as its Owner and her daughter Lily as Crew. Every seeded Haul belongs to it. Visitors see nothing (`Nothing`); its Join Link is `/jenny/join/JennysJoinLinkToken123456` until a journey resets it.
 - Seed people: Jenny `+14155550101` is the Owner; Lily `+14155550120` is Crew; Alice `+14155550102` and Bob `+14155550103` are active Customers (Bob joined most recently); Ray `+14155550130` is a Removed Customer. Anyone else is a Visitor until they open the Join Link. Everyone signs in with the fixed code `123456`. Request rate limits are raised to 1000 an hour in development, so journeys can sign in as often as they need.
 - Journeys add records (new users, a Haul, an order) but don't change the seeded rows other journeys read, so the journeys can run in any order on one run. For a clean slate, stop and launch a new run.
@@ -53,4 +54,5 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Links](./links.md): a Hauler's page at `/<hauler>` listing open Hauls, Haul links at `/<hauler>/<haul>`, the closed-Haul page, old `/<sqid>` short links, and renamed link names redirecting.
 - [Cutoff and Crew editing of Orders](./cutoff.md): a Customer can't change her Order after the Cutoff; the Crew change it (part Size, custom price, custom line, note) and the Customer sees "Changed by Crew"; moving the Cutoff later reopens ordering.
 - [Haul orders table](./haul-orders.md): the Hauler's per-Haul orders table (a column per Size, plus totals), and a Customer's My Orders list.
+- [Pickups and Hand-offs](./pickups.md): Pickup spots and Pickups, which Pickups a Haul offers, a Customer choosing one, two Hauls' Orders in one Hand-off with one total on My Orders, and the Crew's per-Pickup list and printable packing list.
 - [Shopping list](./shopping-list.md): the Crew's per-Haul totals of each Product in Product units (two half boxes make one box); Customers get a 404.

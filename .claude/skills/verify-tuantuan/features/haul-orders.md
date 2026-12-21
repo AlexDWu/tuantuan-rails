@@ -7,7 +7,7 @@ The Hauler sees one table per Haul with a row per Customer and a column per Size
 - `orders-table`: `Orders` on a Haul page shows "Orders for Haul: <name>" and the table.
 - `orders-table-missing-line`: a Product added after a Customer ordered shows 0 for that Customer.
 - `orders-table-crew`: each Customer's name links to the Crew's page for changing their Order; `Custom lines` and `Note` columns, and a `Changed` mark, show what the Crew did (driven in [cutoff.md](./cutoff.md)).
-- `my-orders`: a Customer's `My Orders` lists each Haul they ordered from, with its total and an `Edit` link.
+- `my-orders`: a Customer's `My Orders` groups their Orders by Hand-off (`.hand-off`, one per Pickup with a combined total); each Order is an `li.order` with its Haul, total and an `Edit` link.
 
 ## How to get to it (user POV)
 

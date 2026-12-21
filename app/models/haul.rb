@@ -21,6 +21,10 @@ class Haul < ApplicationRecord
   # Orders first: their lines point at the Products' Sizes.
   has_many :orders, dependent: :destroy
   has_many :products, -> { order(:id) }, dependent: :destroy, inverse_of: :haul
+  # The Pickups Customers can choose from. Copies of a Haul don't offer them:
+  # a Pickup is at a time, and last week's has passed.
+  has_many :haul_pickups, dependent: :delete_all
+  has_many :pickups, through: :haul_pickups
 
   before_validation :default_link_name, on: :create
 

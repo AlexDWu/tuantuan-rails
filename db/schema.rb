@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -63,12 +63,32 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
     t.index ["user_id"], name: "index_customer_memberships_on_user_id"
   end
 
+  create_table "hand_offs", force: :cascade do |t|
+    t.integer "hauler_id", null: false
+    t.integer "user_id", null: false
+    t.integer "pickup_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hauler_id"], name: "index_hand_offs_on_hauler_id"
+    t.index ["pickup_id", "user_id"], name: "index_hand_offs_on_pickup_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_hand_offs_on_user_id"
+  end
+
   create_table "haul_former_link_names", force: :cascade do |t|
     t.integer "haul_id", null: false
     t.string "link_name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["haul_id", "link_name"], name: "index_haul_former_link_names_on_haul_id_and_link_name", unique: true
+  end
+
+  create_table "haul_pickups", force: :cascade do |t|
+    t.integer "haul_id", null: false
+    t.integer "pickup_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["haul_id", "pickup_id"], name: "index_haul_pickups_on_haul_id_and_pickup_id", unique: true
+    t.index ["pickup_id"], name: "index_haul_pickups_on_pickup_id"
   end
 
   create_table "hauler_former_link_names", force: :cascade do |t|
@@ -136,8 +156,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
     t.datetime "updated_at", null: false
     t.text "note"
     t.datetime "changed_by_crew_at"
+    t.integer "hand_off_id"
+    t.index ["hand_off_id"], name: "index_orders_on_hand_off_id"
     t.index ["haul_id"], name: "index_orders_on_haul_id"
     t.index ["user_id", "haul_id"], name: "index_orders_on_user_id_and_haul_id", unique: true
+  end
+
+  create_table "pickup_spots", force: :cascade do |t|
+    t.integer "hauler_id", null: false
+    t.string "name", null: false
+    t.text "address"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hauler_id"], name: "index_pickup_spots_on_hauler_id"
+  end
+
+  create_table "pickups", force: :cascade do |t|
+    t.integer "pickup_spot_id", null: false
+    t.datetime "starts_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["pickup_spot_id"], name: "index_pickups_on_pickup_spot_id"
   end
 
   create_table "products", force: :cascade do |t|
@@ -184,7 +224,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
   add_foreign_key "crew_memberships", "users"
   add_foreign_key "customer_memberships", "haulers"
   add_foreign_key "customer_memberships", "users"
+  add_foreign_key "hand_offs", "haulers"
+  add_foreign_key "hand_offs", "pickups"
+  add_foreign_key "hand_offs", "users"
   add_foreign_key "haul_former_link_names", "hauls"
+  add_foreign_key "haul_pickups", "hauls"
+  add_foreign_key "haul_pickups", "pickups"
   add_foreign_key "hauler_former_link_names", "haulers"
   add_foreign_key "hauls", "haulers"
   add_foreign_key "hauls", "hauls", column: "copied_from_id", on_delete: :nullify
@@ -192,8 +237,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_213021) do
   add_foreign_key "order_lines", "orders"
   add_foreign_key "order_lines", "products"
   add_foreign_key "order_lines", "sizes"
+  add_foreign_key "orders", "hand_offs"
   add_foreign_key "orders", "hauls"
   add_foreign_key "orders", "users"
+  add_foreign_key "pickup_spots", "haulers"
+  add_foreign_key "pickups", "pickup_spots"
   add_foreign_key "products", "hauls"
   add_foreign_key "products", "products", column: "copied_from_id", on_delete: :nullify
   add_foreign_key "sessions", "users"

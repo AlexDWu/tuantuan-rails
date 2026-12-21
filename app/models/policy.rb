@@ -50,6 +50,12 @@ class Policy
     !removed_customer?(hauler)
   end
 
+  # Keep Pickup spots, make Pickups, choose which a Haul offers, and see who
+  # is collecting at each Pickup.
+  def manage_pickups?(hauler)
+    crew?(hauler)
+  end
+
   # Reset the Join Link, and later see and remove Customers.
   def manage_customers?(hauler)
     crew?(hauler)

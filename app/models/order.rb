@@ -3,6 +3,8 @@
 class Order < ApplicationRecord
   belongs_to :user
   belongs_to :haul
+  # Where the Customer receives the Order. Chosen through `hand_off_method`.
+  belongs_to :hand_off, optional: true
 
   has_many :products, through: :haul
 
@@ -18,6 +20,11 @@ class Order < ApplicationRecord
   # at any time, to apply what they agreed with a Customer (ADR 0003).
   validate :haul_accepting_orders, on: :customer
   validate :products_within_limits, on: :customer
+  validate :hand_off_method_offered
+
+  before_save :join_hand_off
+  after_save :discard_previous_hand_off, if: :saved_change_to_hand_off_id?
+  after_destroy { hand_off&.discard_if_empty }
 
   # A line set to zero is no longer wanted.
   before_save { order_lines.each { |line| line.mark_for_destruction if line.quantity.zero? } }
@@ -52,18 +59,69 @@ class Order < ApplicationRecord
     live_lines.sum(&:total_cents)
   end
 
+  # The ways the Haul offers to get this Order to the Customer.
+  def hand_off_methods
+    @hand_off_methods ||= haul ? HandOffMethod.offered_by(haul) : []
+  end
+
+  # The key of the chosen HandOffMethod (see HandOffMethod#key), for forms.
+  # When the Haul offers only one, that one is chosen.
+  def hand_off_method
+    @hand_off_method_key || HandOffMethod.of(hand_off)&.key || (hand_off_methods.first.key if hand_off_methods.one?)
+  end
+
+  def hand_off_method=(key)
+    @hand_off_method_key = key.presence
+  end
+
   private
 
   # Whether this save changes anything: the note, or a line added, changed or
   # removed (set to zero).
   def changed_by_crew?
-    changed? || order_lines.any? do |line|
+    changed? || hand_off_method_changed? || order_lines.any? do |line|
       line.new_record? ? line.quantity.nonzero? : line.changed? || line.quantity.zero?
     end
   end
 
   def live_lines
     order_lines.reject(&:marked_for_destruction?)
+  end
+
+  # A newly chosen method must be one the Haul offers. An Order already in a
+  # Hand-off keeps it even if the Haul stops offering that Pickup. A Haul
+  # offering one Pickup sends every Order there; when it offers several, a
+  # Customer must choose, while the Crew can leave an older Order without one.
+  def hand_off_method_offered
+    @chosen_hand_off_method = chosen_hand_off_method
+    if @hand_off_method_key && @chosen_hand_off_method.nil?
+      errors.add(:base, 'Choose one of the Pickups this Haul offers')
+    elsif hand_off.nil? && @chosen_hand_off_method.nil? && hand_off_methods.many? && validation_context == :customer
+      errors.add(:base, 'Choose a Pickup')
+    end
+  end
+
+  # The method this save puts the Order in, or nil to leave it where it is.
+  def chosen_hand_off_method
+    if @hand_off_method_key
+      hand_off_methods.find { it.key == @hand_off_method_key }
+    elsif hand_off.nil? && hand_off_methods.one?
+      hand_off_methods.first
+    end
+  end
+
+  # Whether this save moves the Order to another Hand-off.
+  def hand_off_method_changed?
+    !@hand_off_method_key.nil? && @hand_off_method_key != HandOffMethod.of(hand_off)&.key
+  end
+
+  def join_hand_off
+    self.hand_off = @chosen_hand_off_method.hand_off_for(self) if @chosen_hand_off_method
+  end
+
+  def discard_previous_hand_off
+    previous_id = hand_off_id_before_last_save
+    HandOff.find_by(id: previous_id)&.discard_if_empty if previous_id
   end
 
   def haul_accepting_orders

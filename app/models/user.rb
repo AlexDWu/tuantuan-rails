@@ -9,6 +9,7 @@ class User < ApplicationRecord
   has_many :haulers, through: :crew_memberships
   has_many :customer_memberships, dependent: :destroy
   has_many :orders
+  has_many :hand_offs
 
   validates :phone, presence: true, uniqueness: true, format: { with: PhoneNumber::E164 }
   validates :name, presence: true, length: { maximum: 60 }, on: :profile

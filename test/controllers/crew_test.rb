@@ -56,7 +56,8 @@ class CrewTest < ActionDispatch::IntegrationTest
 
   test 'a Crew member can also order from the same Hauler as a Customer' do
     assert_difference -> { users(:lily).orders.count } do
-      post orders_path, params: { order: { haul_id: hauls(:midweek).id } }
+      post orders_path, params: { order: { haul_id: hauls(:midweek).id,
+                                           hand_off_method: "pickup-#{pickups(:saturday).id}" } }
     end
     assert_redirected_to edit_order_path(Order.last)
   end

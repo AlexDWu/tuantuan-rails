@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The Crew changing a Customer's Order: part Sizes, a custom price for a line,
-# a custom line with no Size, and a note. Works before and after the Cutoff
+# a custom line with no Size, a note, and the Pickup. Works before and after the Cutoff
 # (ADR 0003). Customers change their own Orders through OrdersController.
 class CrewOrdersController < ApplicationController
   before_action :set_order
@@ -30,6 +30,7 @@ class CrewOrdersController < ApplicationController
   end
 
   def order_params
-    params.expect(order: [:note, { order_lines_attributes: [%i[id quantity size_id product_id unit_price note]] }])
+    params.expect(order: [:note, :hand_off_method,
+                          { order_lines_attributes: [%i[id quantity size_id product_id unit_price note]] }])
   end
 end

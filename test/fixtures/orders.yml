@@ -1,11 +1,14 @@
 alice_produce:
   user: alice
   haul: produce
+  hand_off: alice_saturday
 
 bob_produce:
   user: bob
   haul: produce
+  hand_off: bob_saturday
 
 alice_closed:
   user: alice
   haul: closed
+  hand_off: alice_last_saturday

@@ -14,7 +14,7 @@ Each Haul has a Cutoff. Customers see it on the shared link and on their Order, 
 
 ## How to get to it (user POV)
 
-- Customer: `My Orders` → `Edit` on the Haul's card, or the Haul's shared link.
+- Customer: `My Orders` → `Edit` on the Haul's row (`li.order`), or the Haul's shared link.
 - Crew: `My Haulers` → the Hauler → the Haul → `Orders` → the Customer's name. To move the Cutoff: the Haul → `Edit`.
 
 ## Driving it with verify-tuantuan
@@ -23,7 +23,7 @@ Preconditions:
 
 - Seed Haul `Last week's market` is open with its Cutoff a day before launch. alice has 1 Whole Melon at $8 on it. Lily is Crew.
 
-- **Customer after the Cutoff.** `sign_in_as 'alice'`, `nav 'My Orders'`, then `nav 'Edit', scope: find('li.card', text: "Last week's market")`. Expect "Ordering closed", `1 × $8.00` and no `Update Order` button.
+- **Customer after the Cutoff.** `sign_in_as 'alice'`, `nav 'My Orders'`, then `nav 'Edit', scope: find('li.order', text: "Last week's market")`. Expect "Ordering closed", `1 × $8.00` and no `Update Order` button.
 - **Crew edit.** `sign_in_as 'lily'`, the Hauler, the Haul ("Ordering closed. Only the Crew can change orders now."), `nav 'Orders'`, `nav 'Alice', heading: 'Alice’s order'`. In the Melon card fill `Whole amount` 1.5 and `Whole price ($)` 6: `Total $9.00`. In `fieldset` "Add a custom line" select `Melon`, fill `Custom amount` 0.5, `Custom price ($)` 4, `Line note` "bruised half": `Total $11.00`. Fill `Note for the Crew`, then `nav 'Save order', text: 'Alice’s order updated'`.
 - **Check the database.** The Order has 1.5 Whole at 600, a custom line of 0.5 at 400 with its note, the Crew note, `changed_by_crew_at` set, and 1100 cents.
 - **Orders table.** Alice's row shows `Changed`, the custom line and the note.
@@ -33,7 +33,7 @@ Preconditions:
 
 ## Gotchas
 
-- `nav` inside `within` fails with a stale element once the page changes. Pass the scope instead: `nav 'Edit', scope: find('li.card', text: ...)`.
+- `nav` inside `within` fails with a stale element once the page changes. Pass the scope instead: `nav 'Edit', scope: find('li.order', text: ...)`.
 - `Add a custom line` is a `fieldset`, not a `.card`, because its Product menu names every Product and would match `within('.card', text: ...)`.
 - Order lines are listed with custom lines (no Size) first in SQLite; sort before comparing.
 - The journey changes alice's Order on `Last week's market`. Running it twice on one run adds a second custom line; launch a new run to repeat it.

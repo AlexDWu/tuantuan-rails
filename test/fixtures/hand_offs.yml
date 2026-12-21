@@ -1,0 +1,15 @@
+# One Customer receiving their Orders from a Hauler at one Pickup.
+alice_saturday:
+  hauler: jenny
+  user: alice
+  pickup: saturday
+
+bob_saturday:
+  hauler: jenny
+  user: bob
+  pickup: saturday
+
+alice_last_saturday:
+  hauler: jenny
+  user: alice
+  pickup: last_saturday

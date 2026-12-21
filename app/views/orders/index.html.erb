@@ -1,28 +1,59 @@
-<h1 class="text-2xl font-bold mb-2">Orders</h1>
-<ul class="flex flex-col gap-2">
-  <% @orders.each do |order| %>
-    <li class="card p-3 flex flex-col gap-2">
-      <div class="flex flex-row items-center justify-between gap-2">
-        <div>
-          <div><%= order.haul.name %></div>
-          <%= render 'changed_by_crew', order: %>
-        </div>
-        <div class="flex flex-row items-center gap-3">
-          <strong><%= money(order.total_cents) %></strong>
-          <%= link_to "Edit", edit_order_path(order) %>
-        </div>
-      </div>
-      <ul class="flex flex-row items-center gap-2 overflow-x-auto">
-        <% order.products.each do |product| %>
-          <li class="flex-none">
-            <% if product.images.first&.representable? %>
-              <%= image_tag product.images.first.variant(:standard), alt: product.name %>
-            <% else %>
-              <div><%= product.name %></div>
-            <% end %>
-          </li>
-        <% end %>
-      </ul>
-    </li>
+<div class="mx-auto max-w-sm">
+  <h1 class="text-2xl font-bold mb-3">Orders</h1>
+
+  <% if @hand_offs.none? && @other_orders.none? %>
+    <p class="text-gray-700">No Orders yet.</p>
   <% end %>
-</ul>
+
+  <div class="flex flex-col gap-4">
+    <% @hand_offs.each do |hand_off| %>
+      <% pickup = hand_off.pickup %>
+      <section class="hand-off card p-3">
+        <p class="text-sm text-gray-600"><%= hand_off.hauler.name %></p>
+        <h2 class="text-lg font-bold">
+          <span class="pickup-name"><%= pickup.name %></span>
+        </h2>
+        <p class="text-gray-800"><%= l pickup.starts_at, format: :pickup %></p>
+        <% if pickup.address.present? %><p class="text-sm text-gray-600"><%= pickup.address %></p><% end %>
+
+        <ul class="mt-2 divide-y border-y">
+          <% hand_off.orders.each do |order| %>
+            <li class="order flex flex-row items-center justify-between gap-2 py-2">
+              <span>
+                <span class="order-haul"><%= order.haul.name %></span>
+                <%= render 'changed_by_crew', order: %>
+              </span>
+              <span class="flex flex-row items-center gap-3">
+                <span class="tabular-nums"><%= money(order.total_cents) %></span>
+                <%= link_to "Edit", edit_order_path(order) %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+        <p class="mt-2 flex flex-row justify-between text-lg">
+          <span>Total</span><strong class="hand-off-total tabular-nums"><%= money(hand_off.total_cents) %></strong>
+        </p>
+      </section>
+    <% end %>
+
+    <% if @other_orders.any? %>
+      <section class="card p-3">
+        <h2 class="text-lg font-bold">Other Orders</h2>
+        <ul class="divide-y">
+          <% @other_orders.each do |order| %>
+            <li class="order flex flex-row items-center justify-between gap-2 py-2">
+              <span>
+                <span><%= order.haul.name %></span>
+                <%= render 'changed_by_crew', order: %>
+              </span>
+              <span class="flex flex-row items-center gap-3">
+                <strong class="tabular-nums"><%= money(order.total_cents) %></strong>
+                <%= link_to "Edit", edit_order_path(order) %>
+              </span>
+            </li>
+          <% end %>
+        </ul>
+      </section>
+    <% end %>
+  </div>
+</div>

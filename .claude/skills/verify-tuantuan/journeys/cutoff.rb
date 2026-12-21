@@ -7,7 +7,7 @@ haul = "Last week's market"
 # The Customer can't change her Order after the Cutoff.
 sign_in_as 'alice'
 nav 'My Orders', heading: 'Orders'
-nav 'Edit', heading: 'Your order has been received', scope: find('li.card', text: haul)
+nav 'Edit', heading: 'Your order has been received', scope: find('li.order', text: haul)
 expect_text 'Ordering closed', 'after the Cutoff the Customer sees that ordering has closed'
 check(has_no_button?('Update Order'), 'after the Cutoff the Customer has no Update Order button')
 expect_text '1 × $8.00', 'the Customer sees her line read-only: 1 × $8.00'
@@ -61,12 +61,12 @@ snap 'crew-orders-table'
 # The Customer sees the change, but not the Crew's note.
 sign_in_as 'alice'
 nav 'My Orders', heading: 'Orders'
-within('li.card', text: haul) do
+within('li.order', text: haul) do
   check(has_text?('Changed by Crew'), 'My Orders marks the order as changed by Crew')
   check(has_text?('$11.00'), 'My Orders shows the new total $11.00')
 end
 snap 'customer-my-orders-changed'
-nav 'Edit', heading: 'Your order has been received', scope: find('li.card', text: haul)
+nav 'Edit', heading: 'Your order has been received', scope: find('li.order', text: haul)
 expect_text 'Changed by Crew', 'the Customer sees her order was changed by Crew'
 expect_text '1.5 × $6.00', 'the Customer sees the part Size at the custom price'
 expect_text 'bruised half', 'the Customer sees the custom line'
@@ -86,7 +86,7 @@ snap 'crew-cutoff-moved'
 
 sign_in_as 'alice'
 nav 'My Orders', heading: 'Orders'
-nav 'Edit', heading: 'Your order has been received', scope: find('li.card', text: haul)
+nav 'Edit', heading: 'Your order has been received', scope: find('li.order', text: haul)
 expect_text 'You can change your order until the Cutoff', 'a moved Cutoff reopens ordering for the Customer'
 check(has_button?('Update Order'), 'the Customer can update her order again')
 snap 'customer-reopened'

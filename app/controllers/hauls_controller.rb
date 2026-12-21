@@ -18,6 +18,7 @@ class HaulsController < ApplicationController
   def create
     source = source_haul(params.dig(:haul, :copied_from_id))
     @haul = source ? source.copy(**haul_params) : @hauler.hauls.build(haul_params.merge(status: 'draft'))
+    @haul.pickups = offered_pickups if offered_pickups
 
     if @haul.save
       redirect_to @haul
@@ -26,8 +27,15 @@ class HaulsController < ApplicationController
     end
   end
 
+  # Choosing Pickups writes straight away on a saved Haul, so a failed save
+  # rolls it back with the rest.
   def update
-    if @haul.update(haul_params)
+    saved = Haul.transaction do
+      @haul.pickups = offered_pickups if offered_pickups
+      @haul.update(haul_params) || raise(ActiveRecord::Rollback)
+    end
+
+    if saved
       redirect_to @haul
     else
       render :edit, status: :unprocessable_content
@@ -64,6 +72,13 @@ class HaulsController < ApplicationController
   end
 
   def haul_params
-    params.expect(haul: %i[name link_name cutoff])
+    params.expect(haul: [:name, :link_name, :cutoff, { pickup_ids: [] }]).except(:pickup_ids)
+  end
+
+  # The Pickups ticked on the form, from this Hauler's own; nil when the form
+  # didn't send the list.
+  def offered_pickups
+    ids = params.dig(:haul, :pickup_ids)
+    (@hauler || @haul.hauler).pickups.where(id: Array(ids).compact_blank) if ids.is_a?(Array)
   end
 end

@@ -33,3 +33,9 @@ melon_whole:
   name: Whole
   price_cents: 800
   units: 1
+
+persimmons_bag:
+  product: persimmons
+  name: Bag
+  price_cents: 300
+  units: 1

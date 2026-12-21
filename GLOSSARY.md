@@ -72,6 +72,10 @@ _Avoid_: Item, line item, cart item
 A time and place where a Hauler hands Orders to Customers, such as Saturday night at the usual spot. One Pickup can include Orders from several Hauls.
 _Avoid_: Drop-off, meetup, distribution
 
+**Pickup spot**:
+A place a Hauler hands out Orders, saved with its address and notes, such as the usual spot. A Pickup is a Pickup spot at a time.
+_Avoid_: Location, venue
+
 **Delivery**:
 A Hauler bringing a Customer's Orders to their address in one trip, for one delivery fee, instead of the Customer collecting them at a Pickup. One Delivery can include Orders from several Hauls.
 _Avoid_: Drop-off, shipping

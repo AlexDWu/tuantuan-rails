@@ -8,7 +8,7 @@ class Hauler < ApplicationRecord
   # shadow them. test/models/hauler_test.rb checks every top-level route is here.
   RESERVED_LINK_NAMES = %w[
     about account admin api app assets cable haulers hauls help join login logout
-    new orders profile rails recede_historical_location refresh_historical_location
+    new orders pickup_spots pickups profile rails recede_historical_location refresh_historical_location
     resume_historical_location runs search session settings signin signup up
   ].freeze
 
@@ -16,6 +16,10 @@ class Hauler < ApplicationRecord
   has_many :crew, through: :crew_memberships, source: :user
   has_many :hauls, dependent: :destroy
   has_many :customer_memberships, dependent: :destroy
+  # After Hauls: their Orders let go of the Hand-offs first.
+  has_many :hand_offs, dependent: :destroy
+  has_many :pickup_spots, dependent: :destroy
+  has_many :pickups, through: :pickup_spots
 
   # The Join Link's token (ADR 0006). Resetting it stops the old Join Link.
   has_secure_token :join_token, length: 24

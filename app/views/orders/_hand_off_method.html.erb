@@ -1,0 +1,17 @@
+<%# Where the Customer collects this Order: one of the Pickups the Haul offers. %>
+<% methods = @order.hand_off_methods %>
+<% if methods.any? %>
+  <fieldset class="pickups card mt-3 p-3 flex flex-col gap-2">
+    <legend class="px-1 text-lg font-bold">Pickup</legend>
+    <% methods.each do |method| %>
+      <% pickup = method.pickup %>
+      <%= form.label :hand_off_method, value: method.key, class: "flex flex-row items-start gap-3 rounded border border-gray-200 p-3 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50" do %>
+        <%= form.radio_button :hand_off_method, method.key, class: "mt-1" %>
+        <span class="flex flex-col">
+          <span class="font-medium"><%= pickup.name %> · <%= l pickup.starts_at, format: :pickup %></span>
+          <% if pickup.address.present? %><span class="text-sm text-gray-600"><%= pickup.address %></span><% end %>
+        </span>
+      <% end %>
+    <% end %>
+  </fieldset>
+<% end %>

@@ -25,3 +25,8 @@ melon:
   name: Melon
   limit: 2
   haul: closed
+
+persimmons:
+  name: Persimmons
+  limit:
+  haul: midweek

@@ -4,7 +4,11 @@ class OrdersController < ApplicationController
   def index
     return haul_orders if params[:haul_id]
 
-    @orders = current_user.orders.includes(:order_lines, haul: { products: { images_attachments: :blob } })
+    # Orders going to the same Pickup are one Hand-off with one total. Orders
+    # from before Hauls offered Pickups have no Hand-off.
+    @hand_offs = current_user.hand_offs.joins(:pickup).order('pickups.starts_at DESC', :id)
+                             .includes(:hauler, pickup: :pickup_spot, orders: %i[order_lines haul])
+    @other_orders = current_user.orders.where(hand_off: nil).includes(:order_lines, :haul)
   end
 
   def edit
@@ -51,11 +55,11 @@ class OrdersController < ApplicationController
   end
 
   def create_params
-    params.expect(order: [:haul_id, { order_lines_attributes: [%i[quantity size_id]] }])
+    params.expect(order: [:haul_id, :hand_off_method, { order_lines_attributes: [%i[quantity size_id]] }])
   end
 
   # The haul can't change once an order exists.
   def update_params
-    params.expect(order: [{ order_lines_attributes: [%i[id quantity size_id]] }])
+    params.expect(order: [:hand_off_method, { order_lines_attributes: [%i[id quantity size_id]] }])
   end
 end

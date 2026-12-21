@@ -34,7 +34,7 @@ class PastProductsTest < ActionDispatch::IntegrationTest
 
     get haul_past_products_path(@haul)
 
-    assert_equal ['Bok choy', 'Eggs', 'Lychees', 'Melon'], css_select('.card h3').map(&:text).sort
+    assert_equal ['Bok choy', 'Eggs', 'Lychees', 'Melon', 'Persimmons'], css_select('.card h3').map(&:text).sort
   end
 
   test 'only searches this Hauler’s Products' do

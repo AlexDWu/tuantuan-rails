@@ -25,6 +25,12 @@ Rails.application.routes.draw do
     resources :customer_memberships, only: %i[index destroy], path: 'customers' do
       get :remove, on: :member
     end
+    # Pickup spots are the Hauler's saved places; a Pickup is a spot at a
+    # time. A Pickup's page is the Crew's list of everyone collecting there.
+    resources :pickup_spots, only: %i[create edit update], shallow: true
+    resources :pickups, only: %i[index create show], shallow: true do
+      resource :packing_list, only: :show
+    end
   end
 
   resources :hauls, except: %i[index new create] do
