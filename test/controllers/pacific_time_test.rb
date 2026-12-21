@@ -47,7 +47,7 @@ class PacificTimeTest < ActionDispatch::IntegrationTest
       assert_equal PACIFIC.local(2026, 12, 19, 18), Pickup.last.starts_at
       get pickup_path(Pickup.last)
 
-      assert_select "p.text-lg", text: "Sat Dec 19, 6:00 PM"
+      assert_select 'p.text-lg', text: 'Sat Dec 19, 6:00 PM'
     end
   end
 
@@ -70,9 +70,11 @@ class PacificTimeTest < ActionDispatch::IntegrationTest
 
     get hauler_hand_offs_path(haulers(:jenny))
 
-    places = css_select('#owing .hand-off').map { [it.at_css('.customer-name').text.squish.delete_suffix(' New'), it.at_css('.pickup-name').text.squish] }
+    places = css_select('#owing .hand-off').map do |hand_off|
+      [hand_off.at_css('.customer-name').text.squish.delete_suffix(' New'), hand_off.at_css('.pickup-name').text.squish]
+    end
 
-    assert_equal [%w[Alice Usual\ spot], %w[Bob Usual\ spot], %w[Bob Delivery]], places
+    assert_equal [['Alice', 'Usual spot'], ['Bob', 'Usual spot'], %w[Bob Delivery]], places
   end
 
   private
