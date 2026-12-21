@@ -6,8 +6,7 @@ class HandOffsController < ApplicationController
   def index
     @hauler = Hauler.find(params.expect(:hauler_id))
     authorize! :manage_hand_offs?, @hauler
-    hand_offs = @hauler.hand_offs.oldest_first
-                       .includes(:user, :payments, pickup: :pickup_spot, orders: :order_lines)
+    hand_offs = @hauler.hand_offs.includes(:user, :payments, pickup: :pickup_spot, orders: :order_lines).oldest_first
     @owing = hand_offs.select { it.balance_cents.positive? }
     @credit = hand_offs.select { it.balance_cents.negative? }
   end

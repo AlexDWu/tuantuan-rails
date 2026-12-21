@@ -30,16 +30,17 @@ class HandOff < ApplicationRecord
   validate :pickup_of_hauler
 
   scope :deliveries, -> { where.not(delivered_on: nil) }
-  # By the day they happen, latest first.
-  scope :newest_first, lambda {
-    left_joins(:pickup)
-      .order(Arel.sql('COALESCE(hand_offs.delivered_on, DATE(pickups.starts_at)) DESC, hand_offs.id DESC'))
-  }
-  # By the day they happen, earliest first.
-  scope :oldest_first, lambda {
-    left_joins(:pickup)
-      .order(Arel.sql('COALESCE(hand_offs.delivered_on, DATE(pickups.starts_at)), pickups.starts_at, hand_offs.id'))
-  }
+  # By the day they happen, latest first. Sorted here rather than in SQL, so
+  # a Pickup's day is its day in the app's time zone, not in UTC.
+  def self.newest_first
+    all.includes(:pickup).sort_by { [it.happens_on, it.id] }.reverse
+  end
+
+  # By the day they happen, earliest first: a day's Deliveries, then its
+  # Pickups by time.
+  def self.oldest_first
+    all.includes(:pickup).sort_by { [it.happens_on, it.delivery? ? 0 : it.pickup.starts_at.to_i, it.id] }
+  end
 
   # The Hand-off for `user` at `pickup`, or by Delivery on `delivered_on`,
   # created if they don't have one yet. A new Delivery charges the Customer's
@@ -53,6 +54,11 @@ class HandOff < ApplicationRecord
 
   def delivery?
     delivered_on.present?
+  end
+
+  # The day it happens: the Delivery day, or the day of the Pickup.
+  def happens_on
+    delivered_on || pickup.starts_at.to_date
   end
 
   # What the Customer owes for the Hand-off: every line of every Order in it,

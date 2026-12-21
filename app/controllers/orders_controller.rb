@@ -7,8 +7,8 @@ class OrdersController < ApplicationController
     # Orders going to the same Pickup, or delivered on the same day, are one
     # Hand-off with one total. Orders from before Hauls offered Pickups have
     # no Hand-off. Newest first.
-    @hand_offs = current_user.hand_offs.newest_first
-                             .includes(:hauler, :payments, pickup: :pickup_spot, orders: %i[order_lines haul])
+    @hand_offs = current_user.hand_offs.includes(:hauler, :payments, pickup: :pickup_spot, orders: %i[order_lines haul])
+                             .newest_first
     @other_orders = current_user.orders.where(hand_off: nil).includes(:order_lines, :haul)
   end
 
