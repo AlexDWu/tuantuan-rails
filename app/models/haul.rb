@@ -25,6 +25,8 @@ class Haul < ApplicationRecord
   # a Pickup is at a time, and last week's has passed.
   has_many :haul_pickups, dependent: :delete_all
   has_many :pickups, through: :haul_pickups
+  # `delivery_on`: the date the Haul offers Delivery, or nil for none. Copies
+  # don't carry it over, for the same reason.
 
   before_validation :default_link_name, on: :create
 

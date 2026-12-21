@@ -21,8 +21,9 @@ Rails.application.routes.draw do
     # The Crew resets the Join Link if it leaks (ADR 0006).
     resource :join_link, only: :update
     # The Crew's Customer list. Removing a Customer first asks about each of
-    # their open Orders (ADR 0006).
-    resources :customer_memberships, only: %i[index destroy], path: 'customers' do
+    # their open Orders (ADR 0006). Editing one sets their delivery fee and
+    # address (ADR 0004).
+    resources :customer_memberships, only: %i[index edit update destroy], path: 'customers' do
       get :remove, on: :member
     end
     # Pickup spots are the Hauler's saved places; a Pickup is a spot at a
@@ -31,6 +32,13 @@ Rails.application.routes.draw do
     resources :pickups, only: %i[index create show], shallow: true do
       resource :packing_list, only: :show
     end
+    # The Crew's Delivery days, and each day's Deliveries to plan the drive.
+    resources :deliveries, only: %i[index show], param: :date
+  end
+
+  # The Crew changing one Delivery's fee as a one-off (ADR 0004).
+  resources :hand_offs, only: [] do
+    resource :delivery_fee, only: :update
   end
 
   resources :hauls, except: %i[index new create] do

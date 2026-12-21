@@ -29,6 +29,10 @@
 
 en:
   hello: "Hello world"
+  date:
+    formats:
+      # Sat Dec 26
+      delivery: "%a %b %-d"
   time:
     formats:
       # Sat Dec 26, 6:00 PM

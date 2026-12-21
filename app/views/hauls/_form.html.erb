@@ -38,5 +38,13 @@
 
   <%= render "hauls/pickups", form: %>
 
+  <div>
+    <%= form.label :delivery_on, "Delivery", class: "block font-medium mb-1" %>
+    <%= form.date_field :delivery_on, aria: { describedby: "haul-delivery-hint" }, class: "w-full rounded border-gray-300 text-lg" %>
+    <p id="haul-delivery-hint" class="mt-1 text-sm text-gray-600">
+      The day you deliver this Haul’s Orders. Leave blank for no Delivery.
+    </p>
+  </div>
+
   <%= form.submit class: "btn-primary w-full text-lg" %>
 <% end %>

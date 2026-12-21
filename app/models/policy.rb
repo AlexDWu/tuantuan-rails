@@ -56,6 +56,12 @@ class Policy
     crew?(hauler)
   end
 
+  # See each day's Deliveries and change a Delivery's fee as a one-off
+  # (ADR 0004).
+  def manage_deliveries?(hauler)
+    crew?(hauler)
+  end
+
   # Reset the Join Link, and later see and remove Customers.
   def manage_customers?(hauler)
     crew?(hauler)

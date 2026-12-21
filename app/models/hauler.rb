@@ -7,7 +7,7 @@ class Hauler < ApplicationRecord
   # First path segments the app uses or may use, so a Hauler's page can't
   # shadow them. test/models/hauler_test.rb checks every top-level route is here.
   RESERVED_LINK_NAMES = %w[
-    about account admin api app assets cable haulers hauls help join login logout
+    about account admin api app assets cable hand_offs haulers hauls help join login logout
     new orders pickup_spots pickups profile rails recede_historical_location refresh_historical_location
     resume_historical_location runs search session settings signin signup up
   ].freeze
@@ -30,8 +30,13 @@ class Hauler < ApplicationRecord
        prefix: true, default: :hidden, validate: true
 
   include LinkNamed
+  include DollarAmount
+
+  # The flat fee for a Delivery, unless a Customer has their own (ADR 0004).
+  dollar_amount :delivery_fee
 
   validates :name, presence: true, length: { maximum: 60 }
+  validates :delivery_fee_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }
   validates :link_name, uniqueness: true, exclusion: { in: RESERVED_LINK_NAMES, message: 'is reserved' }
   validate :exactly_one_owner
 
@@ -51,6 +56,12 @@ class Hauler < ApplicationRecord
     products = products.where.not(haul_id: excluding_haul.id) if excluding_haul
     products = products.named_like(search) if search.present?
     products.uniq { |product| product.name.strip.downcase }.first(limit)
+  end
+
+  # What a Delivery to `user` costs: their own fee if the Crew set one,
+  # otherwise the flat fee.
+  def delivery_fee_cents_for(user)
+    customer_memberships.find_by(user:)&.delivery_fee_cents || delivery_fee_cents
   end
 
   def owner

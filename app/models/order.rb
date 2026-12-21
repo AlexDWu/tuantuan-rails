@@ -21,6 +21,7 @@ class Order < ApplicationRecord
   validate :haul_accepting_orders, on: :customer
   validate :products_within_limits, on: :customer
   validate :hand_off_method_offered
+  include DeliveryAddress
 
   before_save :join_hand_off
   after_save :discard_previous_hand_off, if: :saved_change_to_hand_off_id?
@@ -93,11 +94,12 @@ class Order < ApplicationRecord
   # offering one Pickup sends every Order there; when it offers several, a
   # Customer must choose, while the Crew can leave an older Order without one.
   def hand_off_method_offered
-    @chosen_hand_off_method = chosen_hand_off_method
-    if @hand_off_method_key && @chosen_hand_off_method.nil?
-      errors.add(:base, 'Choose one of the Pickups this Haul offers')
-    elsif hand_off.nil? && @chosen_hand_off_method.nil? && hand_off_methods.many? && validation_context == :customer
-      errors.add(:base, 'Choose a Pickup')
+    return if (@chosen_hand_off_method = chosen_hand_off_method)
+
+    if @hand_off_method_key
+      errors.add(:base, "Choose #{HandOffMethod.one_of(hand_off_methods)} this Haul offers")
+    elsif hand_off.nil? && hand_off_methods.many? && validation_context == :customer
+      errors.add(:base, "Choose #{HandOffMethod.a(hand_off_methods)}")
     end
   end
 

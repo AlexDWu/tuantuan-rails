@@ -1,7 +1,7 @@
 <div class="mx-auto max-w-sm">
   <h1 class="text-2xl font-bold"><%= @hauler.name %></h1>
   <p class="text-sm text-gray-600 mb-4">
-    <%= link_to "/#{@hauler.link_name}", hauler_link_path(@hauler) %> · Owner: <%= @hauler.owner&.name %> · <%= link_to "Crew", hauler_crew_memberships_path(@hauler) %> · <%= link_to "Customers", hauler_customer_memberships_path(@hauler) %> · <%= link_to "Pickups", hauler_pickups_path(@hauler) %>
+    <%= link_to "/#{@hauler.link_name}", hauler_link_path(@hauler) %> · Owner: <%= @hauler.owner&.name %> · <%= link_to "Crew", hauler_crew_memberships_path(@hauler) %> · <%= link_to "Customers", hauler_customer_memberships_path(@hauler) %> · <%= link_to "Pickups", hauler_pickups_path(@hauler) %> · <%= link_to "Deliveries", hauler_deliveries_path(@hauler) %>
     <% if allowed_to?(:edit_hauler?, @hauler) %>
       · <%= link_to "Edit", edit_hauler_path(@hauler) %>
     <% end %>

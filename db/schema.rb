@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_000000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -69,9 +69,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
     t.integer "pickup_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.date "delivered_on"
+    t.integer "delivery_fee_cents"
+    t.index ["hauler_id", "user_id", "delivered_on"], name: "index_hand_offs_on_hauler_id_and_user_id_and_delivered_on", unique: true
     t.index ["hauler_id"], name: "index_hand_offs_on_hauler_id"
     t.index ["pickup_id", "user_id"], name: "index_hand_offs_on_pickup_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_hand_offs_on_user_id"
+    t.check_constraint "(pickup_id IS NULL) <> (delivered_on IS NULL)", name: "hand_off_pickup_or_delivery"
   end
 
   create_table "haul_former_link_names", force: :cascade do |t|
@@ -107,6 +111,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
     t.datetime "updated_at", null: false
     t.string "join_token", null: false
     t.string "visitor_view", default: "hidden", null: false
+    t.integer "delivery_fee_cents", default: 0, null: false
     t.index ["join_token"], name: "index_haulers_on_join_token", unique: true
     t.index ["link_name"], name: "index_haulers_on_link_name", unique: true
   end
@@ -120,6 +125,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_21_230000) do
     t.integer "hauler_id", null: false
     t.integer "copied_from_id"
     t.string "link_name", null: false
+    t.date "delivery_on"
     t.index ["copied_from_id"], name: "index_hauls_on_copied_from_id"
     t.index ["hauler_id", "link_name"], name: "index_hauls_on_hauler_id_and_link_name", unique: true
     t.index ["hauler_id"], name: "index_hauls_on_hauler_id"

@@ -4,6 +4,8 @@
 # Link and are active straight away (ADR 0006). A removed membership is a
 # Removed Customer: they can't order, and the Join Link won't let them back.
 class CustomerMembership < ApplicationRecord
+  include DollarAmount
+
   belongs_to :hauler
   belongs_to :user
 
@@ -11,6 +13,12 @@ class CustomerMembership < ApplicationRecord
 
   validates :user, uniqueness: { scope: :hauler_id, message: 'is already a Customer' }
   validates :joined_at, presence: true
+  # This Customer's own delivery fee, such as $0 for a neighbour; blank
+  # charges the Hauler's flat fee (ADR 0004).
+  dollar_amount :delivery_fee
+  # Where their Deliveries go. Given once, when they first choose Delivery.
+  normalizes :delivery_address, with: ->(address) { address.strip.presence }
+
   validates :delivery_fee_cents, numericality: { only_integer: true, greater_than_or_equal_to: 0 }, allow_nil: true
 
   # Makes `user` an active Customer of `hauler` through its Join Link, unless

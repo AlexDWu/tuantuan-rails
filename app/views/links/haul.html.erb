@@ -42,6 +42,8 @@
       </ul>
       <% if (pickup = @order.hand_off&.pickup) %>
         <p class="mb-4">Pickup: <strong><%= pickup.name %></strong>, <%= l pickup.starts_at, format: :pickup %></p>
+      <% elsif @order.hand_off&.delivery? %>
+        <p class="mb-4">Delivery: <strong><%= l @order.hand_off.delivered_on, format: :delivery %></strong></p>
       <% end %>
     <% else %>
       <p class="mb-4 text-gray-700">You didn’t order from this Haul.</p>

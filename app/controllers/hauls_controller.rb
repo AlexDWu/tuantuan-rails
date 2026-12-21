@@ -72,7 +72,7 @@ class HaulsController < ApplicationController
   end
 
   def haul_params
-    params.expect(haul: [:name, :link_name, :cutoff, { pickup_ids: [] }]).except(:pickup_ids)
+    params.expect(haul: [:name, :link_name, :cutoff, :delivery_on, { pickup_ids: [] }]).except(:pickup_ids)
   end
 
   # The Pickups ticked on the form, from this Hauler's own; nil when the form

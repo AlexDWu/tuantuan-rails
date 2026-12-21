@@ -54,6 +54,6 @@ class HaulersController < ApplicationController
   private
 
   def hauler_params
-    params.expect(hauler: %i[name link_name visitor_view]).to_h.symbolize_keys
+    params.expect(hauler: %i[name link_name visitor_view delivery_fee]).to_h.symbolize_keys
   end
 end

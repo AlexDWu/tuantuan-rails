@@ -4,11 +4,23 @@
 # cancel or keep each of their open Orders (ADR 0006).
 class CustomerMembershipsController < ApplicationController
   before_action :set_hauler
-  before_action :set_customer, only: %i[remove destroy]
+  before_action :set_customer, only: %i[edit update remove destroy]
 
   def index
     memberships = @hauler.customer_memberships.includes(:user).order(joined_at: :desc)
     @customers, @removed_customers = memberships.partition(&:active?)
+  end
+
+  # A Customer's own delivery fee (blank for the Hauler's flat fee) and
+  # delivery address.
+  def edit; end
+
+  def update
+    if @membership.update(params.expect(customer_membership: %i[delivery_fee delivery_address]))
+      redirect_to hauler_customer_memberships_path(@hauler), notice: "#{customer_label} saved."
+    else
+      render :edit, status: :unprocessable_content
+    end
   end
 
   # Asks about each open Order before removing.
