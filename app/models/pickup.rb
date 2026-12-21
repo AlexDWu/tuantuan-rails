@@ -17,10 +17,11 @@ class Pickup < ApplicationRecord
   scope :upcoming, ->(at = Time.current) { where(starts_at: at.beginning_of_day..) }
   scope :by_time, -> { order(:starts_at, :id) }
 
-  # Everyone collecting here, by name, with their Orders and lines loaded.
+  # Everyone collecting here, by name, with their Orders, lines and Payments
+  # loaded.
   def hand_offs_for_packing
     hand_offs.joins(:user).order('users.name', :id)
-             .includes(:user, orders: [:haul, { order_lines: %i[product size] }])
+             .includes(:user, :payments, orders: [:haul, { order_lines: %i[product size] }])
   end
 
   def to_s

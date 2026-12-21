@@ -4,8 +4,9 @@
 # Delivery on one date. An Order joins the Hand-off for its Customer and
 # chosen HandOffMethod, which is created as needed, so Orders from several
 # Hauls going to the same Pickup, or delivered on the same day, are handed
-# off, and paid for, together. Stored as its own record so it can hold a
-# Delivery's fee, a handed-over time and Payments (ADRs 0004, 0007).
+# off, and paid for, together. Stored as its own record so it holds a
+# Delivery's fee, when it was handed over, and the Payments made for it
+# (ADRs 0004, 0007).
 class HandOff < ApplicationRecord
   include DollarAmount
 
@@ -14,6 +15,9 @@ class HandOff < ApplicationRecord
   belongs_to :pickup, optional: true
 
   has_many :orders, -> { order(:id) }, dependent: :restrict_with_error, inverse_of: :hand_off
+  has_many :payments, -> { order(:paid_on, :id) }, dependent: :delete_all, inverse_of: :hand_off
+
+  scope :handed_over, -> { where.not(handed_over_at: nil) }
 
   # A Delivery's fee: the Customer's delivery fee when the Delivery is made,
   # which the Crew can change for this one Delivery (ADR 0004).
@@ -30,6 +34,11 @@ class HandOff < ApplicationRecord
   scope :newest_first, lambda {
     left_joins(:pickup)
       .order(Arel.sql('COALESCE(hand_offs.delivered_on, DATE(pickups.starts_at)) DESC, hand_offs.id DESC'))
+  }
+  # By the day they happen, earliest first.
+  scope :oldest_first, lambda {
+    left_joins(:pickup)
+      .order(Arel.sql('COALESCE(hand_offs.delivered_on, DATE(pickups.starts_at)), pickups.starts_at, hand_offs.id'))
   }
 
   # The Hand-off for `user` at `pickup`, or by Delivery on `delivered_on`,
@@ -48,9 +57,17 @@ class HandOff < ApplicationRecord
 
   # What the Customer owes for the Hand-off: every line of every Order in it,
   # plus the fee if it's a Delivery. One fee per Delivery, however many
-  # Orders are in it (ADR 0004).
+  # Orders are in it (ADR 0004), and none once it has no Orders left (kept
+  # only because it was paid for or handed over).
   def total_cents
+    return 0 if orders.none?
+
     orders.sum(&:total_cents) + delivery_fee_cents.to_i
+  end
+
+  # Where it happens, as the Crew see it: its Pickup, or its Delivery day.
+  def place_name
+    delivery? ? 'Delivery' : pickup.name
   end
 
   # Where a Delivery goes: the address on the Customer's membership.
@@ -58,10 +75,44 @@ class HandOff < ApplicationRecord
     CustomerMembership.find_by(hauler_id:, user_id:)&.delivery_address
   end
 
+  # The Customer has their produce. Their first Hand-off handed over means
+  # they're no longer a New Customer.
+  def hand_over!
+    update!(handed_over_at: Time.current) unless handed_over?
+  end
+
+  def handed_over?
+    handed_over_at.present?
+  end
+
+  def paid_cents
+    payments.sum(&:amount_cents)
+  end
+
+  # What the Customer still owes: the total less every Payment. Below zero is
+  # credit, as when the Crew take something off after it was paid for.
+  def balance_cents
+    total_cents - paid_cents
+  end
+
+  # Nothing owed and nothing in credit, after at least one Payment.
+  def paid?
+    payments.any? && balance_cents.zero?
+  end
+
+  # "Mark paid": records a Payment for the current balance, so a Hand-off
+  # changed after it was paid is settled by paying the difference.
+  def mark_paid!(paid_on: Date.current, method_note: nil)
+    raise ArgumentError, 'nothing is owed' unless balance_cents.positive?
+
+    payments.create!(amount_cents: balance_cents, paid_on:, method_note:)
+  end
+
   # A Hand-off left with no Orders (its last Order moved elsewhere or was
-  # deleted) isn't happening any more.
+  # deleted) isn't happening any more, unless it was already paid for or
+  # handed over: then it stays, showing any credit owed back.
   def discard_if_empty
-    destroy if orders.reload.none?
+    destroy if orders.reload.none? && payments.none? && !handed_over?
   end
 
   private

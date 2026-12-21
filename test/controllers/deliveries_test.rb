@@ -115,6 +115,8 @@ class DeliveriesTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal [['Alice', '12 Elm St, Gilroy', ['Farm produce', 'Midweek persimmons'], '$5.00', '$20.50'],
                   ['Bob', '3 Oak Ave', ['Midweek persimmons'], '$5.00', '$8.00']], deliveries_on_list
+    assert_select '.hand-off .customer-name', text: /Bob\s+New/
+    assert_select '.hand-off .customer-name', text: /Alice\s+New/, count: 0
   end
 
   test 'the Crew list upcoming Delivery days' do
@@ -167,6 +169,77 @@ class DeliveriesTest < ActionDispatch::IntegrationTest
     assert_equal [@saturday, 500, 1750], [hand_off.delivered_on, hand_off.delivery_fee_cents, hand_off.total_cents]
   end
 
+  test 'a Delivery’s balance and Mark paid include the delivery fee' do
+    hand_off = deliver(users(:bob), hauls(:midweek), address: '3 Oak Ave')
+    sign_in_as users(:lily)
+    get hauler_delivery_path(haulers(:jenny), @saturday.iso8601)
+
+    # Midweek persimmons $3 + the $5 fee.
+    assert_select '.hand-off .hand-off-balance', text: 'Owes $8.00'
+    assert_select '.hand-off input[type=submit][value=?]', 'Mark paid $8.00'
+
+    post hand_off_payments_path(hand_off), params: { payment: { method_note: 'Cash' } }
+
+    assert_redirected_to hauler_delivery_path(haulers(:jenny), @saturday.iso8601)
+    follow_redirect!
+
+    assert_select '.notice', text: 'Bob paid $8.00.'
+    assert_select '.hand-off .hand-off-balance', text: 'Paid'
+    assert_equal [800], hand_off.payments.pluck(:amount_cents)
+  end
+
+  test 'a Delivery’s fee changed after it was paid shows as owed or credit' do
+    hand_off = deliver(users(:bob), hauls(:midweek), address: '3 Oak Ave')
+    hand_off.mark_paid!
+    sign_in_as users(:lily)
+
+    patch hand_off_delivery_fee_path(hand_off), params: { hand_off: { delivery_fee: '0' } }
+    follow_redirect!
+
+    assert_select '.hand-off .hand-off-balance', text: 'Credit $5.00'
+    get hauler_hand_offs_path(haulers(:jenny))
+
+    assert_select '#credit .hand-off', text: /Bob.*Delivery.*Credit \$5\.00/m
+  end
+
+  test 'the unpaid list and Handed over include Deliveries' do
+    hand_off = deliver(users(:bob), hauls(:midweek), address: '3 Oak Ave')
+    sign_in_as users(:lily)
+    get hauler_hand_offs_path(haulers(:jenny))
+
+    assert_select '#owing .hand-off', text: /Bob.*Delivery.*Owes \$8\.00/m
+    patch hand_over_hand_off_path(hand_off)
+
+    assert_redirected_to hauler_delivery_path(haulers(:jenny), @saturday.iso8601)
+    assert_predicate hand_off.reload, :handed_over?
+  end
+
+  test 'a paid or handed-over Delivery stays when its last Order leaves, without its fee' do
+    paid = deliver(users(:bob), hauls(:midweek), address: '3 Oak Ave')
+    paid.mark_paid!
+    handed_over = deliver(users(:alice), hauls(:midweek), address: '12 Elm St, Gilroy')
+    handed_over.hand_over!
+    sign_in_as users(:lily)
+
+    [paid, handed_over].each do |hand_off|
+      order = hand_off.orders.sole
+      patch haul_crew_order_path(order.haul, order),
+            params: { order: { hand_off_method: "pickup-#{pickups(:saturday).id}" } }
+    end
+
+    assert_empty paid.reload.orders
+    assert_equal [0, -800], [paid.total_cents, paid.balance_cents], 'Bob is owed back all he paid'
+    assert_empty handed_over.reload.orders
+  end
+
+  test 'an unpaid Delivery goes when its last Order leaves' do
+    hand_off = deliver(users(:bob), hauls(:midweek), address: '3 Oak Ave')
+
+    patch order_path(hand_off.orders.sole), params: { order: { hand_off_method: "pickup-#{pickups(:saturday).id}" } }
+
+    assert_not HandOff.exists?(hand_off.id)
+  end
+
   private
 
   # `user` orders from `haul` for Delivery on Saturday; returns the Hand-off.
@@ -186,7 +259,7 @@ class DeliveriesTest < ActionDispatch::IntegrationTest
   def deliveries_on_list
     css_select('.hand-off').map do |hand_off|
       fee = hand_off.at_css('.delivery-fee input[type=text]')['value']
-      [text(hand_off, '.customer-name'), text(hand_off, '.delivery-address'),
+      [text(hand_off, '.customer-name').delete_suffix(' New'), text(hand_off, '.delivery-address'),
        hand_off.css('.order-haul').map { |haul| haul.text.squish }, "$#{fee}", text(hand_off, '.hand-off-total')]
     end
   end

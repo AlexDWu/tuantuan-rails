@@ -1,5 +1,5 @@
 <div class="mx-auto max-w-sm">
-  <p class="text-sm text-gray-600"><%= link_to "Deliveries", hauler_deliveries_path(@hauler) %> · <%= @hauler.name %></p>
+  <p class="text-sm text-gray-600"><%= link_to "Deliveries", hauler_deliveries_path(@hauler) %> · <%= link_to "Unpaid", hauler_hand_offs_path(@hauler) %> · <%= @hauler.name %></p>
   <h1 class="text-2xl font-bold">Deliveries · <%= l @date, format: :delivery %></h1>
   <p class="mt-1 mb-4 text-gray-700">
     <%= pluralize(@hand_offs.size, "Delivery") %> · fees <%= money(@hand_offs.sum { it.delivery_fee_cents.to_i }) %>
@@ -13,7 +13,12 @@
     <% @hand_offs.each do |hand_off| %>
       <li class="hand-off card p-3" id="<%= dom_id(hand_off) %>">
         <div class="flex flex-row items-baseline justify-between gap-2">
-          <h2 class="customer-name text-lg font-bold"><%= hand_off.user.name.presence || hand_off.user.phone %></h2>
+          <h2 class="customer-name text-lg font-bold">
+            <%= hand_off.user.name.presence || hand_off.user.phone %>
+            <% if @new_customer_ids.include?(hand_off.user_id) %>
+              <span class="ml-1 rounded bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-800">New</span>
+            <% end %>
+          </h2>
           <strong class="hand-off-total text-lg tabular-nums"><%= money(hand_off.total_cents) %></strong>
         </div>
         <p class="delivery-address whitespace-pre-line"><%= @addresses[hand_off.user_id].presence || "No address given" %></p>
@@ -40,6 +45,7 @@
           </div>
           <%= form.submit "Change fee", class: "rounded border border-gray-300 px-3 py-2 hover:bg-gray-50" %>
         <% end %>
+        <%= render "hand_offs/settle", hand_off: %>
       </li>
     <% end %>
   </ul>

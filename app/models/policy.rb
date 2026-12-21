@@ -62,6 +62,11 @@ class Policy
     crew?(hauler)
   end
 
+  # Mark Hand-offs handed over, record Payments, and see who still owes.
+  def manage_hand_offs?(hauler)
+    crew?(hauler)
+  end
+
   # Reset the Join Link, and later see and remove Customers.
   def manage_customers?(hauler)
     crew?(hauler)

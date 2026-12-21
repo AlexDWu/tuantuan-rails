@@ -38,23 +38,23 @@ class CustomerMembershipsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to new_session_path
   end
 
-  test 'removing a Customer asks about each open Order' do
+  test 'removing a Customer asks about each open Order, not ones already handed over' do
     sign_in_as users(:lily)
     get remove_hauler_customer_membership_path(@hauler, customer_memberships(:alice_jenny))
 
     assert_response :success
-    assert_select 'fieldset', count: 2
+    assert_select 'fieldset', count: 1
     assert_select 'fieldset', text: /Farm produce.*\$12\.50/m
-    assert_select 'fieldset', text: /Last week's market/
+    assert_select 'fieldset', text: /Last week's market/, count: 0
     assert_select "input[type=radio][name='orders[#{orders(:alice_produce).id}]'][value=cancel]"
     assert_select "input[type=radio][name='orders[#{orders(:alice_produce).id}]'][value=keep]"
   end
 
-  test 'Crew remove a Customer, cancelling one open Order and keeping another' do
+  test 'Crew remove a Customer, cancelling an open Order' do
     sign_in_as users(:lily)
 
     delete hauler_customer_membership_path(@hauler, customer_memberships(:alice_jenny)),
-           params: { orders: { orders(:alice_produce).id => 'cancel', orders(:alice_closed).id => 'keep' } }
+           params: { orders: { orders(:alice_produce).id => 'cancel' } }
 
     assert_redirected_to hauler_customer_memberships_path(@hauler)
     follow_redirect!
@@ -62,7 +62,7 @@ class CustomerMembershipsControllerTest < ActionDispatch::IntegrationTest
     assert_select '.notice', text: /Alice is no longer your Customer/
     assert_predicate customer_memberships(:alice_jenny).reload, :removed?
     assert_not Order.exists?(orders(:alice_produce).id), 'the cancelled Order is gone'
-    assert Order.exists?(orders(:alice_closed).id), 'the kept Order stays'
+    assert Order.exists?(orders(:alice_closed).id), 'the Order already handed over stays'
   end
 
   test 'Crew remove a Customer and keep all their Orders' do
@@ -80,8 +80,7 @@ class CustomerMembershipsControllerTest < ActionDispatch::IntegrationTest
     sign_in_as users(:lily)
 
     assert_no_difference -> { Order.count } do
-      delete hauler_customer_membership_path(@hauler, customer_memberships(:alice_jenny)),
-             params: { orders: { orders(:alice_produce).id => 'cancel' } }
+      delete hauler_customer_membership_path(@hauler, customer_memberships(:alice_jenny)), params: { orders: {} }
     end
 
     assert_response :unprocessable_content

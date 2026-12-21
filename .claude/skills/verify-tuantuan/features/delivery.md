@@ -10,6 +10,7 @@ A Haul can offer Delivery on a chosen date (ADR 0004). Customers choose it on th
 - `choose-delivery`: the order form's `fieldset.pickups` (legend `Pickup or Delivery`) has a `Delivery · <day>` radio showing the Customer's fee, and a `Delivery address` textarea, prefilled once given. Choosing Delivery with no address is refused with `Give a delivery address`.
 - `delivery-hand-off`: `My Orders` shows a `.hand-off.delivery` with the day, address, each Order, `Delivery fee` and one total.
 - `delivery-list`: Hauler page → `Deliveries` lists upcoming Delivery days with counts; a day's page has a `.hand-off` per Customer with name, address, phone, every Order and line, the total, and a `Delivery fee` field with `Change fee` (a one-off: the Customer's own fee is untouched).
+- `delivery-settle`: each `.hand-off` on a day's page also has the Saturday-night buttons from [Hand-offs and Payments](./hand-offs.md): `Mark paid $<balance>` (the balance includes the fee), `Handed over`, and the balance (`Owes`, `Paid`, `Credit`). A Delivery also shows on the Hauler's `Unpaid` list as `Delivery · <day>`.
 - `crew-only`: Customers get the not-found page for the Delivery list and fee changes.
 
 ## How to get to it (user POV)
@@ -24,7 +25,7 @@ A Haul can offer Delivery on a chosen date (ADR 0004). Customers choose it on th
 - The delivery day is launch + 3 days (whatever weekday that is); dates show as `Thu Dec 24`.
 - `Delivery fee` on My Orders is in separate elements from its amount: match `/Delivery fee\s+\$4\.00/`.
 - `Edit <name>` on the Customer list is an aria-label: set `Capybara.enable_aria_label = true`.
-- **Proof.** `journeys/delivery.rb`: snaps of the flat fee, the Haul's Delivery date, the Customer's own fee, choosing Delivery with an address, the address remembered on a second Haul, `My Orders` with one fee across two Hauls, the Delivery days, the day's list, and the waived fee, with `db` read-backs of the fee, the date, the single Hand-off, the remembered address and the one-off fee.
+- **Proof.** `journeys/delivery.rb`: snaps of the flat fee, the Haul's Delivery date, the Customer's own fee, choosing Delivery with an address, the address remembered on a second Haul, `My Orders` with one fee across two Hauls, the Delivery days, the day's list, Mark paid on the doorstep for the Orders plus the fee, and the waived fee showing as credit, with `db` read-backs of the fee, the date, the single Hand-off, the remembered address, the Payment and the one-off fee.
 
 ## Gotchas
 

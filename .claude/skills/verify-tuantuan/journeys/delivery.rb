@@ -122,9 +122,21 @@ within('.hand-off', text: 'Wen') do
   expect_text '$13.00', 'and her total with the fee'
 end
 snap 'delivery-list'
+# She pays on the doorstep: Mark paid covers the fee too.
+within('.hand-off', text: 'Wen') { expect_text 'Owes $13.00', 'Wen owes $13.00 with the fee' }
+nav 'Mark paid $13.00', text: 'Wen paid $13.00.', scope: find('.hand-off', text: 'Wen')
+within('.hand-off', text: 'Wen') { expect_text 'Paid', 'Wen’s Delivery shows Paid' }
+snap 'delivery-paid'
+paid = db(<<~RUBY)
+  print User.find_by!(phone: #{wen_phone.dump}).hand_offs.first.payments.pluck(:amount_cents).to_json
+RUBY
+check(paid == [1300], "database: one $13.00 Payment including the fee (#{paid})")
 within('.hand-off', text: 'Wen') { fill_in 'Delivery fee', with: '0' }
 nav 'Change fee', text: 'Wen’s delivery fee is now $0.00', scope: find('.hand-off', text: 'Wen')
-within('.hand-off', text: 'Wen') { expect_text '$9.00', 'the total drops to $9.00' }
+within('.hand-off', text: 'Wen') do
+  expect_text '$9.00', 'the total drops to $9.00'
+  expect_text 'Credit $4.00', 'and the waived fee shows as credit'
+end
 snap 'fee-waived'
 fees = db(<<~RUBY)
   wen = User.find_by!(phone: #{wen_phone.dump})

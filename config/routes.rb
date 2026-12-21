@@ -34,10 +34,16 @@ Rails.application.routes.draw do
     end
     # The Crew's Delivery days, and each day's Deliveries to plan the drive.
     resources :deliveries, only: %i[index show], param: :date
+    # The Crew mark Hand-offs handed over and paid (ADR 0007). The index is
+    # every Hand-off still owing, from any week.
+    resources :hand_offs, only: :index, path: 'unpaid'
   end
 
-  # The Crew changing one Delivery's fee as a one-off (ADR 0004).
   resources :hand_offs, only: [] do
+    patch :hand_over, on: :member
+    # "Mark paid" records a Payment for the current balance.
+    resources :payments, only: :create
+    # The Crew changing one Delivery's fee as a one-off (ADR 0004).
     resource :delivery_fee, only: :update
   end
 

@@ -24,5 +24,5 @@ When the Crew get less of a Product than was ordered (including none), they say 
 
 ## Gotchas
 
-- New Customer is "active Customer" until Hand-offs exist (#24, see `CustomerMembership#new_customer?`), so Alice shows `New` too.
+- New Customer means no Hand-off handed over yet (`CustomerMembership#new_customer?`). Alice collected last Saturday, so only Bob shows `New`.
 - Amounts are in the Product's full units; a half box line given 1 gets 2 half boxes (request test only).

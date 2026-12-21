@@ -1,0 +1,33 @@
+<div class="mx-auto max-w-sm">
+  <p class="text-sm text-gray-600"><%= link_to @hauler.name, @hauler %></p>
+  <h1 class="text-2xl font-bold">Unpaid</h1>
+  <p class="text-sm text-gray-600 mb-4">Everyone who still owes you, from any week, oldest first.</p>
+
+  <% if @owing.none? %>
+    <p class="text-gray-700 mb-6">Nobody owes you anything.</p>
+  <% end %>
+
+  <% [["owing", nil, @owing], ["credit", "Credit", @credit]].each do |id, heading, hand_offs| %>
+    <% next if hand_offs.none? %>
+    <% if heading %>
+      <h2 class="text-xl font-bold mt-6 mb-1"><%= heading %></h2>
+      <p class="text-sm text-gray-600 mb-2">Changed after they paid, so you owe them the difference.</p>
+    <% end %>
+    <ul id="<%= id %>" class="flex flex-col gap-3">
+      <% hand_offs.each do |hand_off| %>
+        <li class="hand-off card p-3">
+          <div class="flex flex-row items-baseline justify-between gap-2">
+            <h2 class="customer-name text-lg font-bold"><%= hand_off.user.name.presence || hand_off.user.phone %></h2>
+            <strong class="hand-off-total text-lg tabular-nums"><%= money(hand_off.total_cents) %></strong>
+          </div>
+          <p class="text-sm text-gray-600"><%= hand_off.user.phone %></p>
+          <p class="text-gray-800">
+            <%= link_to hand_off.place_name, crew_hand_off_list_path(hand_off), class: "pickup-name" %>
+            · <%= hand_off.delivery? ? l(hand_off.delivered_on, format: :delivery) : l(hand_off.pickup.starts_at, format: :pickup) %>
+          </p>
+          <%= render "hand_offs/settle", hand_off: %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

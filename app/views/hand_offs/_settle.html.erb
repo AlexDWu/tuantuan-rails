@@ -1,0 +1,32 @@
+<%# What a Hand-off still owes, its Payments, and the Crew's Saturday-night buttons. %>
+<% balance = hand_off.balance_cents %>
+<div class="settle mt-2 border-t pt-2">
+  <p class="flex flex-row items-baseline justify-between gap-2">
+    <%= render "hand_offs/balance", hand_off: %>
+    <% if hand_off.handed_over? %>
+      <span class="handed-over text-sm text-gray-700">Handed over <%= l hand_off.handed_over_at, format: :pickup %></span>
+    <% end %>
+  </p>
+  <% if hand_off.payments.any? %>
+    <ul class="payments text-sm text-gray-700">
+      <% hand_off.payments.each do |payment| %>
+        <li><%= money(payment.amount_cents) %> on <%= l payment.paid_on, format: :short %><% if payment.method_note %> · <%= payment.method_note %><% end %></li>
+      <% end %>
+    </ul>
+  <% end %>
+  <div class="mt-2 flex flex-col gap-2">
+    <% if balance.positive? %>
+      <%= form_with url: hand_off_payments_path(hand_off), scope: :payment, class: "flex flex-row gap-2" do |form| %>
+        <%= form.label :method_note, "How #{hand_off.user.name.presence || 'they'} paid", class: "sr-only", for: "method_note_#{hand_off.id}" %>
+        <%= form.text_field :method_note, id: "method_note_#{hand_off.id}", placeholder: "Cash, WeChat Pay…",
+              class: "min-w-0 flex-1 rounded border-gray-300" %>
+        <%= form.submit "Mark paid #{money(balance)}", class: "btn-primary shrink-0" %>
+      <% end %>
+    <% end %>
+    <% unless hand_off.handed_over? %>
+      <%= button_to "Handed over", hand_over_hand_off_path(hand_off), method: :patch,
+            aria: { label: "Handed over to #{hand_off.user.name.presence || hand_off.user.phone}" },
+            class: "w-full rounded border border-gray-300 px-3 py-2 hover:bg-gray-50" %>
+    <% end %>
+  </div>
+</div>

@@ -91,7 +91,8 @@ class PickupsControllerTest < ActionDispatch::IntegrationTest
     get pickup_path(pickups(:saturday))
 
     assert_response :success
-    assert_equal [['Alice', '$18.50'], ['Bob', '$82.00']], hand_off_rows # $12.50 + 2 × $3
+    # $12.50 + 2 × $3. Bob has never collected, so he's marked New.
+    assert_equal [['Alice', '$18.50'], ['Bob New', '$82.00']], hand_off_rows
     assert_select '.hand-off', text: /Alice/ do
       assert_select '.order', text: /Farm produce.*Bok choy, Bunch × 2/m
       assert_select '.order', text: /Farm produce.*Eggs, Dozen × 1/m

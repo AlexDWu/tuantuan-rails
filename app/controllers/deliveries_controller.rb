@@ -16,14 +16,20 @@ class DeliveriesController < ApplicationController
   def show
     @date = Date.iso8601(params.expect(:date))
     @hand_offs = @hauler.hand_offs.where(delivered_on: @date).joins(:user).order('users.name', :id)
-                        .includes(:user, orders: [:haul, { order_lines: %i[product size] }])
-    @addresses = @hauler.customer_memberships.where(user_id: @hand_offs.map(&:user_id)).pluck(:user_id,
-                                                                                              :delivery_address).to_h
+                        .includes(:user, :payments, orders: [:haul, { order_lines: %i[product size] }])
+    load_customers
   rescue Date::Error
     render_not_found
   end
 
   private
+
+  # Each Customer's delivery address, and which Customers are New.
+  def load_customers
+    memberships = @hauler.customer_memberships
+    @addresses = memberships.where(user_id: @hand_offs.map(&:user_id)).pluck(:user_id, :delivery_address).to_h
+    @new_customer_ids = memberships.new_customers.pluck(:user_id).to_set
+  end
 
   def set_hauler
     @hauler = Hauler.find(params.expect(:hauler_id))

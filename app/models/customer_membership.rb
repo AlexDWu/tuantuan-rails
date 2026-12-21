@@ -30,18 +30,24 @@ class CustomerMembership < ApplicationRecord
     retry # opened twice at once; the other request made it
   end
 
+  # New Customers (ADR 0006): active, and no Hand-off of theirs with this
+  # Hauler handed over yet.
+  scope :new_customers, lambda {
+    active.where.not(HandOff.handed_over.where('hand_offs.hauler_id = customer_memberships.hauler_id')
+                            .where('hand_offs.user_id = customer_memberships.user_id').arel.exists)
+  }
+
   # A New Customer (ADR 0006) hasn't yet received an Order at a Hand-off, so
-  # strangers stand out to the Crew. Worked out, not stored. Hand-offs don't
-  # exist yet, so every active Customer is new until #26 checks for one
-  # handed over.
+  # strangers stand out to the Crew. Worked out, not stored.
   def new_customer?
-    active?
+    active? && !hauler.hand_offs.handed_over.exists?(user_id:)
   end
 
-  # This person's Orders with the Hauler that they haven't received yet, by
-  # Cutoff. Until Hand-offs exist (#26), that's all of them.
+  # This person's Orders with the Hauler that they haven't received yet (not
+  # in a Hand-off handed over), by Cutoff.
   def open_orders
-    Order.joins(:haul).where(user_id:, hauls: { hauler_id: })
+    Order.joins(:haul).left_joins(:hand_off)
+         .where(user_id:, hauls: { hauler_id: }, hand_offs: { handed_over_at: nil })
          .includes(:haul, :order_lines).order('hauls.cutoff', :id)
   end
 
