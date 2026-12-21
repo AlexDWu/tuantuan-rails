@@ -107,11 +107,15 @@ class HandOff < ApplicationRecord
   end
 
   # "Mark paid": records a Payment for the current balance, so a Hand-off
-  # changed after it was paid is settled by paying the difference.
+  # changed after it was paid is settled by paying the difference. Returns
+  # nil, recording nothing, when nothing is owed. The row lock re-reads the
+  # balance once any other Payment being recorded for it is in, so two taps
+  # at once record one Payment (SQLite's IMMEDIATE transactions serialise
+  # writers).
   def mark_paid!(paid_on: Date.current, method_note: nil)
-    raise ArgumentError, 'nothing is owed' unless balance_cents.positive?
-
-    payments.create!(amount_cents: balance_cents, paid_on:, method_note:)
+    with_lock do
+      payments.create!(amount_cents: balance_cents, paid_on:, method_note:) if balance_cents.positive?
+    end
   end
 
   # A Hand-off left with no Orders (its last Order moved elsewhere or was

@@ -16,9 +16,7 @@ class PaymentsController < ApplicationController
   # nothing is owed, as when the button is tapped twice.
   def mark_paid(hand_off)
     label = hand_off.user.name.presence || hand_off.user.phone
-    return "#{label} doesn’t owe anything." unless hand_off.balance_cents.positive?
-
     payment = hand_off.mark_paid!(method_note: params.dig(:payment, :method_note))
-    "#{label} paid #{helpers.money(payment.amount_cents)}."
+    payment ? "#{label} paid #{helpers.money(payment.amount_cents)}." : "#{label} doesn’t owe anything."
   end
 end
