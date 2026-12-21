@@ -15,7 +15,7 @@ class PaymentsController < ApplicationController
   # Records the Payment and says what was paid. Nothing is recorded when
   # nothing is owed, as when the button is tapped twice.
   def mark_paid(hand_off)
-    label = hand_off.user.name.presence || hand_off.user.phone
+    label = hand_off.user.display_name
     payment = hand_off.mark_paid!(method_note: params.dig(:payment, :method_note))
     payment ? "#{label} paid #{helpers.money(payment.amount_cents)}." : "#{label} doesn’t owe anything."
   end

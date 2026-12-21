@@ -16,7 +16,7 @@ class HandOffsController < ApplicationController
     authorize! :manage_hand_offs?, hand_off.hauler
     hand_off.hand_over!
     redirect_back_or_to helpers.crew_hand_off_list_path(hand_off),
-                        status: :see_other, notice: "#{customer_label(hand_off)} handed over."
+                        status: :see_other, notice: "#{hand_off.user.display_name} handed over."
   end
 
   def undo_hand_over
@@ -24,12 +24,6 @@ class HandOffsController < ApplicationController
     authorize! :manage_hand_offs?, hand_off.hauler
     hand_off.undo_hand_over!
     redirect_back_or_to helpers.crew_hand_off_list_path(hand_off),
-                        status: :see_other, notice: "#{customer_label(hand_off)} not handed over yet."
-  end
-
-  private
-
-  def customer_label(hand_off)
-    hand_off.user.name.presence || hand_off.user.phone
+                        status: :see_other, notice: "#{hand_off.user.display_name} not handed over yet."
   end
 end

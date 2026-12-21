@@ -14,7 +14,7 @@ class CrewOrdersController < ApplicationController
     @order.assign_attributes(order_params)
 
     if @order.save_as_crew
-      redirect_to edit_haul_crew_order_path(@haul, @order), notice: "#{@order.user.name}’s order updated"
+      redirect_to edit_haul_crew_order_path(@haul, @order), notice: "#{@order.user.display_name}’s order updated"
     else
       @order.build_missing_order_lines
       render :edit, status: :unprocessable_content

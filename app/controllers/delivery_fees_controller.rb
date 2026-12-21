@@ -26,6 +26,6 @@ class DeliveryFeesController < ApplicationController
   end
 
   def customer_label
-    @hand_off.user.name.presence || @hand_off.user.phone
+    @hand_off.user.display_name
   end
 end

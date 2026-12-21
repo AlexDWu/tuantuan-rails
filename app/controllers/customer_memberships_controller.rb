@@ -56,6 +56,6 @@ class CustomerMembershipsController < ApplicationController
   end
 
   def customer_label
-    @membership.user.name.presence || @membership.user.phone
+    @membership.user.display_name
   end
 end

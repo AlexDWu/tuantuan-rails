@@ -42,7 +42,7 @@
           <li class="allocation card flex flex-row items-center justify-between gap-3 p-3">
             <div class="min-w-0">
               <p>
-                <strong class="customer"><%= order.user.name %></strong>
+                <strong class="customer"><%= order.user.display_name %></strong>
                 <% if @shortfall.new_customer?(order.user) %>
                   <span class="badge rounded bg-amber-100 px-1 text-xs font-semibold text-amber-900">New</span>
                 <% end %>
@@ -51,7 +51,7 @@
               <p class="text-xs text-gray-600">Ordered <%= cutoff_time(order.created_at) %></p>
             </div>
             <div class="w-24 shrink-0">
-              <%= form.label "units[#{line.id}]", "#{order.user.name} gets", class: "block text-sm text-gray-700" %>
+              <%= form.label "units[#{line.id}]", "#{order.user.display_name} gets", class: "block text-sm text-gray-700" %>
               <%= form.number_field "units[#{line.id}]", value:,
                     min: 0, step: "any", inputmode: "decimal", class: "w-full rounded border-gray-300 text-right",
                     data: { shortfall_target: "amount", action: "input->shortfall#update" } %>

@@ -14,7 +14,7 @@
       <li class="hand-off card p-3" id="<%= dom_id(hand_off) %>">
         <div class="flex flex-row items-baseline justify-between gap-2">
           <h2 class="customer-name text-lg font-bold">
-            <%= hand_off.user.name.presence || hand_off.user.phone %>
+            <%= hand_off.user.display_name %>
             <%= new_customer_badge if @new_customer_ids.include?(hand_off.user_id) %>
           </h2>
           <strong class="hand-off-total text-lg tabular-nums"><%= money(hand_off.total_cents) %></strong>

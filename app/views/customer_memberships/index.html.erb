@@ -19,10 +19,10 @@
           </div>
           <div class="flex shrink-0 flex-col gap-2">
           <%= link_to "Edit", edit_hauler_customer_membership_path(@hauler, membership),
-                aria: { label: "Edit #{membership.user.name.presence || membership.user.phone}" },
+                aria: { label: "Edit #{membership.user.display_name}" },
                 class: "rounded border border-gray-300 px-3 py-2 text-center no-underline hover:bg-gray-50" %>
           <%= link_to "Remove", remove_hauler_customer_membership_path(@hauler, membership),
-                aria: { label: "Remove #{membership.user.name.presence || membership.user.phone}" },
+                aria: { label: "Remove #{membership.user.display_name}" },
                 class: "rounded border border-red-300 px-3 py-2 text-center text-red-700 no-underline hover:bg-red-50" %>
           </div>
         </li>

@@ -1,4 +1,4 @@
-<% name = @membership.user.name.presence || @membership.user.phone %>
+<% name = @membership.user.display_name %>
 <div class="mx-auto max-w-sm">
   <p class="text-sm text-gray-600"><%= link_to "Customers", hauler_customer_memberships_path(@hauler) %> · <%= @hauler.name %></p>
   <h1 class="text-2xl font-bold mb-4"><%= name %></h1>

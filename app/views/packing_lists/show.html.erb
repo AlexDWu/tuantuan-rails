@@ -13,7 +13,7 @@
 <% @hand_offs.each do |hand_off| %>
   <section class="packing-slip mb-4 break-inside-avoid border border-gray-400 p-3">
     <h2 class="flex flex-row justify-between gap-2 text-lg font-bold">
-      <span><%= hand_off.user.name.presence || hand_off.user.phone %></span>
+      <span><%= hand_off.user.display_name %></span>
       <span class="tabular-nums"><%= money(hand_off.total_cents) %></span>
     </h2>
     <% hand_off.orders.each do |order| %>

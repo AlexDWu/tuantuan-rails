@@ -1,11 +1,11 @@
 <%# The Crew changing a Customer's Order: part Sizes, prices, custom lines, a note and the Pickup (ADR 0003). %>
 <p class="text-sm text-gray-600"><%= link_to @haul.name, @haul %> · <%= link_to "Orders", haul_orders_path(@haul) %></p>
-<h1 class="text-2xl font-bold"><%= @order.user.name %>’s order</h1>
+<h1 class="text-2xl font-bold"><%= @order.user.display_name %>’s order</h1>
 <p class="mb-3 text-sm text-gray-700">
   <% if @haul.closed? %>
     Cutoff passed <%= cutoff_time(@haul.cutoff) %>: only the Crew can change orders.
   <% else %>
-    Cutoff <%= cutoff_time(@haul.cutoff) %>: <%= @order.user.name %> can still change this order too.
+    Cutoff <%= cutoff_time(@haul.cutoff) %>: <%= @order.user.display_name %> can still change this order too.
   <% end %>
   <% if @order.changed_by_crew_at %>
     <br>Changed by Crew <%= cutoff_time(@order.changed_by_crew_at) %>.

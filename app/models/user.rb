@@ -25,6 +25,12 @@ class User < ApplicationRecord
       end
   end
 
+  # What the Crew and Customers see this person called: their name, or their
+  # phone number until they give one.
+  def display_name
+    name.presence || phone
+  end
+
   def needs_name?
     name.blank?
   end

@@ -20,6 +20,15 @@ class CrewOrdersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test 'the notice names a Customer who hasn’t given a name by their phone' do
+    users(:alice).update!(name: nil)
+    sign_in_as users(:lily)
+    update_order note: 'Big bunches'
+    follow_redirect!
+
+    assert_select '.notice', text: '+14155550102’s order updated'
+  end
+
   test 'Crew set a custom unit price on a line' do
     sign_in_as users(:lily)
     update_order order_lines_attributes: { '0' => { id: order_lines(:alice_eggs).id, quantity: 1, unit_price: '5' } }

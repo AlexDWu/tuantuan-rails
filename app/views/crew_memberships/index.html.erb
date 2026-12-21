@@ -11,8 +11,8 @@
         </div>
         <% if membership.crew? && allowed_to?(:manage_crew?, @hauler) %>
           <%= button_to "Remove", hauler_crew_membership_path(@hauler, membership), method: :delete,
-                form: { data: { turbo_confirm: "Take #{membership.user.name.presence || membership.user.phone} off the Crew?" } },
-                aria: { label: "Remove #{membership.user.name.presence || membership.user.phone}" },
+                form: { data: { turbo_confirm: "Take #{membership.user.display_name} off the Crew?" } },
+                aria: { label: "Remove #{membership.user.display_name}" },
                 class: "shrink-0 rounded border border-red-300 px-3 py-2 text-red-700 hover:bg-red-50" %>
         <% end %>
       </li>
