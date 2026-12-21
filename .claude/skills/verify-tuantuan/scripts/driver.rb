@@ -63,14 +63,32 @@ class Journey
 
   # --- helpers available inside journeys ---
 
-  # Signs in through the real Devise form. Fixture users share the password 'password'.
-  def sign_in_as(email, password: 'password')
+  # Seed people from test/fixtures/users.yml, by first name.
+  SEED_PHONES = { 'jenny' => '+14155550101', 'alice' => '+14155550102', 'bob' => '+14155550103',
+                  'lily' => '+14155550120', 'ray' => '+14155550130' }.freeze
+  # The fake code sender's fixed code (config.x.sign_in_codes.fixed_code in config/environments/development.rb).
+  FIXED_CODE = '123456'
+
+  # Signs in through the real phone sign-in pages, in a fresh session, with the fixed code.
+  #
+  #   sign_in_as 'jenny'                          # a seed person: jenny, alice or bob
+  #   sign_in_as '+14155550199', name: 'Carol'    # someone new; answers the first-time name page
+  #
+  # Waits for "Signed in as <name>", which only a signed-in person sees.
+  def sign_in_as(who, name: nil)
+    phone = SEED_PHONES.fetch(who.to_s.downcase, who)
     Capybara.reset_sessions!
-    visit '/users/sign_in'
-    fill_in 'Email', with: email
-    fill_in 'Password', with: password
-    # The footer says "My Hauls" on every page, so wait for the greeting only a signed-in user sees.
-    nav 'Log in', text: "hello #{email}"
+    visit '/session/new'
+    fill_in 'Phone number', with: phone
+    nav 'Text me a code', heading: 'Enter your code'
+    fill_in 'Code', with: FIXED_CODE
+    if name
+      nav 'Sign in', heading: 'Your name'
+      fill_in 'Name', with: name
+      nav 'Save', text: "Signed in as #{name}"
+    else
+      nav 'Sign in', text: 'Signed in as'
+    end
   end
 
   # WHY THESE HELPERS EXIST
@@ -85,11 +103,13 @@ class Journey
   # Clicks a link or button that should change the page, then waits for the destination:
   # an <h1> containing `heading`, or `text` anywhere. Use it for every navigating click or submit.
   # It also waits for Turbo to settle, so the next step never reads the previous page.
-  def nav(locator, heading: nil, text: nil)
+  # Pass `scope:` (an element, e.g. find('li.card', text: 'Farm produce')) to pick one of several
+  # same-named links; don't wrap nav in `within`, whose element goes stale once the page changes.
+  def nav(locator, heading: nil, text: nil, scope: page)
     raise ArgumentError, "nav needs heading: or text:" unless heading || text
   
     target = heading ? "h1 #{heading.inspect}" : text.inspect
-    element = find(:link_or_button, locator)
+    element = scope.find(:link_or_button, locator)
     if @dom_input
       dom_click(element, locator)
     else
@@ -127,6 +147,23 @@ class Journey
     field
   end
   
+  # Picks a radio button or checkbox by its label, then checks it took; falls back like fill_in.
+  def choose(locator)
+    field = find(:radio_button, locator, visible: :all)
+    unless @dom_input
+      field.click
+      return field if field.checked?
+
+      input_lost!("choosing #{locator.inspect}")
+    end
+    execute_script(<<~JS, field)
+      arguments[0].checked = true;
+      arguments[0].dispatchEvent(new Event("change", { bubbles: true }));
+    JS
+    log "WARN DOM choice on #{locator.inspect}"
+    field
+  end
+
   # A click that doesn't navigate (e.g. inside accept_confirm). Falls back like nav once input is lost.
   def click_on(locator, **options)
     element = find(:link_or_button, locator, **options)

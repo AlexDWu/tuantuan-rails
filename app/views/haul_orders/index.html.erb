@@ -1,0 +1,37 @@
+<h1 class="text-xl font-bold mb-2">Orders for Haul: <%= @haul.name %></h1>
+
+<div class="overflow-x-auto">
+<table class="border-collapse border text-center">
+  <thead>
+    <th class="sticky print:static top-0 z-10 px-1 border bg-slate-300"> Customer Name </th>
+    <% @sizes.each do |size| %>
+      <th class="sticky print:static top-0 z-10 px-1 border bg-slate-300"><%= size.product.name %> (<%= size.name %>)</th>
+    <% end %>
+    <th class="sticky print:static top-0 z-10 px-1 border bg-slate-300">Custom lines</th>
+    <th class="sticky print:static top-0 z-10 px-1 border bg-slate-300">Total</th>
+    <th class="sticky print:static top-0 z-10 px-1 border bg-slate-300">Note</th>
+  </thead>
+  <tbody>
+    <% @orders.each do |order| %>
+      <% lines_by_size_id = order.order_lines.index_by(&:size_id) %>
+      <tr>
+        <td class="sticky print:static left-0 px-1 border bg-white">
+          <%= link_to order.user.display_name, edit_haul_crew_order_path(@haul, order) %>
+          <%= new_customer_badge if @new_customer_ids.include?(order.user_id) %>
+          <% if order.changed_by_crew_at %><span class="block text-xs text-sky-800">Changed</span><% end %>
+        </td>
+        <% @sizes.each do |size| %>
+          <td class="border px-1"><%= units(lines_by_size_id[size.id]&.quantity || 0) %></td>
+        <% end %>
+        <td class="border px-1 text-left text-sm">
+          <% order.order_lines.select { |line| line.size_id.nil? }.each do |line| %>
+            <span class="block"><%= units(line.quantity) %> <%= line.product.name %> × <%= money(line.unit_price_cents) %><%= " (#{line.note})" if line.note %></span>
+          <% end %>
+        </td>
+        <td class="border px-1"><%= money(order.total_cents) %></td>
+        <td class="border px-1 text-left text-sm"><%= order.note %></td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>
+</div>

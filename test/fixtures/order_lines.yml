@@ -1,0 +1,42 @@
+alice_bok_choy:
+  order: alice_produce
+  product: bok_choy
+  size: bok_choy_bunch
+  quantity: 2
+  unit_price_cents: 300
+
+alice_eggs:
+  order: alice_produce
+  product: eggs
+  size: eggs_dozen
+  quantity: 1
+  unit_price_cents: 650
+
+bob_bok_choy:
+  order: bob_produce
+  product: bok_choy
+  size: bok_choy_bunch
+  quantity: 4
+  unit_price_cents: 300
+
+# One full box and one half box: 1.5 of the 4 boxes.
+bob_lychees_full:
+  order: bob_produce
+  product: lychees
+  size: lychees_full_box
+  quantity: 1
+  unit_price_cents: 4500
+
+bob_lychees_half:
+  order: bob_produce
+  product: lychees
+  size: lychees_half_box
+  quantity: 1
+  unit_price_cents: 2500
+
+alice_melon:
+  order: alice_closed
+  product: melon
+  size: melon_whole
+  quantity: 1
+  unit_price_cents: 800

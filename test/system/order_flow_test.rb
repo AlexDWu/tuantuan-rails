@@ -5,36 +5,41 @@ require 'application_system_test_case'
 class OrderFlowTest < ApplicationSystemTestCase
   test 'Hauler opens a haul, Customer orders through the shared link, Hauler sees the order' do
     haul = hauls(:upcoming)
-    haul.items.create!(name: 'Persimmons', max_quantity: 4)
+    haul.products.create!(name: 'Persimmons', limit: 4, sizes_attributes: [
+                            { name: 'Full box', price: '45', units: 1 }, { name: 'Half box', price: '25', units: 0.5 }
+                          ])
 
-    sign_in users(:jenny)
+    sign_in_as users(:jenny)
     visit haul_path(haul)
     click_on 'Open for orders'
 
     assert_text 'Haul is open for orders'
     assert_text 'status: open'
 
-    switch_to users(:bob)
-    visit "/#{haul.sqid}"
-    within('.card', text: 'Persimmons') { fill_in 'Quantity', with: 3 }
-    within('.card', text: 'Honey') { fill_in 'Quantity', with: 1 }
+    sign_in_as users(:bob)
+    visit haul_link_path(haul)
+    within('.card', text: 'Persimmons') do
+      fill_in 'Full box', with: 1
+      fill_in 'Half box', with: 1
+    end
+
+    assert_selector '[data-order-total-target=total]', text: '$70.00'
+
+    within('.card', text: 'Honey') { fill_in 'Jar', with: 1 }
+
+    assert_selector '[data-order-total-target=total]', text: '$82.00'
+
     click_on 'Create Order'
 
     assert_text 'Order successfully created'
+    assert_selector '[data-order-total-target=total]', text: '$82.00'
 
-    switch_to users(:jenny)
+    sign_in_as users(:jenny)
     visit haul_orders_path(haul)
 
-    within('tr', text: 'bob@example.com') do
-      assert_selector 'td', text: '3'
-      assert_selector 'td', text: '1'
+    within('tr', text: 'Bob') do
+      assert_selector 'td', text: '1', count: 3
+      assert_selector 'td', text: '$82.00'
     end
-  end
-
-  private
-
-  def switch_to(user)
-    sign_out :user
-    sign_in user
   end
 end

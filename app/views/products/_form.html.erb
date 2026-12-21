@@ -1,0 +1,64 @@
+<%# Adds or edits a Product with its Sizes. `product` is new or persisted. %>
+<%= form_with model: [product.haul, product], class: "card p-3 flex flex-col gap-3" do |form| %>
+  <% if product.errors.any? %>
+    <div class="rounded bg-red-50 p-2 text-red-800" role="alert">
+      <p>This Product couldn't be saved:</p>
+      <ul class="list-disc pl-6">
+        <% product.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div>
+    <%= form.label :name, class: "block font-medium" %>
+    <%= form.text_field :name, class: "w-full rounded border-gray-300" %>
+  </div>
+
+  <div>
+    <%= form.label :limit, class: "block font-medium" %>
+    <%= form.number_field :limit, min: 0, step: "any", class: "w-32 rounded border-gray-300" %>
+    <p class="text-sm text-gray-600">Optional. How much can be ordered in all, counted in full Sizes (two half boxes make one).</p>
+  </div>
+
+  <div>
+    <%= form.label :images, "Photos", class: "block font-medium" %>
+    <%# Sending the photos it already has keeps them: the field replaces the whole set. %>
+    <% product.images.select { |image| image.blob.persisted? }.each do |image| %>
+      <%= form.hidden_field :images, multiple: true, value: image.signed_id, id: nil %>
+    <% end %>
+    <%= form.file_field :images, accept: Product::IMAGE_TYPES.join(","), multiple: true %>
+  </div>
+
+  <fieldset class="flex flex-col gap-2">
+    <legend class="font-medium">Sizes</legend>
+    <p class="text-sm text-gray-600">"Uses" is how much of the Product one of this Size is: 1 for a full box, 0.5 for a half box.</p>
+    <%= form.fields_for :sizes do |size_form| %>
+      <div class="size-fields grid grid-cols-3 gap-2 items-end">
+        <div>
+          <%= size_form.label :name, "Size", class: "block text-sm" %>
+          <%= size_form.text_field :name, placeholder: size_form.index.zero? ? "Full box" : "Half box", class: "w-full rounded border-gray-300" %>
+        </div>
+        <div>
+          <%= size_form.label :price, "Price ($)", class: "block text-sm" %>
+          <%= size_form.text_field :price, inputmode: "decimal", placeholder: size_form.index.zero? ? "45" : "25", class: "w-full rounded border-gray-300" %>
+        </div>
+        <div>
+          <%= size_form.label :units, "Uses", class: "block text-sm" %>
+          <%= size_form.number_field :units, value: units(size_form.object.units), min: 0, step: "any", class: "w-full rounded border-gray-300" %>
+        </div>
+        <% if size_form.object.persisted? %>
+          <div class="col-span-3 text-sm">
+            <%= size_form.check_box :_destroy %>
+            <%= size_form.label :_destroy, "Remove #{size_form.object.name}" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </fieldset>
+
+  <div>
+    <%= form.submit product.persisted? ? "Save Product" : "Add Product", class: "btn-primary w-full sm:w-auto" %>
+  </div>
+<% end %>

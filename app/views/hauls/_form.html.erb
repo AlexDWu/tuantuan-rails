@@ -1,21 +1,50 @@
-<%= form_with model: @haul do |form| %>
+<%= form_with model: @haul.new_record? ? [@haul.hauler, @haul] : @haul, class: "space-y-4" do |form| %>
+  <% if @haul.new_record? %>
+    <%= render "hauls/copy_from", form: %>
+  <% end %>
+
   <div>
-    <%= form.label :name %><br>
-    <%= form.text_field :name %>
+    <%= form.label :name, class: "block font-medium mb-1" %>
+    <%= form.text_field :name, class: "w-full rounded border-gray-300 text-lg" %>
     <% @haul.errors.full_messages_for(:name).each do |message| %>
-      <div><%= message %></div>
+      <p class="mt-1 text-red-800"><%= message %></p>
     <% end %>
   </div>
 
   <div>
-    <%= form.label :close_time %><br>
-    <%= form.datetime_field :close_time %>
-    <% @haul.errors.full_messages_for(:close_time).each do |message| %>
-      <div><%= message %></div>
+    <%= form.label :link_name, "Link name", class: "block font-medium mb-1" %>
+    <div class="flex items-center rounded border border-gray-300 focus-within:ring-2 focus-within:ring-blue-500">
+      <span class="pl-3 text-lg text-gray-500" aria-hidden="true">/<%= @haul.hauler.link_name %>/</span>
+      <%= form.text_field :link_name, autocapitalize: "none", autocorrect: "off", spellcheck: false,
+            placeholder: "persimmons-dec-17", aria: { describedby: "haul-link-name-hint" },
+            class: "min-w-0 flex-1 border-0 pl-0 text-lg focus:ring-0" %>
+    </div>
+    <p id="haul-link-name-hint" class="mt-1 text-sm text-gray-600">
+      <%= @haul.new_record? ? "Leave blank to make one from the name." : "Old links keep working if you change it." %>
+    </p>
+    <% @haul.errors.full_messages_for(:link_name).each do |message| %>
+      <p class="mt-1 text-red-800"><%= message %></p>
     <% end %>
   </div>
 
   <div>
-    <%= form.submit %>
+    <%= form.label :cutoff, class: "block font-medium mb-1" %>
+    <%# To the minute: a value with seconds fails the field's step, and the browser won't submit it. %>
+    <%= form.datetime_field :cutoff, value: @haul.cutoff&.strftime("%Y-%m-%dT%H:%M"), class: "w-full rounded border-gray-300 text-lg" %>
+    <% @haul.errors.full_messages_for(:cutoff).each do |message| %>
+      <p class="mt-1 text-red-800"><%= message %></p>
+    <% end %>
   </div>
+
+  <%= render "hauls/pickups", form: %>
+
+  <div>
+    <%= form.label :delivery_on, "Delivery", class: "block font-medium mb-1" %>
+    <%= form.date_field :delivery_on, aria: { describedby: "haul-delivery-hint" }, class: "w-full rounded border-gray-300 text-lg" %>
+    <p id="haul-delivery-hint" class="mt-1 text-sm text-gray-600">
+      The day you deliver this Haul’s Orders. Leave blank for no Delivery.
+    </p>
+  </div>
+
+  <%= form.submit class: "btn-primary w-full text-lg" %>
 <% end %>

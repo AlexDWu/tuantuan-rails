@@ -23,7 +23,9 @@ module TuantuanRails
     # These settings can be overridden in specific environments using the files
     # in config/environments, which are processed later.
     #
-    # config.time_zone = "Central Time (US & Canada)"
+    # Haulers and their Customers are on the US West Coast: times the Crew
+    # type in (Cutoffs, Pickups) and the day a Payment is dated are Pacific.
+    config.time_zone = 'Pacific Time (US & Canada)'
     # config.eager_load_paths << Rails.root.join("extras")
   end
 end

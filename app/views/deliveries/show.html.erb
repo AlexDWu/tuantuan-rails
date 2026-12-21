@@ -1,0 +1,50 @@
+<div class="mx-auto max-w-sm">
+  <p class="text-sm text-gray-600"><%= link_to "Deliveries", hauler_deliveries_path(@hauler) %> · <%= link_to "Unpaid", hauler_unpaid_path(@hauler) %> · <%= @hauler.name %></p>
+  <h1 class="text-2xl font-bold">Deliveries · <%= l @date, format: :delivery %></h1>
+  <p class="mt-1 mb-4 text-gray-700">
+    <%= pluralize(@hand_offs.size, "Delivery") %> · fees <%= money(@hand_offs.sum { it.delivery_fee_cents.to_i }) %>
+  </p>
+
+  <% if @hand_offs.none? %>
+    <p class="text-gray-700">Nobody has chosen Delivery on this day yet.</p>
+  <% end %>
+
+  <ul class="flex flex-col gap-3">
+    <% @hand_offs.each do |hand_off| %>
+      <li class="hand-off card p-3" id="<%= dom_id(hand_off) %>">
+        <div class="flex flex-row items-baseline justify-between gap-2">
+          <h2 class="customer-name text-lg font-bold">
+            <%= hand_off.user.display_name %>
+            <%= new_customer_badge if @new_customer_ids.include?(hand_off.user_id) %>
+          </h2>
+          <strong class="hand-off-total text-lg tabular-nums"><%= money(hand_off.total_cents) %></strong>
+        </div>
+        <p class="delivery-address whitespace-pre-line"><%= @addresses[hand_off.user_id].presence || "No address given" %></p>
+        <p class="text-sm text-gray-600"><%= link_to hand_off.user.phone, "tel:#{hand_off.user.phone}" %></p>
+
+        <% hand_off.orders.each do |order| %>
+          <div class="order mt-2 border-t pt-2">
+            <p class="flex flex-row justify-between gap-2 font-medium">
+              <span class="order-haul"><%= order.haul.name %></span><span class="tabular-nums"><%= money(order.total_cents) %></span>
+            </p>
+            <%= render "pickups/order_lines", order: %>
+          </div>
+        <% end %>
+
+        <%= form_with model: hand_off, url: hand_off_delivery_fee_path(hand_off), method: :patch,
+              class: "delivery-fee mt-2 flex flex-row items-end gap-2 border-t pt-2" do |form| %>
+          <div class="min-w-0 flex-1">
+            <%= form.label :delivery_fee, "Delivery fee", for: "delivery_fee_#{hand_off.id}", class: "block text-sm font-medium" %>
+            <div class="flex items-center rounded border border-gray-300 focus-within:ring-2 focus-within:ring-blue-500">
+              <span class="pl-3 text-gray-500" aria-hidden="true">$</span>
+              <%= form.text_field :delivery_fee, id: "delivery_fee_#{hand_off.id}", inputmode: "decimal",
+                    class: "min-w-0 flex-1 border-0 pl-1 focus:ring-0" %>
+            </div>
+          </div>
+          <%= form.submit "Change fee", class: "rounded border border-gray-300 px-3 py-2 hover:bg-gray-50" %>
+        <% end %>
+        <%= render "hand_offs/settle", hand_off: %>
+      </li>
+    <% end %>
+  </ul>
+</div>

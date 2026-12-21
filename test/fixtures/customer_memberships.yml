@@ -1,0 +1,21 @@
+# Jenny's Customers. New Customer is worked out, not stored: an active Customer
+# with no Hand-off handed over yet. `alice` collected last Saturday; `bob` has
+# never collected, so he is the New one.
+alice_jenny:
+  hauler: jenny
+  user: alice
+  status: active
+  joined_at: <%= 6.months.ago.to_fs(:db) %>
+
+bob_jenny:
+  hauler: jenny
+  user: bob
+  status: active
+  joined_at: <%= 2.days.ago.to_fs(:db) %>
+
+# Taken off Jenny's list: can't order, and the Join Link won't let him back.
+ray_jenny:
+  hauler: jenny
+  user: ray
+  status: removed
+  joined_at: <%= 3.months.ago.to_fs(:db) %>

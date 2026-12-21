@@ -1,0 +1,18 @@
+<%# Tells someone who isn't an active Customer or Crew why there's no order form. %>
+<% if hauler.removed_customer?(current_user) %>
+  <%= render "links/removed_customer", hauler: %>
+<% else %>
+  <div class="mb-4 rounded bg-blue-50 p-3 text-blue-900">
+    <p>
+      <% if allowed_to?(:see_products?, hauler) %>
+        You need to be a Customer of <%= hauler.name %> to order.
+      <% else %>
+        Only Customers of <%= hauler.name %> can see what’s on offer.
+      <% end %>
+      Ask <%= hauler.name %> for their Join Link.
+    </p>
+    <% unless authenticated? %>
+      <p class="mt-2">Already a Customer? <%= link_to "Sign in", new_session_path, class: "font-medium" %></p>
+    <% end %>
+  </div>
+<% end %>

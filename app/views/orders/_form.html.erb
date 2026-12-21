@@ -1,6 +1,7 @@
-<%= form_with model: @order do |form| %>
+<%# The Customer's order form: a quantity for each Size of each Product, with a live total. %>
+<%= form_with model: @order, data: { controller: "order-total" } do |form| %>
   <% if @order.errors.any? %>
-    <div class="card p-2 mb-2 text-red-700">
+    <div class="rounded bg-red-50 p-2 mb-2 text-red-800" role="alert">
       <p>Your order couldn't be saved:</p>
       <ul class="list-disc pl-6">
         <% @order.errors.full_messages.each do |message| %>
@@ -14,13 +15,28 @@
     <%= form.hidden_field :haul_id %>
   <% end %>
 
-  <div class="flex flex-col gap-2">
-  <%= form.fields_for :item_orders do |item_order_form| %>
-    <%= render "item_orders/form", item_order_form: item_order_form %>
-  <% end %>
+  <% lines_by_product = @order.order_lines.group_by(&:product) %>
+  <div class="flex flex-col gap-3">
+    <% lines_by_product.each do |product, lines| %>
+      <div class="card p-3 flex flex-col gap-2">
+        <div class="flex flex-row items-baseline justify-between gap-2">
+          <h3 class="text-lg font-bold"><%= product.name %></h3>
+          <% if product.limit %>
+            <span class="text-sm text-gray-600"><%= units(product.remaining_units(excluding_order: @order)) %> left</span>
+          <% end %>
+        </div>
+        <%= render "products/photos", product: %>
+        <%= form.fields_for :order_lines, lines do |line_form| %>
+          <%= render "order_lines/form", line_form: %>
+        <% end %>
+      </div>
+    <% end %>
   </div>
 
-  <p class="p-2">
-    <%= form.submit class: 'btn-primary' %>
-  </p>
+  <%= render "orders/hand_off_method", form: %>
+
+  <div class="sticky bottom-0 mt-3 flex flex-row items-center justify-between gap-2 border-t bg-white py-3">
+    <p class="text-lg">Total <strong data-order-total-target="total"><%= money(@order.total_cents) %></strong></p>
+    <%= form.submit class: "btn-primary" %>
+  </div>
 <% end %>

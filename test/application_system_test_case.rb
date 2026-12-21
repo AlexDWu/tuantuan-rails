@@ -16,7 +16,21 @@ end
 Capybara::Selenium::Driver::ChromeDriver.prepend(ChromeStorageResetWorkaround)
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
-  include Devise::Test::IntegrationHelpers
-
   driven_by :selenium, using: :headless_chrome, screen_size: [1400, 1400]
+
+  # Signs `user` in through the real phone sign-in pages with the fake sender's
+  # fixed code, starting from a fresh browser session. Call it again to switch
+  # to someone else:
+  #
+  #   sign_in_as users(:jenny)
+  #   visit haulers_path
+  def sign_in_as(user)
+    Capybara.reset_session!
+    visit new_session_path
+    fill_in 'Phone number', with: user.phone
+    click_on 'Text me a code'
+    fill_in 'Code', with: Rails.configuration.x.sign_in_codes.fixed_code
+    click_on 'Sign in'
+    assert_text "Signed in as #{user.name}"
+  end
 end

@@ -1,0 +1,18 @@
+<%# A Haul's Products as a Visitor sees them: no order form, and prices only if the Hauler shows them. %>
+<% prices = allowed_to?(:see_prices?, haul.hauler) %>
+<div class="flex flex-col gap-3">
+  <% haul.products.includes(:sizes, images_attachments: :blob).each do |product| %>
+    <div class="card p-3 flex flex-col gap-2">
+      <h3 class="text-lg font-bold"><%= product.name %></h3>
+      <%= render "products/photos", product: %>
+      <ul>
+        <% product.sizes.each do |size| %>
+          <li class="flex flex-row justify-between gap-2">
+            <span class="font-medium"><%= size.name %></span>
+            <% if prices %><span class="text-gray-700"><%= money(size.price_cents) %></span><% end %>
+          </li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+</div>

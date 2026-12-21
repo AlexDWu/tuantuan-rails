@@ -47,7 +47,7 @@ cmd_launch() {
 
   {
     echo "== schema"; env $envs bin/rails db:schema:load
-    echo "== fixtures (test/fixtures: jenny, alice, bob; password 'password')"; env $envs bin/rails db:fixtures:load
+    echo "== fixtures (test/fixtures: jenny, lily, alice, bob, ray; sign-in code 123456)"; env $envs bin/rails db:fixtures:load
     echo "== tailwind"; bin/rails tailwindcss:build
   } >"$dir/setup.log" 2>&1 || die "setup failed, see $dir/setup.log"
 
@@ -58,7 +58,7 @@ cmd_launch() {
 
   local i
   for i in $(seq 1 60); do
-    if [[ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/users/sign_in")" == 200 ]]; then
+    if [[ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/session/new")" == 200 ]]; then
       echo "export VERIFY_RUN=$id"
       echo "# ready: http://127.0.0.1:$port  evidence: tmp/verify/evidence/$id" >&2
       return
@@ -66,6 +66,19 @@ cmd_launch() {
     sleep 1
   done
   die "server did not serve the sign-in page within 60s, see $dir/server.log (run 'verify stop' to clean up)"
+}
+
+# Signs Jenny in with curl through the real pages and the fixed code; prints the page she lands on.
+# This also makes the server open its database, which the doctor checks next.
+curl_sign_in_jenny() {
+  local port=$1 jar; jar=$(mktemp)
+  local base="http://127.0.0.1:$port" token
+  token=$(curl -s -c "$jar" -b "$jar" "$base/session/new" | sed -n 's/.*name="authenticity_token" value="\([^"]*\)".*/\1/p' | head -1)
+  curl -s -c "$jar" -b "$jar" -o /dev/null --data-urlencode "authenticity_token=$token" \
+    --data-urlencode "phone=+14155550101" "$base/session/code"
+  token=$(curl -s -c "$jar" -b "$jar" "$base/session/code" | sed -n 's/.*name="authenticity_token" value="\([^"]*\)".*/\1/p' | head -1)
+  curl -s -L -c "$jar" -b "$jar" --data-urlencode "authenticity_token=$token" --data-urlencode "code=123456" "$base/session"
+  rm -f "$jar"
 }
 
 cmd_doctor() {
@@ -77,12 +90,13 @@ cmd_doctor() {
   check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; ok=0; fi; }
   check "server pid ${pid:-?} is alive" '[[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null'
   check "port $port is owned by that pid" '[[ "$(lsof -nP -iTCP:"$port" -sTCP:LISTEN -t 2>/dev/null | head -1)" == "$pid" ]]'
+  check "GET /up is 200" '[[ "$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$port/up")" == 200 ]]'
+  check "sign-in page renders" '[[ "$(curl -s "http://127.0.0.1:$port/session/new")" == *"Text me a code"* ]]'
+  check "fixed code 123456 signs Jenny in" '[[ "$(curl_sign_in_jenny "$port")" == *"Signed in as Jenny"* ]]'
   local files; files=$(lsof -p "${pid:-0}" 2>/dev/null || true)
   check "server has this run's database open, not storage/development.sqlite3" \
     '[[ "$files" == *"$dir/db.sqlite3"* && "$files" != *"storage/development.sqlite3"* ]]'
-  check "GET /up is 200" '[[ "$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$port/up")" == 200 ]]'
-  check "sign-in page renders" '[[ "$(curl -s "http://127.0.0.1:$port/users/sign_in")" == *"Log in"* ]]'
-  check "seed users exist" '[[ "$(env $(run_env "$dir") bin/rails runner "print User.where(email: %w[jenny@example.com alice@example.com bob@example.com]).count" 2>/dev/null)" == 3 ]]'
+  check "seed users exist" '[[ "$(env $(run_env "$dir") bin/rails runner "print User.where(phone: %w[+14155550101 +14155550102 +14155550103]).count" 2>/dev/null)" == 3 ]]'
   local launched; launched=$(cat "$dir/commit")
   if [[ "$launched" != "$(git rev-parse --short HEAD)" ]]; then
     echo "warn launched at $launched, HEAD is now $(git rev-parse --short HEAD); relaunch if migrations changed"

@@ -1,0 +1,9 @@
+jenny_owner:
+  hauler: jenny
+  user: jenny
+  role: owner
+
+lily_crew:
+  hauler: jenny
+  user: lily
+  role: crew

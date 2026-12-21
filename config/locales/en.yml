@@ -29,3 +29,19 @@
 
 en:
   hello: "Hello world"
+  date:
+    formats:
+      # Sat Dec 26
+      delivery: "%a %b %-d"
+  time:
+    formats:
+      # Sat Dec 26, 6:00 PM
+      pickup: "%a %b %-d, %-l:%M %p"
+  activerecord:
+    attributes:
+      size:
+        price_cents: Price
+        units: Uses
+      product:
+        limit: Limit
+        images: Photos

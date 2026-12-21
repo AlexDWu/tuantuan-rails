@@ -1,0 +1,66 @@
+<div class="mx-auto max-w-sm">
+  <p class="text-sm text-gray-600"><%= link_to @hauler.name, @hauler %></p>
+  <h1 class="text-2xl font-bold mb-4">Pickups</h1>
+
+  <% pickups = @hauler.pickups.upcoming.by_time.includes(:pickup_spot) %>
+  <% if pickups.any? %>
+    <ul class="mb-6 flex flex-col gap-2">
+      <% pickups.each do |pickup| %>
+        <li class="pickup">
+          <%= link_to pickup_path(pickup), class: "card block p-3 no-underline hover:bg-gray-50" do %>
+            <span class="block text-lg font-medium"><%= pickup.name %></span>
+            <span class="block text-gray-800"><%= l pickup.starts_at, format: :pickup %></span>
+            <% if pickup.address.present? %><span class="block text-sm text-gray-600"><%= pickup.address %></span><% end %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mb-6 text-gray-700">No upcoming Pickups.</p>
+  <% end %>
+
+  <section id="new-pickup" class="card mb-6 p-3">
+    <h2 class="text-lg font-bold mb-2">New Pickup</h2>
+    <% if @hauler.pickup_spots.any? %>
+      <%= form_with model: @pickup, url: hauler_pickups_path(@hauler), class: "flex flex-col gap-3" do |form| %>
+        <% @pickup.errors.full_messages.each do |message| %>
+          <p class="text-red-800" role="alert"><%= message %></p>
+        <% end %>
+        <div>
+          <%= form.label :pickup_spot_id, "Pickup spot", class: "block font-medium mb-1" %>
+          <%= form.collection_select :pickup_spot_id, @hauler.pickup_spots.order(:name), :id, :name, {},
+                class: "w-full rounded border-gray-300 text-lg" %>
+        </div>
+        <div>
+          <%= form.label :starts_at, "Starts", class: "block font-medium mb-1" %>
+          <%= form.datetime_field :starts_at, class: "w-full rounded border-gray-300 text-lg" %>
+        </div>
+        <%= form.submit "Add Pickup", class: "btn-primary w-full text-lg" %>
+      <% end %>
+    <% else %>
+      <p class="text-gray-700">Save a Pickup spot first.</p>
+    <% end %>
+  </section>
+
+  <h2 class="text-xl font-bold mb-2">Pickup spots</h2>
+  <% spots = @hauler.pickup_spots.order(:name) %>
+  <% if spots.any? %>
+    <ul class="mb-4 flex flex-col gap-2">
+      <% spots.each do |spot| %>
+        <li class="pickup-spot card flex flex-row items-start justify-between gap-2 p-3">
+          <span class="flex flex-col">
+            <span class="font-medium"><%= spot.name %></span>
+            <% if spot.address.present? %><span class="text-sm text-gray-700"><%= spot.address %></span><% end %>
+            <% if spot.notes.present? %><span class="text-sm text-gray-600"><%= spot.notes %></span><% end %>
+          </span>
+          <%= link_to "Edit", edit_pickup_spot_path(spot), aria: { label: "Edit #{spot.name}" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <section id="new-pickup-spot" class="card p-3">
+    <h3 class="text-lg font-bold mb-2">New Pickup spot</h3>
+    <%= render "pickup_spots/form", pickup_spot: @pickup_spot, url: hauler_pickup_spots_path(@hauler), submit: "Save Pickup spot" %>
+  </section>
+</div>

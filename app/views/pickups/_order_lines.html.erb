@@ -1,0 +1,8 @@
+<ul class="text-gray-800">
+  <% order.order_lines.select { it.quantity.positive? }.each do |line| %>
+    <li class="flex flex-row justify-between gap-2">
+      <span><%= line.product.name %><%= ", #{line.size.name}" if line.size %> × <%= units(line.quantity) %><%= " (#{line.note})" if line.note.present? %></span>
+      <span class="tabular-nums"><%= money(line.total_cents) %></span>
+    </li>
+  <% end %>
+</ul>

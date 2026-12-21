@@ -19,10 +19,6 @@ Style/Documentation:
 Rails/I18nLocaleTexts:
   Enabled: false
 
-Layout/LineLength:
-  Exclude:
-    - 'config/initializers/devise.rb'
-
 # What happens to a User's hauls and orders on account deletion is undecided
 # (today the foreign keys block it). Revisit with the auth rework.
 Rails/HasManyOrHasOneDependent:
