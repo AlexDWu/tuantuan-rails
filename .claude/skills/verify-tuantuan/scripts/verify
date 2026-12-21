@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+# Control script for verifying Tuantuan in a real browser against a real dev server.
+# Every run is isolated: its own port, SQLite file, upload folder and pid file.
+#
+#   verify launch [RUN_ID]          start a fresh seeded instance, print `export VERIFY_RUN=...`
+#   verify doctor                   read-only health check of $VERIFY_RUN
+#   verify drive JOURNEY.rb [...]   run journey scripts in headless Chrome against $VERIFY_RUN
+#   verify db 'RUBY'                evaluate Ruby (rails runner) against $VERIFY_RUN's database
+#   verify stop                     stop $VERIFY_RUN and delete its scratch state (keeps evidence)
+#   verify list                     list runs and whether their server is alive
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)"
+SKILL="$ROOT/.claude/skills/verify-tuantuan"
+RUNS="$ROOT/tmp/verify/runs"
+EVIDENCE_ROOT="$ROOT/tmp/verify/evidence"
+cd "$ROOT"
+
+die() { echo "verify: $*" >&2; exit 1; }
+
+run_dir() {
+  [[ -n "${VERIFY_RUN:-}" ]] || die "VERIFY_RUN is not set. Run: eval \"\$($0 launch)\""
+  [[ -d "$RUNS/$VERIFY_RUN" ]] || die "no run '$VERIFY_RUN' under tmp/verify/runs"
+  echo "$RUNS/$VERIFY_RUN"
+}
+
+run_env() { # prints the env a command needs to talk to this run's data
+  local dir=$1
+  echo "RAILS_ENV=development DATABASE_URL=sqlite3:$dir/db.sqlite3 VERIFY_STORAGE_ROOT=$dir/storage"
+}
+
+free_port() {
+  local p
+  for p in $(seq 3101 3199); do
+    lsof -nP -iTCP:"$p" -sTCP:LISTEN -t >/dev/null 2>&1 || { echo "$p"; return; }
+  done
+  die "no free port in 3101-3199"
+}
+
+cmd_launch() {
+  local id=${1:-$(date +%Y%m%d-%H%M%S)-$$}
+  local dir="$RUNS/$id"
+  [[ ! -e "$dir" ]] || die "run '$id' already exists"
+  mkdir -p "$dir/storage" "$EVIDENCE_ROOT/$id"
+  local port; port=$(free_port)
+  local envs; envs=$(run_env "$dir")
+
+  {
+    echo "== schema"; env $envs bin/rails db:schema:load
+    echo "== fixtures (test/fixtures: jenny, alice, bob; password 'password')"; env $envs bin/rails db:fixtures:load
+    echo "== tailwind"; bin/rails tailwindcss:build
+  } >"$dir/setup.log" 2>&1 || die "setup failed, see $dir/setup.log"
+
+  echo "$port" >"$dir/port"
+  git rev-parse --short HEAD >"$dir/commit"
+  # shellcheck disable=SC2086
+  env $envs nohup bin/rails server -b 127.0.0.1 -p "$port" -P "$dir/server.pid" >"$dir/server.log" 2>&1 &
+
+  local i
+  for i in $(seq 1 60); do
+    if [[ "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:$port/users/sign_in")" == 200 ]]; then
+      echo "export VERIFY_RUN=$id"
+      echo "# ready: http://127.0.0.1:$port  evidence: tmp/verify/evidence/$id" >&2
+      return
+    fi
+    sleep 1
+  done
+  die "server did not serve the sign-in page within 60s, see $dir/server.log (run 'verify stop' to clean up)"
+}
+
+cmd_doctor() {
+  local dir; dir=$(run_dir)
+  local port pid ok=1
+  port=$(cat "$dir/port")
+  pid=$(cat "$dir/server.pid" 2>/dev/null || true)
+
+  check() { if eval "$2"; then echo "ok   $1"; else echo "FAIL $1"; ok=0; fi; }
+  check "server pid ${pid:-?} is alive" '[[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null'
+  check "port $port is owned by that pid" '[[ "$(lsof -nP -iTCP:"$port" -sTCP:LISTEN -t 2>/dev/null | head -1)" == "$pid" ]]'
+  local files; files=$(lsof -p "${pid:-0}" 2>/dev/null || true)
+  check "server has this run's database open, not storage/development.sqlite3" \
+    '[[ "$files" == *"$dir/db.sqlite3"* && "$files" != *"storage/development.sqlite3"* ]]'
+  check "GET /up is 200" '[[ "$(curl -s -o /dev/null -w "%{http_code}" "http://127.0.0.1:$port/up")" == 200 ]]'
+  check "sign-in page renders" '[[ "$(curl -s "http://127.0.0.1:$port/users/sign_in")" == *"Log in"* ]]'
+  check "seed users exist" '[[ "$(env $(run_env "$dir") bin/rails runner "print User.where(email: %w[jenny@example.com alice@example.com bob@example.com]).count" 2>/dev/null)" == 3 ]]'
+  local launched; launched=$(cat "$dir/commit")
+  if [[ "$launched" != "$(git rev-parse --short HEAD)" ]]; then
+    echo "warn launched at $launched, HEAD is now $(git rev-parse --short HEAD); relaunch if migrations changed"
+  fi
+  echo "url  http://127.0.0.1:$port"
+  [[ $ok == 1 ]] || exit 1
+}
+
+cmd_drive() {
+  local dir; dir=$(run_dir)
+  [[ $# -gt 0 ]] || die "usage: verify drive JOURNEY.rb [...]"
+  BASE_URL="http://127.0.0.1:$(cat "$dir/port")" \
+  EVIDENCE_DIR="$EVIDENCE_ROOT/$VERIFY_RUN" \
+  VERIFY_ENV="$(run_env "$dir")" \
+    bundle exec ruby "$SKILL/scripts/driver.rb" "$@"
+}
+
+cmd_db() {
+  local dir; dir=$(run_dir)
+  [[ $# -eq 1 ]] || die "usage: verify db 'RUBY'"
+  # shellcheck disable=SC2046
+  env $(run_env "$dir") bin/rails runner "$1"
+}
+
+cmd_stop() {
+  local dir; dir=$(run_dir)
+  local pid; pid=$(cat "$dir/server.pid" 2>/dev/null || true)
+  if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+    kill -TERM "$pid"
+    for _ in $(seq 1 20); do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+    kill -0 "$pid" 2>/dev/null && kill -KILL "$pid"
+  fi
+  rm -rf "$dir"
+  echo "stopped $VERIFY_RUN; evidence kept in tmp/verify/evidence/$VERIFY_RUN"
+}
+
+cmd_list() {
+  [[ -d "$RUNS" ]] || { echo "no runs"; return; }
+  local d pid
+  for d in "$RUNS"/*/; do
+    [[ -d "$d" ]] || continue
+    pid=$(cat "$d/server.pid" 2>/dev/null || true)
+    if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then s="alive pid $pid"; else s="dead"; fi
+    echo "$(basename "$d")  port $(cat "$d/port" 2>/dev/null || echo ?)  $s"
+  done
+}
+
+sub=${1:-}; shift || true
+case "$sub" in
+  launch) cmd_launch "$@" ;;
+  doctor) cmd_doctor ;;
+  drive) cmd_drive "$@" ;;
+  db) cmd_db "$@" ;;
+  stop) cmd_stop ;;
+  list) cmd_list ;;
+  *) sed -n '2,11p' "$0"; exit 2 ;;
+esac
