@@ -55,7 +55,8 @@ Rails.application.routes.draw do
     end
     # "Add from history": search the Hauler's past Products, bring one back.
     resources :past_products, only: %i[index create]
-    resources :orders, only: [:index]
+    # The Crew's table of every Order in the Haul.
+    resources :orders, only: :index, controller: 'haul_orders'
     resource :shopping_list, only: :show
     # The Crew changing any Customer's Order, before or after the Cutoff (ADR 0003).
     resources :orders, only: %i[edit update], controller: 'crew_orders', as: :crew_orders

@@ -1,9 +1,10 @@
 # frozen_string_literal: true
 
+# A Customer's own Orders: My Orders, placing an Order through a Haul link, and
+# changing it until the Cutoff. The Crew's table of a Haul's Orders is
+# HaulOrdersController.
 class OrdersController < ApplicationController
   def index
-    return haul_orders if params[:haul_id]
-
     # Orders going to the same Pickup, or delivered on the same day, are one
     # Hand-off with one total. Orders from before Hauls offered Pickups have
     # no Hand-off. Newest first.
@@ -45,15 +46,6 @@ class OrdersController < ApplicationController
   end
 
   private
-
-  # The Crew viewing the orders for one of their Hauler's hauls
-  def haul_orders
-    @haul = Haul.find(params.expect(:haul_id))
-    authorize! :manage_hauls?, @haul.hauler
-    @sizes = Size.joins(:product).where(products: { haul_id: @haul.id }).includes(:product).order(:product_id, :id)
-    @orders = @haul.orders.includes(:user, order_lines: :product)
-    render :haul_orders
-  end
 
   def create_params
     params.expect(order: [:haul_id, :hand_off_method, :delivery_address,
