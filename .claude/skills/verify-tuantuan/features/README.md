@@ -37,7 +37,6 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - **Turbo swaps pages asynchronously.** Reading or clicking straight after a click can hit the previous page. Haul pages all have a `Haul link`, so the old page's link looks valid. `nav` waits for the destination.
 - **Proof of sign-in is `Signed in as <name>`.** It shows at the top of every page for a signed-in person who has a name. The footer (`My Haulers`, `My Orders`, `Log Out`) shows only when signed in. A partial match on `Orders` can resolve to `My Orders` if the haul page hasn't loaded yet.
 - **Quantity fields have `step=1`.** The browser refuses part of a Size, so the whole-number rule and the Product limit are proven by request tests; the form shows "<n> left" for limited Products.
-- **Non-image uploads show as a download link** named after the file, not a thumbnail. Journeys only upload a PNG; not driven yet.
 - **Shared with your dev setup:** `log/development.log` and the Tailwind build in `app/assets/builds/`. Everything else is per run.
 
 ## Features

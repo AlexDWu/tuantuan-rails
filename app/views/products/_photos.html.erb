@@ -1,12 +1,10 @@
-<% if product.images.any? %>
+<%# Only images are shown: a stored file that isn't one is left out. %>
+<% photos = product.images.select(&:representable?) %>
+<% if photos.any? %>
   <ul class="flex flex-row gap-2 overflow-x-auto">
-    <% product.images.each do |file| %>
+    <% photos.each do |file| %>
       <li class="flex-none">
-        <% if file.representable? %>
-          <%= image_tag file.variant(:standard), alt: product.name, class: "rounded max-h-40" %>
-        <% else %>
-          <%= link_to file.filename, rails_blob_path(file, disposition: "attachment") %>
-        <% end %>
+        <%= image_tag file.variant(:standard), alt: product.name, class: "rounded max-h-40" %>
       </li>
     <% end %>
   </ul>

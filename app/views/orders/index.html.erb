@@ -15,8 +15,8 @@
       <ul class="flex flex-row items-center gap-2 overflow-x-auto">
         <% order.products.each do |product| %>
           <li class="flex-none">
-            <% if product.images.first&.representable? %>
-              <%= image_tag product.images.first.variant(:standard), alt: product.name %>
+            <% if (photo = product.images.find(&:representable?)) %>
+              <%= image_tag photo.variant(:standard), alt: product.name %>
             <% else %>
               <div><%= product.name %></div>
             <% end %>

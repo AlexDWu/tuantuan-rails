@@ -91,6 +91,61 @@ class ProductsControllerTest < ActionDispatch::IntegrationTest
     assert_equal(%w[lychees.png persimmons.png], product.reload.images.map { |image| image.filename.to_s })
   end
 
+  test 'refuses a photo that is not an image and says why' do
+    sign_in_as users(:jenny)
+    params = product_params(name: 'Persimmons', sizes: [{ name: 'Full box', price: '45', units: '1' }])
+    params[:product][:images] = [fixture_file_upload('notes.txt', 'text/plain')]
+
+    assert_no_difference -> { Product.count } do
+      post haul_products_path(hauls(:upcoming)), params:
+    end
+    assert_response :unprocessable_content
+    assert_select '[role=alert]', text: /Photos must be PNG, GIF, JPEG, WebP or HEIC/
+    assert_select 'form.card input[name="product[name]"][value="Persimmons"]'
+  end
+
+  test 'accepts WebP and HEIC photos, and makes thumbnails browsers can show' do
+    sign_in_as users(:jenny)
+    haul = hauls(:upcoming)
+
+    %w[persimmons.webp persimmons.heic].each do |file|
+      params = product_params(name: file, sizes: [{ name: 'Full box', price: '45', units: '1' }])
+      params[:product][:images] = [fixture_file_upload(file)]
+      post(haul_products_path(haul), params:)
+
+      assert_redirected_to haul_path(haul)
+      thumb = haul.products.find_by!(name: file).images.first.variant(:standard).processed
+
+      assert_includes %w[image/webp image/png], thumb.image.blob.content_type, file
+    end
+  end
+
+  test 'goes by the photo’s image signature over the type the browser declared' do
+    sign_in_as users(:jenny)
+    params = product_params(name: 'Persimmons', sizes: [{ name: 'Full box', price: '45', units: '1' }])
+    params[:product][:images] = [fixture_file_upload('persimmons.png', 'text/plain')]
+
+    post(haul_products_path(hauls(:upcoming)), params:)
+
+    assert_redirected_to haul_path(hauls(:upcoming))
+    assert_equal 'image/png', hauls(:upcoming).products.find_by!(name: 'Persimmons').images.first.content_type
+  end
+
+  test 'the haul page leaves out a stored file that is not an image' do
+    sign_in_as users(:jenny)
+    product = products(:lychees)
+    product.images.attach(io: file_fixture('notes.txt').open, filename: 'notes.txt', content_type: 'text/plain')
+    product.save!(validate: false)
+
+    get haul_path(product.haul)
+
+    assert_response :success
+    assert_select 'a[href*="notes.txt"]', count: 0
+    assert_select '.card', text: /Lychees/ do
+      assert_select 'img', count: 0
+    end
+  end
+
   test 'cannot add Products to someone else’s Haul' do
     sign_in_as users(:alice)
 

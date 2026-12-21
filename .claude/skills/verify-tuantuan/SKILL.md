@@ -90,6 +90,6 @@ $V list      # shows runs and whether their server is still alive
 - `scripts/verify`: the control script above (`launch`, `doctor`, `drive`, `db`, `stop`, `list`). Run it with no arguments for usage.
 - `scripts/driver.rb`: the Capybara and Selenium runner that `verify drive` calls. It uses the `capybara` and `selenium-webdriver` gems already in the Gemfile, and the installed Google Chrome. Selenium Manager fetches a matching chromedriver.
 - `journeys/*.rb`: one journey per feature in the map.
-- `fixtures/persimmons.png`: a real image to upload. The icons in `public/` are empty files.
+- `test/fixtures/files/`: the upload files the journeys use (`persimmons.png`, `persimmons.heic`, `notes.txt`), shared with the Rails tests. The icons in `public/` are empty files, so don't upload those.
 
 The app side is one dev-only switch: when `VERIFY_STORAGE_ROOT` is set, `config/environments/development.rb` stores uploads with the `verify` service from `config/storage.yml` in that folder.

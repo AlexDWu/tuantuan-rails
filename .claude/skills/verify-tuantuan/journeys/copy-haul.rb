@@ -16,7 +16,7 @@ fill_in 'Cutoff', with: Time.now - (24 * 3600)
 nav 'Create Haul', heading: last_week
 within('form.card') do
   fill_in 'Name', with: 'Persimmons'
-  attach_file 'Photos', File.expand_path('.claude/skills/verify-tuantuan/fixtures/persimmons.png')
+  attach_file 'Photos', File.expand_path('test/fixtures/files/persimmons.png')
   fill_in 'product_sizes_attributes_0_name', with: 'Full box'
   fill_in 'product_sizes_attributes_0_price', with: '45'
   fill_in 'product_sizes_attributes_1_name', with: 'Half box'
