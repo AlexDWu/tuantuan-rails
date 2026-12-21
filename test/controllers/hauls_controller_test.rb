@@ -31,6 +31,20 @@ class HaulsControllerTest < ActionDispatch::IntegrationTest
     assert_predicate haul, :draft?
   end
 
+  test 'a link name made from a rejected name is made again from the corrected one' do
+    sign_in_as users(:jenny)
+    post hauler_hauls_path(@hauler), params: { haul: { name: 'ab', link_name: '', cutoff: 2.days.from_now } }
+
+    assert_response :unprocessable_content
+    link_name = css_select('input[name="haul[link_name]"]').first['value'].to_s
+
+    assert_equal '', link_name
+
+    post hauler_hauls_path(@hauler), params: { haul: { name: 'Abalone', link_name:, cutoff: 2.days.from_now } }
+
+    assert_equal 'abalone', Haul.last.link_name
+  end
+
   test 'the Owner edits a Haul' do
     sign_in_as users(:jenny)
     get edit_haul_path(@haul)

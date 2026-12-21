@@ -29,6 +29,7 @@ class Haul < ApplicationRecord
   # don't carry it over, for the same reason.
 
   before_validation :default_link_name, on: :create
+  after_validation :forget_made_link_name, on: :create
 
   # Open and before the Cutoff: what a Hauler's page lists.
   scope :accepting_orders, ->(at = Time.current) { open.where(cutoff: at..) }
@@ -83,6 +84,16 @@ class Haul < ApplicationRecord
 
     base = name.to_s.parameterize.first(26).delete_suffix('-')
     self.link_name = first_free_link_name(base) if base.present?
+    @link_name_made = link_name.present?
+  end
+
+  # A link name made from a name that was then rejected goes back to blank,
+  # so the form doesn't send it again and it's made from the corrected name.
+  # One that is itself the problem stays, with its error, for the Crew to
+  # change.
+  def forget_made_link_name
+    self.link_name = nil if @link_name_made && errors.any? && errors[:link_name].none?
+    @link_name_made = false
   end
 
   def first_free_link_name(base)
