@@ -91,8 +91,7 @@ class Shortfall
   end
 
   def new_customer_ids
-    @new_customer_ids ||= product.haul.hauler.customer_memberships.new_customers
-                                 .where(user_id: orders.map(&:user_id)).pluck(:user_id).to_set
+    @new_customer_ids ||= product.haul.hauler.new_customer_ids
   end
 
   def to_amount(value)

@@ -20,9 +20,7 @@
         <div class="flex flex-row items-baseline justify-between gap-2">
           <h2 class="customer-name text-lg font-bold">
             <%= hand_off.user.name.presence || hand_off.user.phone %>
-            <% if @new_customer_ids.include?(hand_off.user_id) %>
-              <span class="ml-1 rounded bg-amber-100 px-2 py-0.5 text-sm font-semibold text-amber-800">New</span>
-            <% end %>
+            <%= new_customer_badge if @new_customer_ids.include?(hand_off.user_id) %>
           </h2>
           <strong class="hand-off-total text-lg tabular-nums"><%= money(hand_off.total_cents) %></strong>
         </div>

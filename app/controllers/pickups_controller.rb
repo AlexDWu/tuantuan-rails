@@ -15,7 +15,7 @@ class PickupsController < ApplicationController
     @pickup = Pickup.find(params.expect(:id))
     authorize! :manage_pickups?, @pickup.hauler
     @hand_offs = @pickup.hand_offs_for_packing
-    @new_customer_ids = @pickup.hauler.customer_memberships.new_customers.pluck(:user_id).to_set
+    @new_customer_ids = @pickup.hauler.new_customer_ids
   end
 
   def create

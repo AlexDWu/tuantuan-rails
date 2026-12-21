@@ -26,9 +26,9 @@ class DeliveriesController < ApplicationController
 
   # Each Customer's delivery address, and which Customers are New.
   def load_customers
-    memberships = @hauler.customer_memberships
-    @addresses = memberships.where(user_id: @hand_offs.map(&:user_id)).pluck(:user_id, :delivery_address).to_h
-    @new_customer_ids = memberships.new_customers.pluck(:user_id).to_set
+    @addresses = @hauler.customer_memberships.where(user_id: @hand_offs.map(&:user_id))
+                        .pluck(:user_id, :delivery_address).to_h
+    @new_customer_ids = @hauler.new_customer_ids
   end
 
   def set_hauler
