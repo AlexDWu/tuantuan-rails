@@ -64,6 +64,12 @@ class Hauler < ApplicationRecord
     customer_memberships.find_by(user:)&.delivery_fee_cents || delivery_fee_cents
   end
 
+  # The user ids of this Hauler's New Customers (ADR 0006), for the Crew's
+  # lists to mark them.
+  def new_customer_ids
+    customer_memberships.new_customers.pluck(:user_id).to_set
+  end
+
   def owner
     crew_memberships.find(&:owner?)&.user
   end

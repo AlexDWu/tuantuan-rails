@@ -8,5 +8,6 @@ class HaulOrdersController < ApplicationController
     authorize! :manage_hauls?, @haul.hauler
     @sizes = Size.joins(:product).where(products: { haul_id: @haul.id }).includes(:product).order(:product_id, :id)
     @orders = @haul.orders.includes(:user, order_lines: :product)
+    @new_customer_ids = @haul.hauler.new_customer_ids
   end
 end

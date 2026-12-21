@@ -21,6 +21,16 @@ class HaulOrdersControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test 'haul orders table marks New Customers, like the Crew’s other lists' do
+    sign_in_as users(:jenny)
+    get haul_orders_path(@haul)
+
+    assert_select 'tbody tr td:first-child', text: /Bob\s+New/
+    assert_select 'tbody tr td:first-child', text: /Alice/ do |cell|
+      assert_no_match(/New/, cell.text)
+    end
+  end
+
   test 'haul orders table runs the same number of queries however many orders there are' do
     sign_in_as users(:jenny)
     get haul_orders_path(@haul) # warm up

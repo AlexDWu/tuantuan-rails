@@ -17,6 +17,7 @@
       <tr>
         <td class="sticky print:static left-0 px-1 border bg-white">
           <%= link_to order.user.name, edit_haul_crew_order_path(@haul, order) %>
+          <%= new_customer_badge if @new_customer_ids.include?(order.user_id) %>
           <% if order.changed_by_crew_at %><span class="block text-xs text-sky-800">Changed</span><% end %>
         </td>
         <% @sizes.each do |size| %>
