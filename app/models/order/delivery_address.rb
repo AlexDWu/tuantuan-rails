@@ -30,7 +30,7 @@ class Order
     private
 
     def customer_membership
-      @customer_membership ||= haul && user && haul.hauler.customer_memberships.find_by(user:)
+      @customer_membership ||= haul && user && haul.hauler.customer_membership_for(user)
     end
 
     def delivery_address_given

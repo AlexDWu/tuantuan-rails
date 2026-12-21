@@ -58,10 +58,16 @@ class Hauler < ApplicationRecord
     products.uniq { |product| product.name.strip.downcase }.first(limit)
   end
 
+  # `user`'s Customer membership with this Hauler, removed or not; nil if
+  # they've never been a Customer. It holds their delivery fee and address.
+  def customer_membership_for(user)
+    customer_memberships.find_by(user:)
+  end
+
   # What a Delivery to `user` costs: their own fee if the Crew set one,
   # otherwise the flat fee.
   def delivery_fee_cents_for(user)
-    customer_memberships.find_by(user:)&.delivery_fee_cents || delivery_fee_cents
+    customer_membership_for(user)&.delivery_fee_cents || delivery_fee_cents
   end
 
   # The user ids of this Hauler's New Customers (ADR 0006), for the Crew's

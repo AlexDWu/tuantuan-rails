@@ -78,7 +78,7 @@ class HandOff < ApplicationRecord
 
   # Where a Delivery goes: the address on the Customer's membership.
   def delivery_address
-    CustomerMembership.find_by(hauler_id:, user_id:)&.delivery_address
+    hauler.customer_membership_for(user)&.delivery_address
   end
 
   # The Customer has their produce. Their first Hand-off handed over means
