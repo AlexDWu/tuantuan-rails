@@ -47,7 +47,7 @@ class Policy
 
   # Use the Join Link to become a Customer. Removal sticks (ADR 0006).
   def join?(hauler)
-    !removed_customer?(hauler)
+    !hauler.removed_customer?(user)
   end
 
   # Keep Pickup spots, make Pickups, choose which a Haul offers, and see who
@@ -90,11 +90,6 @@ class Policy
   # Only the Owner (ADR 0005).
   def delete_hauler?(hauler)
     owner?(hauler)
-  end
-
-  # Taken off the Hauler's Customer list: told plainly they can't order.
-  def removed_customer?(hauler)
-    user.present? && hauler.customer_memberships.removed.exists?(user:)
   end
 
   private

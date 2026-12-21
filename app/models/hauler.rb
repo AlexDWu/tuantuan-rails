@@ -65,6 +65,12 @@ class Hauler < ApplicationRecord
     customer_memberships.find_by(user:)
   end
 
+  # Whether `user` (nil when signed out) is a Removed Customer: taken off
+  # the Customer list, so a Join Link won't let them back in (ADR 0006).
+  def removed_customer?(user)
+    user.present? && customer_memberships.removed.exists?(user:)
+  end
+
   # What a Delivery to `user` costs: their own fee if the Crew set one,
   # otherwise the flat fee.
   def delivery_fee_cents_for(user)

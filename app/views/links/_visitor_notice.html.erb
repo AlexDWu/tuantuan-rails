@@ -1,5 +1,5 @@
 <%# Tells someone who isn't an active Customer or Crew why there's no order form. %>
-<% if allowed_to?(:removed_customer?, hauler) %>
+<% if hauler.removed_customer?(current_user) %>
   <%= render "links/removed_customer", hauler: %>
 <% else %>
   <div class="mb-4 rounded bg-blue-50 p-3 text-blue-900">
