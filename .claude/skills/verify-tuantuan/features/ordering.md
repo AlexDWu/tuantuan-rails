@@ -1,0 +1,42 @@
+# Ordering through a shared link
+
+A Hauler shares each Haul's link, `/<sqid>`. A Customer who opens it signs in (or signs up), sees every Item with a `Quantity` field, and places one order per Haul. They can change it until the cutoff. Draft Hauls and Hauls past their cutoff refuse orders.
+
+## Sub-features
+
+- `link-signin`: a signed-out Customer opening the link is sent to sign-in and returns to the order form afterwards, including after sign-up.
+- `order-create`: entering quantities and `Create Order` shows "Order successfully created" and the "Your order has been received" page.
+- `order-update`: changing quantities and `Update Order` shows "Order successfully updated".
+- `order-list`: the order appears under `My Orders`.
+- `link-draft`: a draft Haul's link shows "This haul is not open for orders yet."
+- `link-closed`: a Haul past its cutoff shows "This haul closed for orders at ..." and no order button.
+- Not driven: going over an Item's max, which the browser blocks (see Gotchas).
+
+## How to get to it (user POV)
+
+- The Hauler copies the `Order Form` link from a Haul's page and sends it.
+- The Customer opens that link. Later, `My Orders` → `Edit` reopens their order.
+
+## Driving it with verify-tuantuan
+
+Preconditions:
+
+- Seed Hauls `Farm produce` (open), `Next week's market` (draft) and `Last week's market` (closed), all owned by jenny.
+- A new Customer email (the journey adds a timestamp).
+
+- **Collect the links as the Hauler.** `sign_in_as 'jenny@example.com'`. For each Haul, `nav 'My Hauls', heading: 'Hauls'`, then `nav haul, heading: haul`, then read `find_link('Order Form')[:href]`.
+- **Open the link signed out and sign up.** `Capybara.reset_sessions!` and `visit` the Farm produce link. The sign-in message shows. `nav 'Sign up', text: 'Password confirmation'`, fill the form, then `nav 'Sign up', text: 'You have until'`. The page shows `Farm produce`.
+- **Place the order.** `within('.card', text: 'Bok choy') { fill_in 'Quantity', with: 2 }`, and the same with `Eggs (dozen)` and `1`. Then `nav 'Create Order', text: 'Order successfully created'`.
+- **Change it.** Set Bok choy to `3`, then `nav 'Update Order', text: 'Order successfully updated'`.
+- **Check the database.** `db` read-back: one order on Farm produce with `{"Bok choy"=>3, "Eggs (dozen)"=>1}`.
+- **Check My Orders.** `nav 'My Orders', heading: 'Orders'` lists `Farm produce`.
+- **Draft and closed Hauls.** `visit` each of the other two links and expect the refusal text. On the closed Haul there's no `Create Order` button.
+- **Proof.** Snaps of the form, the confirmation, the update, My Orders, and both refusals. The journey is `journeys/ordering.rb`.
+
+## Gotchas
+
+- Every Item has a field labelled `Quantity`, so always scope with `within('.card', text: '<item name>')`.
+- An empty quantity is saved as 0.
+- Each `Quantity` field has an HTML `max` set to the Item's limit, so the browser won't submit a value over it, and the server's "less than or equal to" error can't be reached through the form. Prove the server limit with a request or model test instead.
+- One order per Customer per Haul. Opening the link again shows the existing order's form with `Update Order`.
+- Sqid links come from Haul ids, which differ between runs. Always read them from the `Order Form` link; never hard-code them.
