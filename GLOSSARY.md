@@ -16,6 +16,10 @@ _Avoid_: Staff, admin, team members
 The one Crew member responsible for a Hauler, who decides who is on the Crew.
 _Avoid_: Admin, manager
 
+**Crew membership**:
+One person's place on one Hauler's Crew, as the Owner or as Crew. A person can have Crew memberships with several Haulers.
+_Avoid_: Staff record, role assignment
+
 **Haul**:
 A set of products a Hauler offers for ordering until a cutoff time, usually from one trip. A Hauler can have more than one Haul open at once.
 _Avoid_: Run, drop, batch
@@ -43,6 +47,10 @@ _Avoid_: Transaction, charge, checkout
 **Customer**:
 A person who orders from a particular Hauler.
 _Avoid_: Client, buyer, member
+
+**Customer membership**:
+One person being a Customer of one Hauler: whether they are still a Customer or a Removed Customer, when they joined, and what the Hauler keeps for them, such as their delivery address and their own delivery fee. A person has at most one Customer membership with each Hauler.
+_Avoid_: Subscription, account, follower
 
 **New Customer**:
 A Customer who hasn't yet received an Order at a Hand-off. Shown to the Crew so strangers stand out before the Hauler buys produce for them.
