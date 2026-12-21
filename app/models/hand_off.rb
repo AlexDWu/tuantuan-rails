@@ -33,13 +33,13 @@ class HandOff < ApplicationRecord
   # By the day they happen, latest first. Sorted here rather than in SQL, so
   # a Pickup's day is its day in the app's time zone, not in UTC.
   def self.newest_first
-    all.includes(:pickup).sort_by { [it.happens_on, it.id] }.reverse
+    includes(:pickup).sort_by { [it.happens_on, it.id] }.reverse
   end
 
   # By the day they happen, earliest first: a day's Deliveries, then its
   # Pickups by time.
   def self.oldest_first
-    all.includes(:pickup).sort_by { [it.happens_on, it.delivery? ? 0 : it.pickup.starts_at.to_i, it.id] }
+    includes(:pickup).sort_by { [it.happens_on, it.delivery? ? 0 : it.pickup.starts_at.to_i, it.id] }
   end
 
   # The Hand-off for `user` at `pickup`, or by Delivery on `delivered_on`,
