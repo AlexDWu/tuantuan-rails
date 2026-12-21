@@ -47,6 +47,7 @@ This folder is the maintained source for verifying Tuantuan's user-facing behavi
 - [Crew](./crew.md): the Owner adds her daughter to the Crew by phone number, the daughter signs in and edits a Haul, sees the Crew without Add or Remove, and loses access once the Owner removes her.
 - [Haul setup](./haul-setup.md): a Hauler creates a Haul, adds Products with Sizes and prices (with a limit and a photo), and opens it for orders.
 - [Copy a Haul and add from history](./copy-haul.md): spec journey 1. Copy last week's Haul (Products, Sizes, prices, the same photos), adjust a price, bring a Product back from history, and open it.
+- [Customers](./customers.md): the Crew's Customer list (phone, joined date, New flag), removing a Customer with an open Order (keep one, cancel another), and the Removed Customer refused by the Join Link.
 - [Joining and Visitors](./joining.md): the Join Link (join with a code, reset, a Removed Customer refused), and what Visitors see under each Visitor setting.
 - [Ordering through a shared link](./ordering.md): a new Customer joins through the Join Link with a code, opens a Haul's link, orders a full box and a half box with a live total, changes the order, and is refused on draft and closed Hauls.
 - [Links](./links.md): a Hauler's page at `/<hauler>` listing open Hauls, Haul links at `/<hauler>/<haul>`, the closed-Haul page, old `/<sqid>` short links, and renamed link names redirecting.

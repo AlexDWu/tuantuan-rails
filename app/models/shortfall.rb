@@ -60,10 +60,7 @@ class Shortfall
     allocation.values.grep(Numeric).sum
   end
 
-  # Customers on these Orders who are New: an active Customer with no
-  # Hand-off handed over yet. Hand-offs don't exist yet, so for now every
-  # active Customer is New.
-  # TODO: use the single New Customer check from #18 once it lands.
+  # Whether `user` is a New Customer of this Hauler (CustomerMembership#new_customer?).
   def new_customer?(user)
     new_customer_ids.include?(user.id)
   end
@@ -94,8 +91,8 @@ class Shortfall
   end
 
   def new_customer_ids
-    @new_customer_ids ||= product.haul.hauler.customer_memberships.active
-                                 .where(user_id: orders.map(&:user_id)).pluck(:user_id).to_set
+    @new_customer_ids ||= product.haul.hauler.customer_memberships.where(user_id: orders.map(&:user_id))
+                                 .select(&:new_customer?).to_set(&:user_id)
   end
 
   def to_amount(value)

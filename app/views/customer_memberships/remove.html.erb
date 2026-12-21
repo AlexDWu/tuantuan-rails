@@ -1,0 +1,40 @@
+<% name = @membership.user.name.presence || @membership.user.phone %>
+<div class="mx-auto max-w-sm">
+  <h1 class="text-2xl font-bold">Remove <%= name %>?</h1>
+  <p class="text-sm text-gray-600 mb-4"><%= link_to "Customers", hauler_customer_memberships_path(@hauler) %> · <%= @hauler.name %></p>
+
+  <p class="text-gray-700 mb-4">
+    <%= name %> won’t be able to order, and the Join Link won’t let them back in.
+  </p>
+
+  <% Array(@membership.errors.full_messages).each do |message| %>
+    <p class="mb-3 rounded bg-red-50 p-3 text-red-800" role="alert"><%= message %></p>
+  <% end %>
+
+  <%= form_with url: hauler_customer_membership_path(@hauler, @membership), method: :delete, class: "space-y-3" do |form| %>
+    <% if @open_orders.any? %>
+      <p class="font-medium">They have open Orders. For each one, cancel it or keep it (keep it if you’ve already bought the produce).</p>
+      <% @open_orders.each do |order| %>
+        <% choice = @choices.to_h[order.id.to_s] %>
+        <fieldset class="card p-3">
+          <legend class="text-lg font-medium"><%= order.haul.name %></legend>
+          <p class="text-sm text-gray-600 mb-2">
+            <%= number_to_currency(order.total_cents / 100.0) %> · Cutoff <%= l order.haul.cutoff, format: :short %>
+          </p>
+          <div class="flex gap-4">
+            <label class="flex items-center gap-2 py-1">
+              <%= radio_button_tag "orders[#{order.id}]", "cancel", choice == "cancel", required: true %>
+              Cancel it
+            </label>
+            <label class="flex items-center gap-2 py-1">
+              <%= radio_button_tag "orders[#{order.id}]", "keep", choice == "keep", required: true %>
+              Keep it
+            </label>
+          </div>
+        </fieldset>
+      <% end %>
+    <% end %>
+    <%= form.submit "Remove #{name}", class: "w-full rounded border border-red-300 bg-red-600 px-4 py-2 text-lg text-white hover:bg-red-700" %>
+  <% end %>
+  <%= link_to "Don’t remove", hauler_customer_memberships_path(@hauler), class: "mt-3 block text-center" %>
+</div>

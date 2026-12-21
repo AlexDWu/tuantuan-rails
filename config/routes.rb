@@ -20,6 +20,11 @@ Rails.application.routes.draw do
     resources :crew_memberships, only: %i[index create destroy], path: 'crew'
     # The Crew resets the Join Link if it leaks (ADR 0006).
     resource :join_link, only: :update
+    # The Crew's Customer list. Removing a Customer first asks about each of
+    # their open Orders (ADR 0006).
+    resources :customer_memberships, only: %i[index destroy], path: 'customers' do
+      get :remove, on: :member
+    end
   end
 
   resources :hauls, except: %i[index new create] do
