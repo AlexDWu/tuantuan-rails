@@ -10,6 +10,7 @@ Each Haul has a Cutoff. Customers see it on the shared link and on their Order, 
 - `crew-edit-table`: the orders table shows `Changed`, the custom line (`0.5 Melon × $4.00 (bruised half)`) and the note.
 - `changed-by-crew`: the Customer's `My Orders` and Order show "Changed by Crew", the new lines and total, but not the Crew's note.
 - `cutoff-move`: Haul → `Edit` → `Cutoff` later → `Update Haul` reopens ordering: the Customer gets the form and `Update Order` again.
+- `cutoff-pacific`: the Crew type the Cutoff in Pacific time (the app's zone, whatever the server's): a Cutoff typed as Friday 20:00 shows as `Cutoff: Fri, <date>, 8:00 PM`, comes back as `20:00` in the edit form, and is stored as Saturday 04:00 UTC (PST).
 - Not driven: the Customer being refused a change after the Cutoff by a crafted request, Product limits not binding the Crew, and a Crew save that changes nothing leaving the Order unmarked. Request tests prove these (`test/controllers/cutoff_test.rb`, `test/controllers/crew_orders_controller_test.rb`).
 
 ## How to get to it (user POV)
@@ -28,7 +29,7 @@ Preconditions:
 - **Check the database.** The Order has 1.5 Whole at 600, a custom line of 0.5 at 400 with its note, the Crew note, `changed_by_crew_at` set, and 1100 cents.
 - **Orders table.** Alice's row shows `Changed`, the custom line and the note.
 - **Customer sees the change.** `sign_in_as 'alice'`: `My Orders` shows "Changed by Crew" and `$11.00`; her Order shows `1.5 × $6.00`, "bruised half", `Total $11.00`, and not the Crew note.
-- **Move the Cutoff.** As Lily: the Haul → `nav 'Edit', heading: 'Edit Haul'`, `fill_in 'Cutoff'` with a `Time` 2 days ahead, `nav 'Update Haul'`. As alice her Order shows the form and `Update Order` again. The journey then moves the Cutoff back a day before now, so other journeys still see a closed Haul.
+- **Move the Cutoff.** As Lily: the Haul → `nav 'Edit', heading: 'Edit Haul'`, `fill_in 'Cutoff'` with a `Time` whose wall clock is 20:00 on the first Friday at least 2 days ahead (Pacific, from `db`), `nav 'Update Haul'`. Expect `Cutoff: Fri, <date>, 8:00 PM`, a `db` read-back of `["Fri 20:00 PST", "Sat 04:00 UTC"]`, and `20:00` back in the edit form. As alice her Order shows the form and `Update Order` again. The journey then moves the Cutoff back a day before now in Pacific (`Time.now.getlocal('-08:00')`; the field takes the `Time`'s wall clock), so other journeys still see a closed Haul.
 - **Proof.** Snaps of each step. The journey is `journeys/cutoff.rb`.
 
 ## Gotchas

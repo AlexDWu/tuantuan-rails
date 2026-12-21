@@ -74,15 +74,25 @@ expect_text 'Total $11.00', 'the Customer sees the new total'
 expect_no_text 'Alex is picking up', 'the Crew note is not shown to the Customer'
 snap 'customer-sees-change'
 
-# Lily moves the passed Cutoff later, which reopens ordering, then puts it back.
+# Lily moves the passed Cutoff later, to a Friday at 8:00 pm, which reopens
+# ordering, then puts it back. The Crew type Pacific times (the app's zone),
+# whatever zone the server or browser is in.
+friday = Date.parse(db('d = Time.zone.today + 2; d += 1 until d.friday?; print d.iso8601.to_json'))
 sign_in_as 'lily'
 nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
 nav haul, heading: haul
 nav 'Edit', heading: 'Edit Haul'
-fill_in 'Cutoff', with: Time.now.utc + (2 * 24 * 3600)
+fill_in 'Cutoff', with: Time.new(friday.year, friday.month, friday.day, 20, 0, 0)
 nav 'Update Haul', heading: haul
 check(has_no_text?('Ordering closed'), 'after moving the Cutoff later the Haul is no longer closed')
+expect_text "Cutoff: #{friday.strftime('%a, %b %-d')}, 8:00 PM", 'the Haul shows the Cutoff as typed: Friday 8:00 PM'
 snap 'crew-cutoff-moved'
+cutoff = db("c = Haul.find_by!(name: \"#{haul}\").cutoff; " \
+            "print [c.in_time_zone('Pacific Time (US & Canada)').strftime('%a %H:%M %Z'), c.utc.strftime('%a %H:%M %Z')].to_json")
+check(cutoff == ['Fri 20:00 PST', 'Sat 04:00 UTC'], 'database: the Cutoff is Friday 8 pm Pacific (Saturday 04:00 UTC)')
+nav 'Edit', heading: 'Edit Haul'
+check(find_field('Cutoff').value == "#{friday.iso8601}T20:00", 'the edit form shows the Cutoff back as Friday 20:00')
+nav 'Update Haul', heading: haul
 
 sign_in_as 'alice'
 nav 'My Orders', heading: 'Orders'
@@ -96,6 +106,6 @@ sign_in_as 'lily'
 nav "Jenny’s Gilroy Haul", heading: "Jenny’s Gilroy Haul"
 nav haul, heading: haul
 nav 'Edit', heading: 'Edit Haul'
-fill_in 'Cutoff', with: Time.now.utc - (24 * 3600)
+fill_in 'Cutoff', with: Time.now.getlocal('-08:00') - (24 * 3600) # a day ago, Pacific
 nav 'Update Haul', heading: haul
 expect_text 'Ordering closed', 'moving the Cutoff back closes ordering again'

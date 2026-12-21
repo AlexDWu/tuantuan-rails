@@ -117,3 +117,21 @@ within('#customers li', text: 'Bob') { expect_text 'New', 'Bob, who hasn’t col
 snap 'customers-not-new'
 new_flag = db("print Hauler.find_by!(link_name: 'jenny').customer_memberships.find_by!(user: #{mei_db}).new_customer?.to_json")
 check(new_flag == false, 'database: Mei is no longer a New Customer')
+
+# A mis-tap: Lily undoes Handed over, and Mei is New again; then hands over for real.
+nav 'My Haulers', heading: 'My Haulers'
+nav 'Jenny’s Gilroy Haul', heading: 'Jenny’s Gilroy Haul'
+nav 'Pickups', heading: 'Pickups'
+nav 'Usual spot', heading: 'Usual spot', scope: find('li.pickup', text: 'Usual spot')
+nav 'Undo', text: "#{mei} not handed over yet.", scope: find('.hand-off', text: mei)
+within('.hand-off', text: mei) do
+  expect_text 'New', 'after Undo Mei is New again on the Pickup list'
+  check(has_button?('Handed over'), 'and the Handed over button is back')
+end
+snap 'handed-over-undone'
+undone = db("print [#{mei_db}.hand_offs.sole.handed_over_at, " \
+            "Hauler.find_by!(link_name: 'jenny').customer_memberships.find_by!(user: #{mei_db}).new_customer?].to_json")
+check(undone == [nil, true], 'database: handed_over_at cleared and Mei is a New Customer again')
+nav 'Handed over', text: "#{mei} handed over.", scope: find('.hand-off', text: mei)
+within('.hand-off', text: mei) { expect_no_text 'New' }
+

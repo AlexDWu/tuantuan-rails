@@ -6,6 +6,7 @@ Spec journey 4, Saturday night (ADR 0007). On a Pickup's list each Customer's `.
 
 - `mark-paid`: `Mark paid $x` on a `.hand-off` → notice `<name> paid $x.`, balance `Paid`, the Payment listed with its method. Tapped with nothing owed, nothing is recorded.
 - `hand-over`: `Handed over` → notice `<name> handed over.`, the card shows `Handed over <time>`, and the `New` badge goes from the Pickup list, the Customer list and the Shortfall screen.
+- `undo-hand-over`: a handed-over card has `Undo` beside `Handed over <time>` → notice `<name> not handed over yet.`, the `Handed over` button is back, and a Customer whose first Hand-off it was is `New` again.
 - `changed-after-payment`: the Crew change an Order after payment → `Owes <difference>` or `Credit <difference>`; `Mark paid` then records only the difference.
 - `unpaid`: `/haulers/:id/unpaid`, `#owing .hand-off` with name, Pickup, total and balance, and the same buttons.
 - `customer-balance`: `My Orders` shows `Owes`, `Paid` or `Credit` under each Hand-off's total, and `Collected` once handed over.
@@ -23,7 +24,7 @@ Spec journey 4, Saturday night (ADR 0007). On a Pickup's list each Customer's `.
 - The journey uses a fresh Customer per run so it doesn't change what other journeys read. She orders Midweek persimmons (no limit) for `Usual spot`, because repeated runs on Farm produce use up the Bok choy limit the ordering journey needs.
 - Get the Join Link from the Hauler page; the joining journey resets it.
 - Scope by the Customer's name: `within('.hand-off', text: name)`, and use `nav 'Mark paid $6.00', scope: find('.hand-off', text: name)`.
-- **Proof.** `journeys/hand-offs.rb`: snaps of the Pickup list with `New` and `Owes`, after `Mark paid`, the Crew's change, the Unpaid list, the Customer's `My Orders`, after `Handed over`, and the Customer list, with `db` read-backs of the Payments, handed-over time, balance and `new_customer?`.
+- **Proof.** `journeys/hand-offs.rb`: snaps of the Pickup list with `New` and `Owes`, after `Mark paid`, the Crew's change, the Unpaid list, the Customer's `My Orders`, after `Handed over`, the Customer list, and after `Undo` (Mei New again, then handed over for real), with `db` read-backs of the Payments, handed-over time (cleared by `Undo`), balance and `new_customer?`.
 
 ## Gotchas
 
