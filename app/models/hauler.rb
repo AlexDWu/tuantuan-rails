@@ -15,6 +15,8 @@ class Hauler < ApplicationRecord
   has_many :crew_memberships, dependent: :destroy
   has_many :crew, through: :crew_memberships, source: :user
   has_many :hauls, dependent: :destroy
+  # Every Product this Hauler has offered, in any Haul.
+  has_many :products, through: :hauls
   has_many :customer_memberships, dependent: :destroy
   # After Hauls: their Orders let go of the Hand-offs first.
   has_many :hand_offs, dependent: :destroy
@@ -50,9 +52,8 @@ class Hauler < ApplicationRecord
   # Hauler has offered outside `excluding_haul`, optionally only names
   # containing `search`. Newest means from the Haul with the latest Cutoff.
   def past_products(search = nil, excluding_haul: nil, limit: 50)
-    products = Product.joins(:haul).where(hauls: { hauler_id: id })
-                      .includes(:sizes, images_attachments: :blob)
-                      .order('hauls.cutoff DESC, products.id DESC')
+    products = self.products.includes(:sizes, images_attachments: :blob)
+                   .reorder('hauls.cutoff DESC, products.id DESC')
     products = products.where.not(haul_id: excluding_haul.id) if excluding_haul
     products = products.named_like(search) if search.present?
     products.uniq { |product| product.name.strip.downcase }.first(limit)

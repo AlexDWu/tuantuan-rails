@@ -13,7 +13,7 @@ class PastProductsController < ApplicationController
   end
 
   def create
-    source = Product.joins(:haul).where(hauls: { hauler_id: @haul.hauler_id }).find(params.expect(:product_id))
+    source = @haul.hauler.products.find(params.expect(:product_id))
     product = source.copy(haul: @haul)
 
     if product.save
