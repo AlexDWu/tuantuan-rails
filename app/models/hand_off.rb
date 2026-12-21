@@ -87,6 +87,12 @@ class HandOff < ApplicationRecord
     update!(handed_over_at: Time.current) unless handed_over?
   end
 
+  # Undoes hand_over!, for a mis-tap: if it was the Customer's first Hand-off
+  # handed over, they're a New Customer again.
+  def undo_hand_over!
+    update!(handed_over_at: nil)
+  end
+
   def handed_over?
     handed_over_at.present?
   end

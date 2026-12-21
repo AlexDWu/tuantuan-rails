@@ -41,6 +41,9 @@ Rails.application.routes.draw do
 
   resources :hand_offs, only: [] do
     patch :hand_over, on: :member
+    # Undoes a mis-tapped "Handed over", so the Customer is New again if it
+    # was their first.
+    patch :undo_hand_over, on: :member
     # "Mark paid" records a Payment for the current balance.
     resources :payments, only: :create
     # The Crew changing one Delivery's fee as a one-off (ADR 0004).

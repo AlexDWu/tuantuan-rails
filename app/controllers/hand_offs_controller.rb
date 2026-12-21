@@ -19,6 +19,14 @@ class HandOffsController < ApplicationController
                         status: :see_other, notice: "#{customer_label(hand_off)} handed over."
   end
 
+  def undo_hand_over
+    hand_off = HandOff.find(params.expect(:id))
+    authorize! :manage_hand_offs?, hand_off.hauler
+    hand_off.undo_hand_over!
+    redirect_back_or_to helpers.crew_hand_off_list_path(hand_off),
+                        status: :see_other, notice: "#{customer_label(hand_off)} not handed over yet."
+  end
+
   private
 
   def customer_label(hand_off)

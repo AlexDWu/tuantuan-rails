@@ -1,12 +1,17 @@
 <%# What a Hand-off still owes, its Payments, and the Crew's Saturday-night buttons. %>
 <% balance = hand_off.balance_cents %>
 <div class="settle mt-2 border-t pt-2">
-  <p class="flex flex-row items-baseline justify-between gap-2">
+  <div class="flex flex-row items-baseline justify-between gap-2">
     <%= render "hand_offs/balance", hand_off: %>
     <% if hand_off.handed_over? %>
-      <span class="handed-over text-sm text-gray-700">Handed over <%= l hand_off.handed_over_at, format: :pickup %></span>
+      <div class="handed-over flex flex-row items-baseline gap-2 text-sm text-gray-700">
+        Handed over <%= l hand_off.handed_over_at, format: :pickup %>
+        <%= button_to "Undo", undo_hand_over_hand_off_path(hand_off), method: :patch,
+              aria: { label: "Undo handed over to #{hand_off.user.name.presence || hand_off.user.phone}" },
+              class: "text-blue-600 underline" %>
+      </div>
     <% end %>
-  </p>
+  </div>
   <% if hand_off.payments.any? %>
     <ul class="payments text-sm text-gray-700">
       <% hand_off.payments.each do |payment| %>

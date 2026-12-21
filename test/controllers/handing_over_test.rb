@@ -25,6 +25,27 @@ class HandingOverTest < ActionDispatch::IntegrationTest
     assert_select '#customers li', text: /New/, count: 0
   end
 
+  test 'undoing a mis-tapped Handed over makes the Customer New again' do
+    sign_in_as users(:lily)
+    patch hand_over_hand_off_path(hand_offs(:bob_saturday))
+    follow_redirect!
+
+    assert_select '.hand-off', text: /Bob.*Handed over/m
+    assert_select 'form[action=?] button', undo_hand_over_hand_off_path(hand_offs(:bob_saturday)), text: 'Undo'
+
+    patch undo_hand_over_hand_off_path(hand_offs(:bob_saturday))
+
+    assert_redirected_to pickup_path(pickups(:saturday))
+    follow_redirect!
+
+    assert_select '.notice', text: 'Bob not handed over yet.'
+    assert_not hand_offs(:bob_saturday).reload.handed_over?
+    assert_select '.hand-off', text: /Bob\s+New/
+    get hauler_customer_memberships_path(@hauler)
+
+    assert_select '#customers li', text: /Bob\s+New/
+  end
+
   test 'Mark paid records a Payment for the balance, with an optional method' do
     sign_in_as users(:jenny)
     get pickup_path(pickups(:saturday))
@@ -110,6 +131,10 @@ class HandingOverTest < ActionDispatch::IntegrationTest
     patch hand_over_hand_off_path(hand_offs(:alice_saturday))
 
     assert_response :not_found
+    patch undo_hand_over_hand_off_path(hand_offs(:alice_last_saturday))
+
+    assert_response :not_found
+    assert_predicate hand_offs(:alice_last_saturday).reload, :handed_over?
     post hand_off_payments_path(hand_offs(:alice_saturday))
 
     assert_response :not_found
