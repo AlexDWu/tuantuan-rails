@@ -20,7 +20,7 @@ The Crew keep Pickup spots (name, address, notes) and make Pickups from them (a 
 
 ## Driving it with verify-tuantuan
 
-- Seed: `Usual spot` (Saturday Pickup, launch + 3 days 6 h) is offered by Farm produce and Midweek persimmons; `Jenny’s home` (launch + 1 day 4 h) only by Midweek persimmons; last Saturday's Pickup (past) by Last week's market. Alice and Bob each have a Hand-off at Saturday's Pickup for their Farm produce Orders; Alice also has one at last Saturday's.
+- Seed: `Usual spot` (Saturday Pickup, launch + 3 days 6 h) is offered by Farm produce and Midweek persimmons; `Jenny’s home` (launch + 1 day 4 h) only by Midweek persimmons; last Saturday's Pickup (past) by Last week's market. Alice and Bob each have a Hand-off at Saturday's Pickup for their Farm produce Orders; Alice also has one at last Saturday's, handed over and paid ($8.00 cash). Handing over and Payments are in [hand-offs.md](./hand-offs.md).
 - The two forms on the Pickups page are `#new-pickup` and `#new-pickup-spot`; scope with `within`. `Starts` is a datetime-local field: pass a `Time` to `fill_in`.
 - Tick a Haul's Pickup with `find('label', text: name).find('input[type=checkbox]').click` (the driver's `check` is the PASS/FAIL helper).
 - Choose a Pickup with `within('fieldset.pickups') { choose 'Usual spot' }`.

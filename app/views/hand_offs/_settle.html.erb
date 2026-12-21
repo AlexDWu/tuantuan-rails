@@ -4,7 +4,7 @@
   <p class="flex flex-row items-baseline justify-between gap-2">
     <%= render "hand_offs/balance", hand_off: %>
     <% if hand_off.handed_over? %>
-      <span class="handed-over text-sm text-gray-700">Handed over <%= l hand_off.handed_over_at, format: :short %></span>
+      <span class="handed-over text-sm text-gray-700">Handed over <%= l hand_off.handed_over_at, format: :pickup %></span>
     <% end %>
   </p>
   <% if hand_off.payments.any? %>

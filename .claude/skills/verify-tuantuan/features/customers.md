@@ -1,6 +1,6 @@
 # Customers
 
-The Crew see the Hauler's Customer list and remove Customers (ADR 0006). Each active Customer shows their name, phone number, joined date and, while they're a New Customer, a `New` flag. New Customer is worked out, not stored; until Hand-offs exist (#26) every active Customer is new. Removing a Customer who has open Orders asks, per Order, `Cancel it` or `Keep it`; nothing is cancelled unasked. A cancelled Order is deleted. A Removed Customer moves to `Removed Customers`, can't order, and the Join Link refuses them.
+The Crew see the Hauler's Customer list and remove Customers (ADR 0006). Each active Customer shows their name, phone number, joined date and, while they're a New Customer, a `New` flag. New Customer is worked out, not stored: an active Customer with no Hand-off handed over yet. Alice collected last Saturday, so in the seed only Bob is New. Removal asks only about open Orders, those not yet handed over. Removing a Customer who has open Orders asks, per Order, `Cancel it` or `Keep it`; nothing is cancelled unasked. A cancelled Order is deleted. A Removed Customer moves to `Removed Customers`, can't order, and the Join Link refuses them.
 
 ## Sub-features
 
