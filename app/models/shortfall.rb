@@ -113,10 +113,6 @@ class Shortfall
     return unless received.is_a?(Numeric) && errors.none?
     return if handed_out <= received
 
-    errors.add(:base, "#{format_units(handed_out)} handed out but only #{format_units(received)} received")
-  end
-
-  def format_units(amount)
-    ActiveSupport::NumberHelper.number_to_rounded(amount, precision: 3, strip_insignificant_zeros: true)
+    errors.add(:base, "#{Units.format(handed_out)} handed out but only #{Units.format(received)} received")
   end
 end

@@ -146,8 +146,7 @@ class Order < ApplicationRecord
       left = product.remaining_units(excluding_order: self)
       next if units_wanted(product) <= left
 
-      left = ActiveSupport::NumberHelper.number_to_rounded(left, precision: 3, strip_insignificant_zeros: true)
-      errors.add(:base, "Only #{left} of #{product.name} left")
+      errors.add(:base, "Only #{Units.format(left)} of #{product.name} left")
     end
   end
 

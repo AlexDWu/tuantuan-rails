@@ -13,6 +13,6 @@ module ApplicationHelper
 
   # Product units without trailing zeros: 1.0 -> "1", 0.500 -> "0.5"
   def units(amount)
-    number_with_precision(amount, precision: 3, strip_insignificant_zeros: true)
+    Units.format(amount)
   end
 end
