@@ -1,0 +1,11 @@
+<%# Whether a Hand-off is paid, still owes, or is in credit after a change. %>
+<% balance = hand_off.balance_cents %>
+<% if hand_off.paid? %>
+  <span class="hand-off-balance font-semibold text-green-800">Paid</span>
+<% elsif balance.negative? %>
+  <span class="hand-off-balance font-semibold text-blue-800">Credit <%= money(-balance) %></span>
+<% elsif balance.positive? %>
+  <span class="hand-off-balance font-semibold text-red-800">Owes <%= money(balance) %></span>
+<% else %>
+  <span class="hand-off-balance text-gray-600">Nothing to pay</span>
+<% end %>

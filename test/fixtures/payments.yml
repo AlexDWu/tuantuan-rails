@@ -1,0 +1,6 @@
+# Alice paid for last Saturday's melon when she collected it.
+alice_last_saturday_cash:
+  hand_off: alice_last_saturday
+  amount_cents: 800
+  paid_on: <%= 4.days.ago.to_date.to_fs(:db) %>
+  method_note: Cash

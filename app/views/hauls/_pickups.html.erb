@@ -1,0 +1,23 @@
+<%# Which upcoming Pickups Customers of this Haul can choose from. %>
+<% hauler = @haul.hauler %>
+<% choices = (hauler.pickups.upcoming.includes(:pickup_spot) + @haul.pickups.includes(:pickup_spot)).uniq.sort_by(&:starts_at) %>
+<fieldset>
+  <legend class="block font-medium mb-1">Pickups</legend>
+  <%= form.hidden_field :pickup_ids, multiple: true, value: "" %>
+  <% if choices.any? %>
+    <div class="flex flex-col gap-2">
+      <% choices.each do |pickup| %>
+        <label class="flex flex-row items-start gap-3 rounded border border-gray-300 p-3 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50">
+          <%= check_box_tag "haul[pickup_ids][]", pickup.id, @haul.pickups.include?(pickup), id: "haul_pickup_ids_#{pickup.id}", class: "mt-1" %>
+          <span class="flex flex-col">
+            <span class="font-medium"><%= pickup.name %></span>
+            <span class="text-sm text-gray-700"><%= l pickup.starts_at, format: :pickup %></span>
+          </span>
+        </label>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="text-gray-700">No upcoming Pickups.</p>
+  <% end %>
+  <p class="mt-1 text-sm text-gray-600"><%= link_to "Manage Pickups", hauler_pickups_path(hauler) %></p>
+</fieldset>

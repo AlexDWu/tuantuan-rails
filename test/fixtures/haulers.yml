@@ -1,0 +1,9 @@
+# Jenny hauls from Gilroy most weekends and sells to her WeChat group. Her
+# Join Link is /jenny/join/<join_token>; Visitors see nothing until they join.
+# A Delivery costs $5 unless a Customer has their own fee.
+jenny:
+  name: Jenny’s Gilroy Haul
+  link_name: jenny
+  join_token: JennysJoinLinkToken123456
+  visitor_view: hidden
+  delivery_fee_cents: 500

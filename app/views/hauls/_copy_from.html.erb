@@ -1,0 +1,9 @@
+<%# Choose an earlier Haul to start from (ADR 0008), or start from scratch. %>
+<div>
+  <%= form.label :copied_from_id, "Start from", class: "block font-medium mb-1" %>
+  <%= form.select :copied_from_id,
+                  @haul.hauler.hauls.order(cutoff: :desc).map { |haul| ["Copy #{haul.name} (#{l haul.cutoff.to_date, format: :short})", haul.id] },
+                  { include_blank: "Start from scratch" },
+                  class: "w-full rounded border-gray-300 text-lg" %>
+  <p class="mt-1 text-sm text-gray-600">A copy brings its Products, Sizes, prices and photos. You can change them before you open it.</p>
+</div>

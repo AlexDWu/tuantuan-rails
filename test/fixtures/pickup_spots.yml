@@ -1,0 +1,12 @@
+# Jenny's usual places to hand out Orders.
+usual_spot:
+  hauler: jenny
+  name: Usual spot
+  address: 10123 N Wolfe Rd, Cupertino
+  notes: Parking lot behind the bakery
+
+jenny_home:
+  hauler: jenny
+  name: Jenny’s home
+  address: 742 Evergreen Ter, Sunnyvale
+  notes: Ring the side gate

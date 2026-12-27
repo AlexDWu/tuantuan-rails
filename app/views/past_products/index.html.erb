@@ -1,0 +1,41 @@
+<div class="mx-auto max-w-sm">
+  <p class="text-sm text-gray-600"><%= link_to @haul.name, @haul %></p>
+  <h1 class="text-2xl font-bold mb-4">Add from history</h1>
+
+  <%= render "past_products/search", haul: @haul, query: @query %>
+
+  <% if @past_products.any? %>
+    <div class="mt-4 flex flex-col gap-2">
+      <% @past_products.each do |product| %>
+        <div class="card p-3 flex flex-col gap-2">
+          <div class="flex flex-row items-baseline justify-between gap-2">
+            <h3 class="text-lg font-bold"><%= product.name %></h3>
+            <span class="text-sm text-gray-600"><%= product.haul.name %></span>
+          </div>
+
+          <ul class="divide-y">
+            <% product.sizes.each do |size| %>
+              <li class="flex flex-row justify-between py-1">
+                <span><%= size.name %> <span class="text-sm text-gray-600">(uses <%= units(size.units) %>)</span></span>
+                <span class="font-medium"><%= money(size.price_cents) %></span>
+              </li>
+            <% end %>
+          </ul>
+
+          <%= render "products/photos", product: %>
+
+          <% if @names_in_haul.include?(product.name.strip.downcase) %>
+            <p class="text-sm text-gray-600">Already in this Haul</p>
+          <% else %>
+            <%= button_to "Add #{product.name}", haul_past_products_path(@haul),
+                          params: { product_id: product.id }, class: "btn-primary w-full" %>
+          <% end %>
+        </div>
+      <% end %>
+    </div>
+  <% else %>
+    <p class="mt-4 text-gray-700">
+      <%= @query.present? ? "Nothing called “#{@query}” offered before." : "No past Products yet." %>
+    </p>
+  <% end %>
+</div>

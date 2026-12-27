@@ -70,8 +70,6 @@ group :test do
   gem 'selenium-webdriver'
 end
 
-gem 'devise', '~> 4.9'
-
 gem 'tailwindcss-rails', '~> 4.4'
 
 gem 'sqids', '~> 0.2.0'

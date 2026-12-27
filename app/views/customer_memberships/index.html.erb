@@ -1,0 +1,47 @@
+<div class="mx-auto max-w-sm">
+  <h1 class="text-2xl font-bold">Customers</h1>
+  <p class="text-sm text-gray-600 mb-4"><%= link_to @hauler.name, @hauler %> · <%= pluralize(@customers.size, "Customer") %></p>
+
+  <% if @customers.any? %>
+    <ul id="customers" class="space-y-2 mb-6">
+      <% @customers.each do |membership| %>
+        <li class="card flex items-center justify-between gap-3 p-3">
+          <div class="min-w-0">
+            <p class="text-lg font-medium truncate">
+              <%= membership.user.name.presence || "Not signed in yet" %>
+              <%= new_customer_badge if membership.new_customer? %>
+            </p>
+            <p class="text-sm text-gray-600"><%= membership.user.phone %></p>
+            <p class="text-sm text-gray-600">Joined <%= l membership.joined_at.to_date, format: :long %></p>
+            <p class="delivery-fee text-sm text-gray-600">
+              Delivery fee <%= money(membership.delivery_fee_cents || @hauler.delivery_fee_cents) %><%= " (own fee)" if membership.delivery_fee_cents %>
+            </p>
+          </div>
+          <div class="flex shrink-0 flex-col gap-2">
+          <%= link_to "Edit", edit_hauler_customer_membership_path(@hauler, membership),
+                aria: { label: "Edit #{membership.user.display_name}" },
+                class: "rounded border border-gray-300 px-3 py-2 text-center no-underline hover:bg-gray-50" %>
+          <%= link_to "Remove", remove_hauler_customer_membership_path(@hauler, membership),
+                aria: { label: "Remove #{membership.user.display_name}" },
+                class: "rounded border border-red-300 px-3 py-2 text-center text-red-700 no-underline hover:bg-red-50" %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-gray-700 mb-6">No Customers yet. Share your Join Link from <%= link_to @hauler.name, @hauler %>.</p>
+  <% end %>
+
+  <% if @removed_customers.any? %>
+    <h2 class="text-xl font-bold mb-1">Removed Customers</h2>
+    <p class="text-sm text-gray-600 mb-2">They can’t order, and the Join Link won’t let them back in.</p>
+    <ul id="removed-customers" class="space-y-2">
+      <% @removed_customers.each do |membership| %>
+        <li class="card p-3 text-gray-700">
+          <p class="font-medium"><%= membership.user.name.presence || "Not signed in yet" %></p>
+          <p class="text-sm"><%= membership.user.phone %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

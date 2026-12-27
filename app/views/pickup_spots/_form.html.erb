@@ -1,0 +1,18 @@
+<%= form_with model: pickup_spot, url:, class: "flex flex-col gap-3" do |form| %>
+  <% pickup_spot.errors.full_messages.each do |message| %>
+    <p class="text-red-800" role="alert"><%= message %></p>
+  <% end %>
+  <div>
+    <%= form.label :name, class: "block font-medium mb-1" %>
+    <%= form.text_field :name, placeholder: "Usual spot", class: "w-full rounded border-gray-300 text-lg" %>
+  </div>
+  <div>
+    <%= form.label :address, class: "block font-medium mb-1" %>
+    <%= form.text_area :address, rows: 2, class: "w-full rounded border-gray-300 text-lg" %>
+  </div>
+  <div>
+    <%= form.label :notes, class: "block font-medium mb-1" %>
+    <%= form.text_area :notes, rows: 2, placeholder: "Parking lot behind the bakery", class: "w-full rounded border-gray-300 text-lg" %>
+  </div>
+  <%= form.submit submit, class: "btn-primary w-full text-lg" %>
+<% end %>

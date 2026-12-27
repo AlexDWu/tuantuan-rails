@@ -1,0 +1,19 @@
+<div class="mx-auto max-w-sm">
+  <p class="text-sm text-gray-600"><%= link_to @hauler.name, @hauler %></p>
+  <h1 class="text-2xl font-bold mb-4">Deliveries</h1>
+
+  <% if @days.any? %>
+    <ul class="flex flex-col gap-2">
+      <% @days.each do |day| %>
+        <li class="delivery-day">
+          <%= link_to hauler_delivery_path(@hauler, day.iso8601), class: "card flex flex-row items-baseline justify-between gap-2 p-3 no-underline hover:bg-gray-50" do %>
+            <span class="text-lg font-medium"><%= l day, format: :delivery %></span>
+            <span class="text-gray-700"><%= pluralize(@counts.fetch(day, 0), "Delivery") %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-gray-700">No upcoming Deliveries. Choose a Delivery date when you edit a Haul.</p>
+  <% end %>
+</div>

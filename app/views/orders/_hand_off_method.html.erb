@@ -1,0 +1,31 @@
+<%# How the Customer gets this Order: one of the Pickups the Haul offers, or Delivery on its date. %>
+<% methods = @order.hand_off_methods %>
+<% if methods.any? %>
+  <fieldset class="pickups card mt-3 p-3 flex flex-col gap-2">
+    <legend class="px-1 text-lg font-bold"><%= methods.any?(&:delivery?) ? "Pickup or Delivery" : "Pickup" %></legend>
+    <% methods.each do |method| %>
+      <%= form.label :hand_off_method, value: method.key, class: "flex flex-row items-start gap-3 rounded border border-gray-200 p-3 has-[:checked]:border-blue-500 has-[:checked]:bg-blue-50" do %>
+        <%= form.radio_button :hand_off_method, method.key, class: "mt-1" %>
+        <% if method.delivery? %>
+          <span class="flex flex-col">
+            <span class="font-medium">Delivery · <%= l method.delivered_on, format: :delivery %></span>
+            <span class="text-sm text-gray-600">Delivery fee <%= money(@order.delivery_fee_cents) %>, once per Delivery</span>
+          </span>
+        <% else %>
+          <% pickup = method.pickup %>
+          <span class="flex flex-col">
+            <span class="font-medium"><%= pickup.name %> · <%= l pickup.starts_at, format: :pickup %></span>
+            <% if pickup.address.present? %><span class="text-sm text-gray-600"><%= pickup.address %></span><% end %>
+          </span>
+        <% end %>
+      <% end %>
+    <% end %>
+    <% if methods.any?(&:delivery?) %>
+      <div>
+        <%= form.label :delivery_address, "Delivery address", class: "block font-medium" %>
+        <p class="text-sm text-gray-600">Only needed for Delivery. We’ll remember it.</p>
+        <%= form.text_area :delivery_address, rows: 2, autocomplete: "street-address", class: "w-full rounded border-gray-300" %>
+      </div>
+    <% end %>
+  </fieldset>
+<% end %>

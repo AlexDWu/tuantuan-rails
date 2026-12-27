@@ -1,0 +1,18 @@
+<div class="mx-auto max-w-sm">
+  <h1 class="text-2xl font-bold mb-2">Sign in</h1>
+  <p class="text-gray-700 mb-4">Enter your phone number and we’ll text you a code.</p>
+
+  <% if @error %>
+    <p class="mb-4 rounded bg-red-50 p-3 text-red-800" role="alert"><%= @error %></p>
+  <% end %>
+
+  <%= form_with url: sign_in_code_path, class: "space-y-4" do |form| %>
+    <div>
+      <%= form.label :phone, "Phone number", class: "block font-medium mb-1" %>
+      <%= form.telephone_field :phone, value: params[:phone], required: true, autofocus: true,
+            autocomplete: "tel", inputmode: "tel", placeholder: "415 555 0101",
+            class: "w-full rounded border-gray-300 text-lg" %>
+    </div>
+    <%= form.submit "Text me a code", class: "btn-primary w-full text-lg" %>
+  <% end %>
+</div>

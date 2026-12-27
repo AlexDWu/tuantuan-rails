@@ -1,0 +1,28 @@
+<div class="mx-auto max-w-sm">
+  <h1 class="text-2xl font-bold"><%= @hauler.name %></h1>
+  <p class="text-sm text-gray-600 mb-4">tuantuan.app/<%= @hauler.link_name %></p>
+
+  <% if allowed_to?(:manage_hauls?, @hauler) %>
+    <%= link_to "Manage Hauls", hauler_path(@hauler), class: "btn-primary block text-center text-lg mb-6 no-underline visited:text-white hover:text-white" %>
+  <% end %>
+
+  <% unless allowed_to?(:order_from?, @hauler) %>
+    <%= render "links/visitor_notice", hauler: @hauler %>
+  <% end %>
+
+  <% if allowed_to?(:see_products?, @hauler) %>
+    <h2 class="text-xl font-bold mb-2">Open Hauls</h2>
+    <% if @hauls.any? %>
+      <ul class="space-y-2">
+        <% @hauls.each do |haul| %>
+          <li>
+            <%= link_to haul.name, haul_link_path(haul), class: "card block p-3 text-lg font-medium" %>
+            <p class="px-3 pt-1 text-sm text-gray-600">Order by <%= l haul.cutoff, format: :short %></p>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-gray-700">No Hauls are open right now. Check back soon.</p>
+    <% end %>
+  <% end %>
+</div>

@@ -1,0 +1,18 @@
+<div class="mx-auto max-w-sm">
+  <h1 class="text-2xl font-bold mb-4">My Haulers</h1>
+
+  <% if @haulers.any? %>
+    <ul class="space-y-2 mb-6">
+      <% @haulers.each do |hauler| %>
+        <li class="card p-3">
+          <%= link_to hauler.name, hauler, class: "text-lg font-medium" %>
+          <p class="text-sm text-gray-600">/<%= hauler.link_name %></p>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-gray-700 mb-6">You don’t run a Hauler yet. Start one to set up Hauls for your Customers.</p>
+  <% end %>
+
+  <%= link_to "New Hauler", new_hauler_path, class: "btn-primary block text-center text-lg no-underline visited:text-white hover:text-white" %>
+</div>

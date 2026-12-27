@@ -3,29 +3,30 @@
 require 'test_helper'
 
 class OrderTest < ActiveSupport::TestCase
-  test 'an order on an open haul before its close time is valid' do
-    assert_predicate orders(:alice_produce), :valid?
+  test 'an order on an open haul before its Cutoff is valid' do
+    assert orders(:alice_produce).valid?(:customer)
   end
 
-  test 'cannot be placed on a draft haul' do
+  test 'a Customer cannot order on a draft haul' do
     order = Order.new(user: users(:bob), haul: hauls(:upcoming))
 
-    assert_not order.valid?
+    assert_not order.valid?(:customer)
     assert_includes order.errors[:haul], 'is not open for orders yet'
   end
 
-  test 'cannot be placed after the close time' do
+  test 'a Customer cannot order after the Cutoff' do
     order = Order.new(user: users(:bob), haul: hauls(:closed))
 
-    assert_not order.valid?
+    assert_not order.valid?(:customer)
     assert_includes order.errors[:haul], 'is closed for orders'
   end
 
-  test 'cannot be changed after the close time' do
+  test 'a Customer cannot change their order after the Cutoff' do
     order = orders(:alice_closed)
+    order.assign_attributes(order_lines_attributes: [{ id: order_lines(:alice_melon).id, quantity: 2 }])
 
-    assert_not order.update(item_orders_attributes: [{ id: item_orders(:alice_melon).id, quantity: 2 }])
-    assert_equal 1, item_orders(:alice_melon).reload.quantity
+    assert_not order.save_as_customer
+    assert_equal 1, order_lines(:alice_melon).reload.quantity
   end
 
   test 'a Customer can have only one order per haul' do
@@ -43,21 +44,24 @@ class OrderTest < ActiveSupport::TestCase
     end
   end
 
-  test 'adds zero-quantity lines for haul items the order is missing' do
+  test 'adds zero-quantity lines for haul Sizes the order is missing' do
     order = orders(:bob_produce)
 
-    order.build_missing_item_orders
+    order.build_missing_order_lines
 
-    quantities = order.item_orders.to_h { |line| [line.item, line.quantity] }
+    quantities = order.order_lines.to_h { |line| [line.size, line.quantity] }
 
-    assert_equal({ items(:bok_choy) => 4, items(:eggs) => 0 }, quantities)
+    assert_equal({ sizes(:bok_choy_bunch) => 4, sizes(:eggs_dozen) => 0,
+                   sizes(:lychees_full_box) => 1, sizes(:lychees_half_box) => 1 }, quantities)
   end
 
-  test 'builds a line for every haul item on a new order' do
+  test 'builds a line for every haul Size on a new order' do
     order = Order.new(user: users(:jenny), haul: hauls(:produce))
 
-    order.build_missing_item_orders
+    order.build_missing_order_lines
 
-    assert_equal [items(:bok_choy), items(:eggs)].sort_by(&:id), order.item_orders.map(&:item)
+    expected = %i[bok_choy_bunch eggs_dozen lychees_full_box lychees_half_box].map { |name| sizes(name) }
+
+    assert_equal expected.sort_by(&:id), order.order_lines.map(&:size).sort_by(&:id)
   end
 end

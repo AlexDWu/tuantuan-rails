@@ -1,0 +1,6 @@
+<%# Searches the Hauler's past Products by name, for "Add from history". %>
+<%= form_with url: haul_past_products_path(haul), method: :get, class: "flex flex-row gap-2" do |form| %>
+  <%= form.label :q, "Search past Products", class: "sr-only" %>
+  <%= form.search_field :q, value: query, placeholder: "Lychees", class: "min-w-0 flex-1 rounded border-gray-300 text-lg" %>
+  <%= form.submit "Search", name: nil, class: "btn-primary" %>
+<% end %>

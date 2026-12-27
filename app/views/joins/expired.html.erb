@@ -1,0 +1,7 @@
+<div class="mx-auto max-w-sm">
+  <h1 class="text-2xl font-bold mb-2"><%= @hauler.name %></h1>
+  <p class="mb-4 rounded bg-amber-50 p-3 text-amber-900">
+    This Join Link no longer works. Ask <%= @hauler.name %> for their new one.
+  </p>
+  <%= link_to "See #{@hauler.name}’s page", hauler_link_path(@hauler) %>
+</div>

@@ -1,0 +1,15 @@
+produce_saturday:
+  haul: produce
+  pickup: saturday
+
+midweek_saturday:
+  haul: midweek
+  pickup: saturday
+
+midweek_home:
+  haul: midweek
+  pickup: midweek_home
+
+closed_last_saturday:
+  haul: closed
+  pickup: last_saturday

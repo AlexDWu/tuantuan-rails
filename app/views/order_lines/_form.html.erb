@@ -1,0 +1,20 @@
+<% line = line_form.object %>
+<% price_cents = line.new_record? && line.size ? line.size.price_cents : line.unit_price_cents %>
+<%# Customers order whole Sizes. A line the Crew set to part of one, or a custom line, is shown but not editable. %>
+<% if line.size && line.quantity == line.quantity.round %>
+  <div class="flex flex-row items-center justify-between gap-2">
+    <%= line_form.label :quantity do %>
+      <span class="font-medium"><%= line.size.name %></span>
+      <span class="text-gray-700"><%= money(price_cents) %></span>
+    <% end %>
+    <%= line_form.number_field :quantity, value: units(line.quantity), min: 0, step: 1, inputmode: "numeric",
+          class: "w-20 rounded border-gray-300 text-right",
+          data: { order_total_target: "quantity", action: "input->order-total#update", unit_price_cents: price_cents } %>
+    <%= line_form.hidden_field :size_id if line.new_record? %>
+  </div>
+<% else %>
+  <div class="flex flex-row items-center justify-between gap-2 text-gray-700">
+    <span><%= "#{line.size.name}: " if line.size %><%= units(line.quantity) %> × <%= money(price_cents) %><%= " (#{line.note})" if line.note.present? %></span>
+    <span data-order-total-target="quantity" data-unit-price-cents="<%= price_cents %>" data-quantity="<%= line.quantity %>"></span>
+  </div>
+<% end %>
